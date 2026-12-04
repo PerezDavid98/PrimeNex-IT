@@ -80,8 +80,8 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
-  colorScheme: "light",
+  themeColor: "#141518",
+  colorScheme: "dark",
 };
 
 export default async function LocaleLayout({

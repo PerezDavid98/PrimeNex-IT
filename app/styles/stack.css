@@ -1,0 +1,3 @@
+/* stack — owned by one change at a time; rules go inside the layer so Tailwind utilities still win. */
+@layer components {
+}

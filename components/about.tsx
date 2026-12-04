@@ -34,30 +34,36 @@ export function About({ about }: { about: Dictionary["about"] }) {
             <p className="t-body mt-4 text-[0.9375rem]">{about.objectivesLede}</p>
           </div>
 
-          <ol className="lg:pt-1">
+          {/* The row is the control. It was a stripe with a small grey plus
+              floating at the far right, which is a target nobody can see and a
+              state nobody can read. Now the whole row responds: a ground that
+              wipes in under the pointer, an accent bar that marks the open one
+              as a shape rather than as a colour, and a plus that takes a
+              quarter turn into a minus — which is the part that tells you,
+              before you have read anything, that these open. */}
+          <ol className="obj-list lg:pt-1">
             {about.objectives.map((objective, i) => {
               const isOpen = open === i;
               return (
-                <li key={objective.title} className={i % 2 === 0 ? "bg-band" : ""}>
+                <li key={objective.title} className="obj" data-open={isOpen}>
                   <button
                     type="button"
                     onClick={() => setOpen(isOpen ? null : i)}
                     aria-expanded={isOpen}
                     aria-controls={`objective-${i}`}
-                    className="flex min-h-11 w-full items-baseline gap-4 px-4 py-4 text-left"
+                    className="obj__row"
                   >
-                    <span className="t-ref t-fig shrink-0">{i + 1}.</span>
-                    <span className="t-h4 flex-1">{objective.title}</span>
-                    <span aria-hidden className="t-ref shrink-0 text-ink-mid">
-                      {isOpen ? "–" : "+"}
+                    <span className="obj__n t-fig">{i + 1}</span>
+                    <span className="obj__title t-h4">{objective.title}</span>
+                    <span aria-hidden className="obj__sign">
+                      <i />
+                      <i />
                     </span>
                   </button>
 
                   <div id={`objective-${i}`} className="disclosure" data-open={isOpen}>
                     <div>
-                      <p className="px-4 pb-5 pl-11 text-[0.9375rem] leading-relaxed text-ink-soft">
-                        {objective.body}
-                      </p>
+                      <p className="obj__body">{objective.body}</p>
                     </div>
                   </div>
                 </li>

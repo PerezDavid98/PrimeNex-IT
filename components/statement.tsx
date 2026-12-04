@@ -13,7 +13,7 @@ export function Statement({ statement }: { statement: Dictionary["statement"] })
   return (
     <section className="night py-20 md:py-28">
       <div className="shell">
-        <p className="max-w-[46rem] text-[clamp(1.375rem,2.3vw,2rem)] leading-[1.4] font-medium tracking-[-0.015em] text-paper">
+        <p className="max-w-[46rem] text-[clamp(1.375rem,2.3vw,2rem)] leading-[1.4] font-medium tracking-[-0.015em] text-ink">
           {statement.body}
         </p>
       </div>

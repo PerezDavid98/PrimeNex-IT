@@ -19,14 +19,14 @@ export function Partners({ partners }: { partners: Dictionary["partners"] }) {
       <div className="shell">
         <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1fr_22rem]">
           <div>
-            <h2 className="t-h3 text-paper">{partners.title}</h2>
+            <h2 className="t-h3">{partners.title}</h2>
             <p className="t-body mt-3 max-w-[44ch]">{partners.note}</p>
 
             <ul className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-4">
               {partners.companies.map((company) => (
                 <li
                   key={company}
-                  className="text-[1.25rem] font-semibold tracking-[-0.02em] text-paper/80 transition-colors duration-200 hover:text-paper md:text-[1.5rem]"
+                  className="text-[1.25rem] font-semibold tracking-[-0.02em] text-ink/80 transition-colors duration-200 hover:text-ink md:text-[1.5rem]"
                 >
                   {company}
                 </li>
@@ -37,7 +37,7 @@ export function Partners({ partners }: { partners: Dictionary["partners"] }) {
           {/* The credential, in a glass panel of its own. */}
           <div className="glass glass-edge rounded-[1.25rem] border border-white/15 bg-white/[0.06] p-6">
             <p className="t-ref">{partners.certLabel}</p>
-            <p className="mt-3 text-[1.0625rem] leading-snug font-semibold text-paper">
+            <p className="mt-3 text-[1.0625rem] leading-snug font-semibold text-ink">
               {partners.certName}
             </p>
             <a

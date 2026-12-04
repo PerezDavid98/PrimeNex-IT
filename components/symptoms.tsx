@@ -206,7 +206,7 @@ function Frame({
         onNight ? "border-white/20" : "border-ink"
       }`}
     >
-      <p className={`t-h4 ${onNight ? "text-paper/70" : ""}`}>{label}</p>
+      <p className={`t-h4 ${onNight ? "text-ink/70" : ""}`}>{label}</p>
       <div className="mt-6">{children}</div>
     </div>
   );

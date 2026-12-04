@@ -15,8 +15,14 @@ import { Tilt } from "./ui/tilt";
 const MEDIA = [
   { src: "/img/analysis.jpg", position: "object-center" },
   { src: "/img/advisory.jpg", position: "object-center" },
-  { src: "/img/supply-chain.jpg", position: "object-center" },
-  { src: "/img/reporting.jpg", position: "object-center" },
+  /* The orange warehouse and the wooden desk of charts were chosen for a
+     white page and they fought a dark one: both are high-key and warm, and
+     on black they read as two lit windows rather than two photographs. The
+     replacements are already dark — a receding warehouse aisle and a fibre
+     patch panel whose cable happens to be this brand's own steel-teal — so
+     the scrim has almost nothing left to do. */
+  { src: "/img/inventory.jpg", position: "object-center" },
+  { src: "/img/integration.jpg", position: "object-[center_30%]" },
 ];
 
 export function Practices({ services }: { services: Dictionary["services"] }) {

@@ -37,7 +37,7 @@ export function Wordmark({
       <span
         aria-hidden
         className={`leading-none font-bold tracking-[0.045em] ${
-          onNight ? "text-paper" : "text-ink"
+          onNight ? "text-ink" : "text-ink"
         } ${type}`}
       >
         PRIMENEX
