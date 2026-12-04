@@ -291,7 +291,8 @@
     "servicesLabel": "Services",
     "companyLabel": "Entreprise",
     "contactLabel": "Contact",
-    "rights": "Tous droits réservés."
+    "rights": "Tous droits réservés.",
+    "credits": "Crédits"
   },
   "whatsapp": {
     "label": "WhatsApp",
@@ -369,7 +370,8 @@
           "Jenkins"
         ]
       }
-    ]
+    ],
+    "lede": "Notre équipe a une expérience senior sur chacun de ces outils."
   },
   "symptoms": {
     "label": "Est-ce que cela vous parle ?",
@@ -400,6 +402,24 @@
       {
         "title": "Un seul responsable, de l’analyse à la production",
         "body": "Celui qui rédige la spécification reste jusqu’à la mise en production du correctif. Pas de passation, pas d’escalade pour la forme."
+      }
+    ],
+    "stats": [
+      {
+        "value": "4",
+        "label": "déploiements Dynamics 365"
+      },
+      {
+        "value": "40+",
+        "label": "outils maîtrisés"
+      },
+      {
+        "value": "3",
+        "label": "écosystèmes ERP et CRM"
+      },
+      {
+        "value": "1",
+        "label": "responsable de bout en bout"
       }
     ]
   },

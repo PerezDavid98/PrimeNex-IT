@@ -18,7 +18,19 @@ import type { FieldEvent, FieldMessage, FieldView } from "./tech-field-scene";
  *
  * Still, not running, for a reader who asked for reduced motion and for a
  * device too modest to carry it: one frame, drawn once.
+ *
+ * It answers the reader, too, without ever being in the way: the canvas
+ * takes no pointer events, so the page underneath keeps every click. The
+ * page's own events are listened to, passively, and passed on: where a fine
+ * pointer is (the network gathers round it), a click or a tap that lands on
+ * the page rather than on a control (a wave goes out from it), and the
+ * scroll. Pointer and scroll are passed on at most once a frame, whatever
+ * rate the mouse reports at.
  */
+
+/** Where a click is the page's business, not the field's. */
+const CONTROLS =
+  'a, button, input, select, textarea, label, summary, video, audio, [role="button"], [role="tab"], [role="link"], [role="slider"], [role="option"], [contenteditable=""], [contenteditable="true"], [tabindex]:not([tabindex="-1"]), .orbit';
 
 /** A canvas can be handed to a worker once. Fast Refresh in development
     re-runs the effect on the same element, which then needs replacing. */
@@ -107,11 +119,20 @@ function start(
 
   const onEvent = (event: FieldEvent) => {
     if (disposed) return;
-    if (event.type === "ready") {
-      ready = true;
-      canvas.dataset.state = event.live ? "live" : "still";
-    } else {
-      fail();
+    switch (event.type) {
+      case "ready":
+        ready = true;
+        canvas.dataset.state = event.live ? "live" : "still";
+        break;
+      // Written on the canvas so the page, and its tests, can see the field answer.
+      case "ripple":
+        canvas.dataset.ripples = String(event.count);
+        break;
+      case "near":
+        canvas.dataset.near = String(event.near);
+        break;
+      default:
+        fail();
     }
   };
 
@@ -171,26 +192,87 @@ function start(
   }
 
   /* What the field needs to hear about. Scroll and pointer only matter while
-     it is moving; a still frame does not follow the page. */
+     it is moving; a still frame does not follow the page. Both are held to
+     one message a frame: the latest value wins. */
+  let queued: Partial<Record<"scroll" | "pointer", FieldMessage>> = {};
+  let flushFrame = 0;
+  const flush = () => {
+    flushFrame = 0;
+    const { scroll, pointer } = queued;
+    queued = {};
+    if (scroll) {
+      send(scroll);
+      markHero();
+    }
+    if (pointer) send(pointer);
+  };
+
+  /* While the hero still fills the screen, its right-hand side has no text on
+     it, so the field there is shown at full strength (field.css). One layout
+     read a frame while scrolling, and a write only when it changes. */
+  const hero = document.getElementById("top");
+  let lifted: boolean | null = null;
+  const markHero = () => {
+    const lift = isLive() && hero !== null && hero.getBoundingClientRect().bottom > window.innerHeight * 0.85;
+    if (lift === lifted) return;
+    lifted = lift;
+    canvas.dataset.hero = String(lift);
+  };
+  markHero();
+  const queue = (key: "scroll" | "pointer", msg: FieldMessage) => {
+    queued[key] = msg;
+    if (!flushFrame) flushFrame = window.requestAnimationFrame(flush);
+  };
+
   const onScroll = () => {
-    if (isLive()) send({ type: "scroll", y: window.scrollY });
+    if (isLive()) queue("scroll", { type: "scroll", y: window.scrollY });
   };
   const onPointer = (event: PointerEvent) => {
     if (event.pointerType === "touch") return;
-    send({
+    queue("pointer", {
       type: "pointer",
       x: (event.clientX / window.innerWidth) * 2 - 1,
       y: (event.clientY / window.innerHeight) * 2 - 1,
       active: true,
+      px: event.clientX,
+      py: event.clientY,
     });
   };
   const onPointerOut = (event: PointerEvent) => {
-    if (!event.relatedTarget) send({ type: "pointer", x: 0, y: 0, active: false });
+    if (event.relatedTarget) return;
+    delete queued.pointer;
+    send({ type: "pointer", x: 0, y: 0, active: false });
+  };
+
+  /* A wave from wherever the page is touched, unless it was a control: those
+     clicks belong to the page. A mouse sends it on the press; a finger only on
+     a tap, so starting a scroll never does. */
+  const isControl = (target: EventTarget | null) =>
+    target instanceof Element && target.closest(CONTROLS) !== null;
+  const wave = (x: number, y: number) => {
+    if (isLive()) send({ type: "ripple", x, y });
+  };
+  let press: { id: number; x: number; y: number; at: number } | null = null;
+  const onDown = (event: PointerEvent) => {
+    press = null;
+    if (!event.isPrimary || event.button !== 0 || isControl(event.target)) return;
+    if (event.pointerType === "mouse") wave(event.clientX, event.clientY);
+    else press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp };
+  };
+  const onUp = (event: PointerEvent) => {
+    if (!press || event.pointerId !== press.id) return;
+    const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+    if (moved < 12 && event.timeStamp - press.at < 600) wave(event.clientX, event.clientY);
+    press = null;
+  };
+  const onCancel = () => {
+    press = null;
   };
   const onVisibility = () => send({ type: "visible", visible: !document.hidden });
   const onMotion = () => {
     send({ type: "live", live: isLive() });
     if (isLive()) send({ type: "scroll", y: window.scrollY });
+    markHero();
   };
 
   let resizeTimer = 0;
@@ -211,6 +293,9 @@ function start(
     window.addEventListener("pointermove", onPointer, { passive: true });
     document.addEventListener("pointerout", onPointerOut, { passive: true });
   }
+  document.addEventListener("pointerdown", onDown, { passive: true });
+  document.addEventListener("pointerup", onUp, { passive: true });
+  document.addEventListener("pointercancel", onCancel, { passive: true });
   document.addEventListener("visibilitychange", onVisibility);
   reduce.addEventListener("change", onMotion);
   resize.observe(canvas);
@@ -219,6 +304,11 @@ function start(
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("pointermove", onPointer);
     document.removeEventListener("pointerout", onPointerOut);
+    document.removeEventListener("pointerdown", onDown);
+    document.removeEventListener("pointerup", onUp);
+    document.removeEventListener("pointercancel", onCancel);
+    if (flushFrame) window.cancelAnimationFrame(flushFrame);
+    flushFrame = 0;
     document.removeEventListener("visibilitychange", onVisibility);
     reduce.removeEventListener("change", onMotion);
     resize.disconnect();

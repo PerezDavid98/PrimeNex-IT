@@ -298,3 +298,146 @@ test("behind the text, the field stays below the type's contrast floor", async (
     expect(ground.headings, `headings under 4.5:1 ${where}`).toBeLessThan(0.0025);
   }
 });
+
+/* ------------------------------------------------------------------ */
+/* The field answers the reader. The canvas takes no pointer events,   */
+/* so everything here is the page's own events passed on; the scene    */
+/* reports what it did on the canvas (data-near, data-ripples), so the  */
+/* answers can be read without reading pixels.                          */
+/* ------------------------------------------------------------------ */
+
+/** Share of the field-only frame lit at least like a link: brighter than the
+    soft pools of light, so what is counted is the network's lines and dots. */
+async function linePixels(page: Page) {
+  const png = await page.screenshot();
+  return page.evaluate(async (b64) => {
+    const bitmap = await createImageBitmap(
+      await (await fetch(`data:image/png;base64,${b64}`)).blob(),
+    );
+    const surface = document.createElement("canvas");
+    surface.width = bitmap.width;
+    surface.height = bitmap.height;
+    const g = surface.getContext("2d") as CanvasRenderingContext2D;
+    g.drawImage(bitmap, 0, 0);
+    const { data } = g.getImageData(0, 0, bitmap.width, bitmap.height);
+    const linear = (v: number) => {
+      const c = v / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    let lit = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const l = 0.2126 * linear(data[i]) + 0.7152 * linear(data[i + 1]) + 0.0722 * linear(data[i + 2]);
+      if (l > 0.06) lit++;
+    }
+    return lit / (data.length / 4);
+  }, png.toString("base64"));
+}
+
+test("a fine pointer gathers the network, a click on the page sends a wave, and controls keep theirs", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "the pointer's constellation is for a fine pointer; touch has its own test");
+  await page.goto("/es");
+  await fieldReady(page, "live");
+  const canvas = page.locator(FIELD);
+  const { width } = page.viewportSize()!;
+
+  // Over the hero's empty side, nowhere near a control. Nodes drift, so the
+  // pointer tries a few places until some are within its reach.
+  let attempt = 0;
+  await expect(async () => {
+    const y = 220 + (attempt++ % 5) * 60;
+    await page.mouse.move(width - 160, y, { steps: 4 });
+    await page.mouse.move(width - 120, y + 30, { steps: 6 });
+    await expect(canvas).toHaveAttribute("data-near", "true", { timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+
+  await page.mouse.click(width - 120, 320);
+  await expect(canvas).toHaveAttribute("data-ripples", "1");
+
+  // A control's click is the page's: the link goes where it says, and no
+  // wave goes out with it.
+  await page.locator('header a[href="#services"]').first().click();
+  await expect(page).toHaveURL(/#services$/);
+  await page.waitForTimeout(300);
+  await expect(canvas).toHaveAttribute("data-ripples", "1");
+});
+
+test("a tap on the page sends a wave", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "a tap is a touch screen's");
+  await page.goto("/es");
+  await fieldReady(page, "live");
+  const canvas = page.locator(FIELD);
+  const { width } = page.viewportSize()!;
+
+  // The headline: text, not a control.
+  const box = (await page.locator("#top h1").boundingBox())!;
+  await page.touchscreen.tap(Math.min(width - 24, box.x + box.width / 2), box.y + box.height / 2);
+  await expect(canvas).toHaveAttribute("data-ripples", "1");
+});
+
+test("a still field does not answer the pointer or a click", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/es");
+  await fieldReady(page, "still");
+  const canvas = page.locator(FIELD);
+  const { width } = page.viewportSize()!;
+
+  if (isMobile) {
+    const box = (await page.locator("#top h1").boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  } else {
+    await page.mouse.move(width - 160, 300, { steps: 8 });
+    await page.mouse.click(width - 140, 320);
+  }
+  await page.waitForTimeout(600);
+  await expect(canvas).not.toHaveAttribute("data-ripples", /.*/);
+  await expect(canvas).not.toHaveAttribute("data-near", "true");
+});
+
+test("while the hero fills a wide screen, its empty side carries the field at full strength", async ({
+  page,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1200, "only a wide screen has an empty side");
+  await page.goto("/es");
+  await fieldReady(page, "live");
+  const canvas = page.locator(FIELD);
+
+  await expect(canvas).toHaveAttribute("data-hero", "true");
+  await expect
+    .poll(() => canvas.evaluate((el) => getComputedStyle(el).getPropertyValue("--field-lift").trim()))
+    .toBe("1");
+
+  await page.evaluate(() => window.scrollTo({ top: 2400, behavior: "instant" }));
+  await expect(canvas).toHaveAttribute("data-hero", "false");
+});
+
+/**
+ * A change of shape (a phone turned on its side) seeds a new network. A still
+ * frame drawn straight after it used to keep only the solids and the light:
+ * the network was gone until the next reload. It has to run first.
+ */
+test("a still frame keeps its network through a change of shape", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/es");
+  await fieldReady(page, "still");
+  await onlyField(page);
+  const before = await linePixels(page);
+  console.log(`[field] still frame line pixels before: ${before.toFixed(5)}`);
+  expect(before, "the still frame has a network to keep").toBeGreaterThan(0.004);
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(400);
+  let after = 0;
+  await expect
+    .poll(
+      async () => {
+        after = await linePixels(page);
+        return after;
+      },
+      { timeout: 8000, message: "the network after the change of shape" },
+    )
+    .toBeGreaterThan(before * 0.45);
+  console.log(`[field] still frame line pixels after: ${after.toFixed(5)}`);
+});

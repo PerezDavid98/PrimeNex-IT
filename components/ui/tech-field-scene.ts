@@ -24,6 +24,17 @@
  * The camera drifts on its own, orbits a few degrees toward a fine pointer,
  * and descends through the field as the page scrolls, with a little forward
  * travel, so figures pass the reader at the speed their depth gives them.
+ *
+ * And it answers:
+ *
+ *   - The pointer is a system of its own. Nodes within reach of it lean in,
+ *     brighten and link to it, and the links between them run warm, so the
+ *     network gathers round wherever the reader is looking.
+ *   - A click or a tap on the page (not on a control) sends a hexagonal wave
+ *     out across the screen. Every node it passes lights, hubs ring, and data
+ *     leaves the nodes it lights, so the network carries the touch onward.
+ *   - Scrolling fast rushes forward through the field; it settles back to its
+ *     drift when the page does.
  */
 
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -48,11 +59,28 @@ export type FieldMessage =
     }
   | { type: "resize"; view: FieldView }
   | { type: "scroll"; y: number }
-  | { type: "pointer"; x: number; y: number; active: boolean }
+  | {
+      type: "pointer";
+      /** -1..1 across the screen, for the camera's lean. */
+      x: number;
+      y: number;
+      active: boolean;
+      /** The same point in CSS pixels, for the constellation. */
+      px?: number;
+      py?: number;
+    }
+  /** A click or tap at a point, in CSS pixels. */
+  | { type: "ripple"; x: number; y: number }
   | { type: "visible"; visible: boolean }
   | { type: "live"; live: boolean };
 
-export type FieldEvent = { type: "ready"; live: boolean } | { type: "fail" };
+export type FieldEvent =
+  | { type: "ready"; live: boolean }
+  | { type: "fail" }
+  /** A wave has started; how many so far. */
+  | { type: "ripple"; count: number }
+  /** The pointer has gathered nodes round it, or let them go. */
+  | { type: "near"; near: boolean };
 
 /* ------------------------------------------------------------------ */
 /* Constants. World units are arbitrary; the camera sits at the origin */
@@ -94,9 +122,22 @@ const POOL_STEP = 1.45;
     nothing but soft gradients, from a sprite already stretched sixteen times, and
     at full size they were two thirds of the cost of a frame. */
 const POOL_SCALE = 1 / 8;
-const MAX_PACKETS = 26;
+const MAX_PACKETS = 40;
 const MAX_PULSES = 12;
 const ADJ = 10;
+
+/** The pointer's reach, in CSS pixels, and how far it draws what it reaches. */
+const REACH = 210;
+const PULL = 0.2;
+/** It links to the nearest few, not to everything in reach. */
+const CURSOR_LINKS = 14;
+/** Waves: how many at once, how long one lives, how wide its lit front is,
+    and how far the front nudges a node outward as it passes. */
+const MAX_RIPPLES = 4;
+const RIPPLE_LIFE = 2.1;
+const RIPPLE_BAND = 54;
+const RIPPLE_PUSH = 16;
+const SQRT3 = Math.sqrt(3);
 
 /* The palette, as rgb triplets for string building. */
 const INK = "226,236,242";
@@ -131,6 +172,16 @@ function smooth(e0: number, e1: number, x: number) {
 /** Into [-size/2, size/2). */
 function wrap(v: number, size: number) {
   return v - size * Math.floor(v / size + 0.5);
+}
+
+/** The circumradius of the pointy-top hexagon, centred on the origin, that
+    passes through (x, y): the brand's hexagon, as a distance. */
+function hexRadius(x: number, y: number) {
+  const ax = x < 0 ? -x : x;
+  const ay = y < 0 ? -y : y;
+  const side = (2 * ax) / SQRT3;
+  const slope = ax / SQRT3 + ay;
+  return side > slope ? side : slope;
 }
 
 /** Exponential approach that does not depend on the frame rate. */
@@ -430,6 +481,17 @@ interface Pulse {
   age: number;
 }
 
+interface Ripple {
+  alive: boolean;
+  /** Where it started, in CSS pixels. */
+  x: number;
+  y: number;
+  /** 0 at the click, 1 when it is spent. */
+  age: number;
+  /** Far enough, in hexagon radius, to reach every corner of the screen. */
+  reach: number;
+}
+
 export class TechField {
   private readonly ctx: Ctx2D;
   private readonly surface: Surface;
@@ -452,6 +514,21 @@ export class TechField {
   private aimX = 0;
   private aimY = 0;
   private t = 0;
+
+  // The pointer as a place on the screen, for the constellation: where it is
+  // headed, where it is drawn, and how present it is (it fades in and out).
+  private cursorTX = 0;
+  private cursorTY = 0;
+  private cursorX = 0;
+  private cursorY = 0;
+  private cursorOn = 0;
+  private cursorAmt = 0;
+  /** How many nodes the pointer has gathered this frame. */
+  nearCount = 0;
+
+  // Scroll speed, and the extra forward travel it has bought.
+  private rush = 0;
+  private travel = 0;
 
   // Camera, per frame
   private kY = 0;
@@ -479,6 +556,8 @@ export class TechField {
   private scr = new Float32Array(0);
   private fade = new Float32Array(0);
   private live = new Uint8Array(0);
+  /** How strongly the pointer holds each node, 0 to 1. */
+  private near = new Float32Array(0);
   private hubs: number[] = [];
 
   // Links, rebuilt every frame
@@ -492,6 +571,11 @@ export class TechField {
 
   private readonly packets: Packet[] = [];
   private readonly pulses: Pulse[] = [];
+  private readonly ripples: Ripple[] = [];
+  /** Every wave so far. */
+  rippleCount = 0;
+  private readonly picks = new Int32Array(CURSOR_LINKS);
+  private readonly pickVals = new Float32Array(CURSOR_LINKS);
   private spawnClock = 0;
   private random = rng(7);
 
@@ -507,6 +591,7 @@ export class TechField {
   private readonly hubLines = new Lines(400);
   private readonly nodeDots = new Dots(600);
   private readonly accentDots = new Dots(300);
+  private readonly cursorLines = new Lines(CURSOR_LINKS);
 
   // Sprites
   private readonly packetGlow: Surface;
@@ -546,6 +631,9 @@ export class TechField {
       this.packets.push({ alive: false, a: 0, b: 0, s: 0, speed: 1, hops: 0 });
     }
     for (let i = 0; i < MAX_PULSES; i++) this.pulses.push({ alive: false, hub: 0, age: 0 });
+    for (let i = 0; i < MAX_RIPPLES; i++) {
+      this.ripples.push({ alive: false, x: 0, y: 0, age: 0, reach: 1 });
+    }
     this.buildSolids();
   }
 
@@ -553,7 +641,9 @@ export class TechField {
   /* Inputs                                                          */
   /* -------------------------------------------------------------- */
 
-  resize(view: FieldView) {
+  /** Returns whether the network was seeded afresh, which a still frame
+      has to run for a moment before it can show. */
+  resize(view: FieldView): boolean {
     const w = Math.max(1, view.width);
     const h = Math.max(1, view.height);
     const changedShape = Math.abs(w / h - this.w / this.h) > 0.02 || this.n === 0;
@@ -577,6 +667,7 @@ export class TechField {
     this.kY = (SCROLL_REF_DEPTH * SCROLL_PARALLAX) / this.f;
 
     if (changedShape) this.seed();
+    return changedShape;
   }
 
   setScroll(y: number, snap = false) {
@@ -584,10 +675,51 @@ export class TechField {
     if (snap) this.scroll = y;
   }
 
-  setPointer(x: number, y: number, active: boolean) {
+  setPointer(x: number, y: number, active: boolean, px = -1, py = -1) {
     if (!this.fine) return;
     this.aimX = active ? clamp(x, -1, 1) : 0;
     this.aimY = active ? clamp(y, -1, 1) : 0;
+    if (active && px >= 0 && py >= 0) {
+      // Back after being away, it appears where it is rather than sliding in
+      // from wherever it left.
+      if (this.cursorAmt < 0.02) {
+        this.cursorX = px;
+        this.cursorY = py;
+      }
+      this.cursorTX = px;
+      this.cursorTY = py;
+      this.cursorOn = 1;
+    } else {
+      this.cursorOn = 0;
+    }
+  }
+
+  /** A wave from a point on the screen. Returns how many there have been. */
+  ripple(x: number, y: number) {
+    let slot = this.ripples[0];
+    for (const r of this.ripples) {
+      // A free slot, or else the oldest wave makes way.
+      if (!r.alive) {
+        slot = r;
+        break;
+      }
+      if (r.age > slot.age) slot = r;
+    }
+    slot.alive = true;
+    slot.x = x;
+    slot.y = y;
+    slot.age = 0;
+    let reach = 0;
+    for (const [cx, cy] of [
+      [0, 0],
+      [this.w, 0],
+      [0, this.h],
+      [this.w, this.h],
+    ]) {
+      reach = Math.max(reach, hexRadius(cx - x, cy - y));
+    }
+    slot.reach = reach + RIPPLE_BAND;
+    return ++this.rippleCount;
   }
 
   /** Bring every eased value to its target, for a still frame. */
@@ -595,6 +727,11 @@ export class TechField {
     this.scroll = this.scrollTarget;
     this.pointerX = this.aimX;
     this.pointerY = this.aimY;
+    this.rush = 0;
+    // What answers the reader is motion: a still frame shows none of it.
+    this.cursorOn = 0;
+    this.cursorAmt = 0;
+    for (const r of this.ripples) r.alive = false;
   }
 
   /* -------------------------------------------------------------- */
@@ -622,6 +759,7 @@ export class TechField {
     this.scr = new Float32Array(n * 3);
     this.fade = new Float32Array(n);
     this.live = new Uint8Array(n);
+    this.near = new Float32Array(n);
     this.adj = new Int16Array(n * ADJ);
     this.adjN = new Uint8Array(n);
     this.hubs = [];
@@ -708,9 +846,28 @@ export class TechField {
   /** Advance the world. Separate from drawing so a still frame can be primed. */
   step(dt: number) {
     this.t += dt;
+    const before = this.scroll;
     this.scroll = ease(this.scroll, this.scrollTarget, dt, 0.22);
     this.pointerX = ease(this.pointerX, this.aimX, dt, 0.9);
     this.pointerY = ease(this.pointerY, this.aimY, dt, 0.9);
+
+    // The pointer's own point follows closely; its presence fades in quickly
+    // and lets go slowly, so leaving the window is not a cut.
+    this.cursorX = ease(this.cursorX, this.cursorTX, dt, 0.06);
+    this.cursorY = ease(this.cursorY, this.cursorTY, dt, 0.06);
+    this.cursorAmt = ease(this.cursorAmt, this.cursorOn, dt, this.cursorOn ? 0.16 : 0.5);
+
+    // Scroll speed, read from the eased position so it has no spikes: a fast
+    // scroll rushes forward through the field, and the rush outlives it a moment.
+    const speed = Math.abs(this.scroll - before) / Math.max(dt, 1 / 240);
+    this.rush = ease(this.rush, clamp(speed / 2400, 0, 1), dt, 0.3);
+    this.travel += this.rush * dt * 1.7;
+
+    for (const r of this.ripples) {
+      if (!r.alive) continue;
+      r.age += dt / RIPPLE_LIFE;
+      if (r.age >= 1) r.alive = false;
+    }
 
     this.camera();
     this.place();
@@ -733,7 +890,7 @@ export class TechField {
     // Drift: never still, never fast. Periods of two to five minutes.
     this.camX = 0.42 * Math.sin(t * 0.021) + 0.18 * Math.sin(t * 0.047 + 2);
     this.camY = -descent + 0.3 * Math.sin(t * 0.027 + 1);
-    this.camZ = descent * DOLLY + t * 0.045;
+    this.camZ = descent * DOLLY + t * 0.045 + this.travel;
 
     const yaw = (this.pointerX * 5.5 + 2.4 * Math.sin(t * 0.043)) * DEG;
     const pitch = (this.pointerY * 3.4 + 1.5 * Math.sin(t * 0.031 + 1.3)) * DEG;
@@ -764,15 +921,20 @@ export class TechField {
   }
 
   private place() {
-    const { n, anchor, wobble, cam, scr, fade, live, tmp } = this;
+    const { n, anchor, wobble, cam, scr, fade, live, near, flash, tmp } = this;
     const t = this.t;
     const hx = this.bx / 2;
     const hy = this.by / 2;
     const cx = this.w / 2;
     const cy = this.h / 2;
     const margin = 80;
+    const pointer = this.cursorAmt > 0.004;
+    const reach2 = REACH * REACH;
+    let waves = 0;
+    for (const r of this.ripples) if (r.alive) waves++;
 
     for (let i = 0; i < n; i++) {
+      near[i] = 0;
       const o = i * 3;
       const wo = i * 7;
       const amp = wobble[wo];
@@ -800,8 +962,56 @@ export class TechField {
         continue;
       }
       const k = this.f / zc;
-      const sx = cx + tmp[0] * k;
-      const sy = cy - tmp[1] * k;
+      let sx = cx + tmp[0] * k;
+      let sy = cy - tmp[1] * k;
+
+      // The reader's hand, worked out on the screen and carried back into the
+      // node's own depth, so its links, its packets and its hub all follow it.
+      let mx = 0;
+      let my = 0;
+      if (pointer) {
+        const dx = this.cursorX - sx;
+        const dy = this.cursorY - sy;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < reach2) {
+          const p = 1 - Math.sqrt(d2) / REACH;
+          const s = p * p * (3 - 2 * p) * this.cursorAmt;
+          near[i] = s * a;
+          mx += dx * s * PULL;
+          my += dy * s * PULL;
+        }
+      }
+      if (waves) {
+        for (const r of this.ripples) {
+          if (!r.alive) continue;
+          const dx = sx - r.x;
+          const dy = sy - r.y;
+          const front = r.reach * (1 - (1 - r.age) * (1 - r.age) * (1 - r.age));
+          const off = Math.abs(hexRadius(dx, dy) - front);
+          if (off >= RIPPLE_BAND) continue;
+          const s = (1 - off / RIPPLE_BAND) * (1 - r.age);
+          const was = flash[i];
+          if (s > was) flash[i] = s;
+          // Lit for the first time by this wave: a hub rings, and now and then
+          // a node passes the touch on as data.
+          if (was < 0.5 && s >= 0.5) {
+            if (this.hub[i]) this.pulse(i);
+            else if (this.random() < 0.3) this.launchFrom(i);
+          }
+          const len = Math.sqrt(dx * dx + dy * dy) || 1;
+          mx += (dx / len) * RIPPLE_PUSH * s;
+          my += (dy / len) * RIPPLE_PUSH * s;
+        }
+      }
+      if (mx !== 0 || my !== 0) {
+        tmp[0] += mx / k;
+        tmp[1] -= my / k;
+        cam[o] = tmp[0];
+        cam[o + 1] = tmp[1];
+        sx += mx;
+        sy += my;
+      }
+
       scr[o] = sx;
       scr[o + 1] = sy;
       scr[o + 2] = k;
@@ -860,7 +1070,7 @@ export class TechField {
   private traffic(dt: number) {
     // Spawn: a steady few per second, favouring links that touch a hub, because
     // that is where an integration estate's traffic actually goes.
-    this.spawnClock += dt * (this.narrow ? 3.2 : 4.6);
+    this.spawnClock += dt * (this.narrow ? 3.2 : 4.6) * (1 + this.rush * 1.5);
     while (this.spawnClock >= 1) {
       this.spawnClock -= 1;
       this.launch();
@@ -873,7 +1083,7 @@ export class TechField {
         p.alive = false;
         continue;
       }
-      p.s += dt * p.speed;
+      p.s += dt * p.speed * (1 + this.rush);
       const key = p.a < p.b ? p.a * 65536 + p.b : p.b * 65536 + p.a;
       this.heat.set(key, Math.max(this.heat.get(key) ?? 0, Math.min(1, p.s * 1.4)));
       if (p.s < 1) continue;
@@ -961,6 +1171,20 @@ export class TechField {
     slot.speed = this.speedFor(slot.a, slot.b);
   }
 
+  /** Data leaving a node the reader has touched, along one of its links. */
+  private launchFrom(at: number) {
+    const slot = this.packets.find((p) => !p.alive);
+    if (!slot) return;
+    const next = this.pick(at, -1);
+    if (next < 0) return;
+    slot.alive = true;
+    slot.a = at;
+    slot.b = next;
+    slot.s = 0;
+    slot.hops = 0;
+    slot.speed = this.speedFor(at, next);
+  }
+
   private pulse(hub: number) {
     const slot = this.pulses.find((p) => !p.alive);
     if (!slot) return;
@@ -987,6 +1211,8 @@ export class TechField {
     this.drawNodes();
     this.drawHubs();
     this.drawPackets();
+    this.drawConstellation();
+    this.drawRipples();
   }
 
   private project(x: number, y: number, z: number, out: Float32Array, o: number) {
@@ -1036,10 +1262,12 @@ export class TechField {
       const ob = b * 3;
       const w = linkW[k];
       this.linkLines.add(w, scr[oa], scr[oa + 1], scr[ob], scr[ob + 1]);
-      const heat = this.heat.get(a * 65536 + b);
-      if (heat) this.hotLines.add(w * heat, scr[oa], scr[oa + 1], scr[ob], scr[ob + 1]);
+      // Warm where data has just passed, and where the pointer holds both ends.
+      const gathered = Math.min(this.near[a], this.near[b]) * 1.5;
+      const heat = Math.max(this.heat.get(a * 65536 + b) ?? 0, gathered > 1 ? 1 : gathered);
+      if (heat > 0.01) this.hotLines.add(w * heat, scr[oa], scr[oa + 1], scr[ob], scr[ob + 1]);
     }
-    this.linkLines.flush(ctx, INK, 0.46, 0.5, 1.2);
+    this.linkLines.flush(ctx, INK, 0.46 + this.rush * 0.1, 0.5, 1.2);
     ctx.globalCompositeOperation = "lighter";
     this.hotLines.flush(ctx, ACCENT, 0.75, 0.8, 1.6);
     ctx.globalCompositeOperation = "source-over";
@@ -1201,6 +1429,116 @@ export class TechField {
     ctx.globalCompositeOperation = "source-over";
   }
 
+  /** The pointer's links: the nearest few nodes, each drawn to it. */
+  private drawConstellation() {
+    const { ctx, near, scr, picks, pickVals } = this;
+    let m = 0;
+    if (this.cursorAmt > 0.01) {
+      // The strongest few, kept in a short sorted list.
+      for (let i = 0; i < this.n; i++) {
+        const v = near[i];
+        if (v < 0.035 || this.hub[i]) continue;
+        if (m === CURSOR_LINKS && v <= pickVals[m - 1]) continue;
+        let at = m < CURSOR_LINKS ? m++ : m - 1;
+        while (at > 0 && pickVals[at - 1] < v) {
+          pickVals[at] = pickVals[at - 1];
+          picks[at] = picks[at - 1];
+          at--;
+        }
+        pickVals[at] = v;
+        picks[at] = i;
+      }
+    }
+    this.nearCount = m;
+    if (!m) return;
+
+    const x0 = this.cursorX;
+    const y0 = this.cursorY;
+    const amt = this.cursorAmt;
+    this.cursorLines.reset();
+    ctx.globalCompositeOperation = "lighter";
+    for (let k = 0; k < m; k++) {
+      const o = picks[k] * 3;
+      const v = pickVals[k];
+      const x = scr[o];
+      const y = scr[o + 1];
+      this.cursorLines.add(v, x, y, x0, y0);
+      const r = clamp(scr[o + 2] * 0.0088, 0.6, 2.4);
+      const g = r * (9 + v * 12);
+      ctx.globalAlpha = Math.min(1, v * 0.95);
+      ctx.drawImage(this.packetGlow, x - g, y - g, g * 2, g * 2);
+    }
+    ctx.globalAlpha = 1;
+    this.cursorLines.flush(ctx, ACCENT_HOT, 0.85, 0.7, 1.5);
+
+    // The pointer's own mark: a small hexagon, turning slowly, like a hub.
+    const turn = this.t * 0.6;
+    const size = 9 + 1.5 * Math.sin(this.t * 2.2);
+    ctx.globalAlpha = 0.5 * amt;
+    const g = 56;
+    ctx.drawImage(this.hubGlow, x0 - g, y0 - g, g * 2, g * 2);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = `rgba(${ACCENT_HOT},${(0.85 * amt).toFixed(3)})`;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (let v = 0; v <= 6; v++) {
+      const a = turn + Math.PI / 2 + (v * TAU) / 6;
+      const x = x0 + Math.cos(a) * size;
+      const y = y0 - Math.sin(a) * size;
+      if (v === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  /** The waves: the brand's hexagon, opening out from the touch. */
+  private drawRipples() {
+    const { ctx } = this;
+    let any = false;
+    for (const r of this.ripples) if (r.alive) any = true;
+    if (!any) return;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineJoin = "round";
+    for (const r of this.ripples) {
+      if (!r.alive) continue;
+      const life = 1 - r.age;
+      const front = r.reach * (1 - life * life * life);
+      const a = Math.pow(life, 1.4);
+      // A wide faint band for the light, a fine bright line for the edge, and
+      // an echo inside it.
+      for (const [radius, width, rgb, alpha] of [
+        [front, 22, ACCENT, 0.16 * a],
+        [front, 1.7, ACCENT_HOT, 0.9 * a],
+        [front * 0.8, 1.1, ACCENT, 0.36 * a],
+      ] as [number, number, string, number][]) {
+        if (radius < 2 || alpha < 0.004) continue;
+        ctx.strokeStyle = `rgba(${rgb},${alpha.toFixed(3)})`;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        for (let v = 0; v <= 6; v++) {
+          const ang = Math.PI / 2 + (v * TAU) / 6;
+          const x = r.x + Math.cos(ang) * radius;
+          const y = r.y - Math.sin(ang) * radius;
+          if (v === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+      // The touch itself, a spark that is gone in a moment.
+      const spark = 1 - smooth(0, 0.22, r.age);
+      if (spark > 0.01) {
+        const g = 30 + 50 * r.age;
+        ctx.globalAlpha = spark * 0.9;
+        ctx.drawImage(this.packetGlow, r.x - g, r.y - g, g * 2, g * 2);
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.lineJoin = "miter";
+    ctx.globalCompositeOperation = "source-over";
+  }
+
   private drawSolids() {
     const { ctx } = this;
     const V = this.verts;
@@ -1330,6 +1668,7 @@ export function createFieldHost(notify: (event: FieldEvent) => void) {
   let frame = 0;
   let last = 0;
   let announced = false;
+  let gathered = false;
   const clock = scheduler();
 
   const announce = () => {
@@ -1356,6 +1695,12 @@ export function createFieldHost(notify: (event: FieldEvent) => void) {
     field.step(Math.min(0.05, elapsed / 1000));
     field.draw();
     announce();
+    // Only the change is worth a message: the pointer has gathered nodes, or let them go.
+    const near = field.nearCount > 0;
+    if (near !== gathered) {
+      gathered = near;
+      notify({ type: "near", near });
+    }
     frame = clock.request(tick);
   };
 
@@ -1396,19 +1741,33 @@ export function createFieldHost(notify: (event: FieldEvent) => void) {
         run();
         break;
       }
-      case "resize":
+      case "resize": {
         if (!field) return;
-        field.resize(msg.view);
-        if (!live) still();
-        else if (visible) {
-          field.draw();
+        // A change of shape seeds a new network, with nothing placed or linked
+        // yet. Drawn straight away, a still frame would keep only the solids
+        // and the light until the next reload, and a live one would blink; so
+        // it runs first: as at the start for a still frame, a few frames for a
+        // live one.
+        if (field.resize(msg.view)) {
+          const steps = live ? 4 : 150;
+          for (let i = 0; i < steps; i++) field.step(live ? 1 / 60 : 1 / 30);
         }
+        if (!live) still();
+        else if (visible) field.draw();
         break;
+      }
       case "scroll":
         field?.setScroll(msg.y);
         break;
       case "pointer":
-        field?.setPointer(msg.x, msg.y, msg.active);
+        // A still frame does not follow the hand.
+        if (!live) return;
+        field?.setPointer(msg.x, msg.y, msg.active, msg.px, msg.py);
+        break;
+      case "ripple":
+        // A still frame does not answer: nothing should move for a reader who asked for stillness.
+        if (!field || !live) return;
+        notify({ type: "ripple", count: field.ripple(msg.x, msg.y) });
         break;
       case "visible":
         visible = msg.visible;

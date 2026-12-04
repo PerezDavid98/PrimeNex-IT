@@ -1,4 +1,13 @@
 /* field — owned by one change at a time; rules go inside the layer so Tailwind utilities still win. */
+
+/* How much of the field's strength the hero's empty right-hand side gets
+   back (see THE HERO, UNDER THE FIELD). Registered so it can be eased. */
+@property --field-lift {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 @layer components {
   /* ----------------------------------------------------------
      THE FIELD. One fixed canvas under everything: z-index -1
@@ -26,13 +35,15 @@
     /* Gentler behind the reading column than in the margins. The
        stops are tied to the shell, so on a wide screen the margins
        carry the field at full strength while the 78rem column holds
-       it at under half; on a narrow one the column is everything. */
+       it at well under half: a link a pixel wide should glint behind
+       a paragraph, not scratch through it. On a narrow one the column
+       is everything. */
     mask-image: linear-gradient(
       90deg,
       #000 0%,
       rgb(0 0 0 / 0.62) max(0%, calc(50% - 40rem)),
-      rgb(0 0 0 / 0.44) max(14%, calc(50% - 24rem)),
-      rgb(0 0 0 / 0.48) min(86%, calc(50% + 24rem)),
+      rgb(0 0 0 / 0.38) max(14%, calc(50% - 24rem)),
+      rgb(0 0 0 / 0.42) min(86%, calc(50% + 24rem)),
       rgb(0 0 0 / 0.66) min(100%, calc(50% + 40rem)),
       #000 100%
     );
@@ -50,6 +61,21 @@
     }
   }
 
+  /* On a tablet the margins are a gutter wide, and the text runs
+     nearly edge to edge: calmer through the middle than a desktop's
+     column, and the edges only a little brighter. */
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .tech-field {
+      mask-image: linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.56) 0%,
+        rgb(0 0 0 / 0.34) 14%,
+        rgb(0 0 0 / 0.36) 86%,
+        rgb(0 0 0 / 0.56) 100%
+      );
+    }
+  }
+
   /* On a phone the whole width is the reading column: every line
      of text starts a gutter in from the edge, so even the edges
      stay gentle. */
@@ -57,10 +83,10 @@
     .tech-field {
       mask-image: linear-gradient(
         90deg,
-        rgb(0 0 0 / 0.6) 0%,
-        rgb(0 0 0 / 0.42) 18%,
-        rgb(0 0 0 / 0.42) 82%,
-        rgb(0 0 0 / 0.6) 100%
+        rgb(0 0 0 / 0.5) 0%,
+        rgb(0 0 0 / 0.32) 18%,
+        rgb(0 0 0 / 0.32) 82%,
+        rgb(0 0 0 / 0.5) 100%
       );
     }
   }
@@ -85,7 +111,71 @@
      On a phone the panel fills the width, so the photograph stays
      behind it as before and dissolves below it instead: the field
      rises out of the bottom of the first screen.
+
+     And the field is drawn over all of it. The night ground, the
+     photograph and its scrim sit beneath the canvas (z-index -1)
+     rather than above it, so the network moves across the whole
+     first screen, the building included, and the glass panel
+     refracts it. The hero is deliberately not a stacking context
+     for this: an isolated hero would hold these layers above the
+     canvas, which is where the field used to disappear.
      ---------------------------------------------------------- */
+
+  #top::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -4;
+    background: var(--color-night);
+    pointer-events: none;
+  }
+
+  #top > img {
+    z-index: -3;
+  }
+
+  #top > .hero-scrim {
+    z-index: -2;
+  }
+
+  /* Where the canvas is gentle behind the reading column, the hero's right
+     hand side has no reading in it: right of the panel, the building is
+     empty. So while the hero fills the screen, the field there comes back to
+     full strength (the host marks the canvas data-hero), easing out again as
+     the hero scrolls away. Only on a screen wide enough to have that empty
+     side; the stops are the panel's own right edge, from the shell's sizes. */
+  @media (min-width: 1200px) {
+    .tech-field {
+      --panel-edge: calc(max(0px, (100% - var(--shell)) / 2) + var(--gutter) + 54rem);
+      mask-image:
+        linear-gradient(
+          90deg,
+          #000 0%,
+          rgb(0 0 0 / 0.62) max(0%, calc(50% - 40rem)),
+          rgb(0 0 0 / 0.38) max(14%, calc(50% - 24rem)),
+          rgb(0 0 0 / 0.42) min(86%, calc(50% + 24rem)),
+          rgb(0 0 0 / 0.66) min(100%, calc(50% + 40rem)),
+          #000 100%
+        ),
+        linear-gradient(
+          90deg,
+          transparent calc(var(--panel-edge) + 1.5rem),
+          rgb(0 0 0 / var(--field-lift)) calc(var(--panel-edge) + 9rem)
+        );
+    }
+
+    .tech-field[data-hero="true"] {
+      --field-lift: 1;
+    }
+  }
+
+  @media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
+    .tech-field {
+      transition:
+        opacity 1.8s var(--ease-out),
+        --field-lift 0.9s var(--ease-out);
+    }
+  }
 
   @media (min-width: 768px) {
     #top > img {
@@ -96,12 +186,14 @@
     }
 
     #top > .hero-scrim {
+      /* Darker over the facade than it used to be: the field now moves
+         across the building, and its light reads against shadow. */
       background: linear-gradient(
         100deg,
         rgb(18 19 22 / 0) 20%,
         rgb(18 19 22 / 0.84) 48%,
-        rgb(18 19 22 / 0.62) 72%,
-        rgb(18 19 22 / 0.52) 100%
+        rgb(18 19 22 / 0.72) 72%,
+        rgb(18 19 22 / 0.66) 100%
       );
       mask-image: linear-gradient(180deg, #000 66%, transparent 100%);
     }

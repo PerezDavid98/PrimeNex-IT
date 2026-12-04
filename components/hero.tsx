@@ -16,6 +16,12 @@ import { PointerLight } from "./ui/pointer-light";
  *
  * The SVG facets are gone with it. The photograph already carries the
  * geometry, and two geometric layers fight rather than compound.
+ *
+ * The live field is drawn over the photograph, not under it: the ground, the
+ * photograph and its scrim sit beneath the field's canvas (see field.css), so
+ * the network moves across the whole first screen, building included. That is
+ * why this section is deliberately not a stacking context: an isolated hero
+ * would hold all of its layers above the canvas.
  */
 export function Hero({
   hero,
@@ -27,7 +33,7 @@ export function Hero({
   symptoms: Dictionary["symptoms"];
 }) {
   return (
-    <section id="top" className="night relative isolate overflow-hidden">
+    <section id="top" className="relative overflow-hidden">
       <Image
         src="/img/hero-architecture.jpg"
         alt=""

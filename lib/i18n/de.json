@@ -291,7 +291,8 @@
     "servicesLabel": "Leistungen",
     "companyLabel": "Unternehmen",
     "contactLabel": "Kontakt",
-    "rights": "Alle Rechte vorbehalten."
+    "rights": "Alle Rechte vorbehalten.",
+    "credits": "Credits"
   },
   "whatsapp": {
     "label": "WhatsApp",
@@ -369,7 +370,8 @@
           "Jenkins"
         ]
       }
-    ]
+    ],
+    "lede": "Unser Team bringt Senior-Erfahrung in jedem dieser Tools mit."
   },
   "symptoms": {
     "label": "Kommt Ihnen davon etwas bekannt vor?",
@@ -400,6 +402,24 @@
       {
         "title": "Eine Verantwortung, von der Analyse bis in den Betrieb",
         "body": "Wer die Spezifikation schreibt, bleibt, bis die Korrektur produktiv ist. Keine Übergabe, keine Eskalation um ihrer selbst willen."
+      }
+    ],
+    "stats": [
+      {
+        "value": "4",
+        "label": "Dynamics-365-Einführungen"
+      },
+      {
+        "value": "40+",
+        "label": "beherrschte Tools"
+      },
+      {
+        "value": "3",
+        "label": "ERP- und CRM-Ökosysteme"
+      },
+      {
+        "value": "1",
+        "label": "Verantwortlicher von A bis Z"
       }
     ]
   },

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Tilt } from "./ui/tilt";
+import { CountUp } from "./ui/count-up";
 
 /**
  * What the client gets, stated as outcomes rather than features.
@@ -20,15 +21,25 @@ import { Tilt } from "./ui/tilt";
  */
 export function Outcomes({ outcomes }: { outcomes: Dictionary["outcomes"] }) {
   return (
-    <section className="bg-band py-16 md:py-24">
+    <section data-nav="services" className="bg-band py-16 md:py-24">
       <div className="shell">
         <h2 className="t-h2 max-w-[24ch]">{outcomes.title}</h2>
 
-        {/* Two columns, the right one hung half a step lower, so four panes
-            read as set at different heights rather than as a grid of boxes.
+        {/* The figures first: four numbers the reader can take in at a
+            glance, each counting up as it arrives. */}
+        <ul className="oc-stats mt-10 md:mt-12">
+          {outcomes.stats.map((stat) => (
+            <li key={stat.label} className="oc-stat">
+              <CountUp value={stat.value} className="oc-stat__value t-fig" />
+              <span className="oc-stat__label">{stat.label}</span>
+            </li>
+          ))}
+        </ul>
+
+        {/* Two even columns, every pane the same height, tops aligned.
             Each group stays a div of the list, which is what keeps it a
             definition list; the glass is drawn by its pseudo-elements. */}
-        <dl className="oc-grid mt-12">
+        <dl className="oc-grid mt-6 md:mt-8">
           {outcomes.items.map((item, i) => (
             <Tilt key={item.title} max={7} className="d3__body d3-glass d3-light oc">
               <dt className="oc__title t-h3 d3-z d3-z3d">

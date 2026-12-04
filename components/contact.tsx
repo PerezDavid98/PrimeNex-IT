@@ -81,7 +81,7 @@ export function Contact({
                     style={{ "--i": i } as CSSProperties}
                   >
                     <dt className="text-[0.9375rem] font-semibold">{row.label}</dt>
-                    <dd className="min-w-0 text-[0.9375rem] break-all sm:break-words">
+                    <dd className="min-w-0 text-[0.9375rem] [overflow-wrap:anywhere]">
                       {row.href ? (
                         <a
                           href={row.href}

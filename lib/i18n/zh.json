@@ -291,7 +291,8 @@
     "servicesLabel": "服务",
     "companyLabel": "公司",
     "contactLabel": "联系",
-    "rights": "保留所有权利。"
+    "rights": "保留所有权利。",
+    "credits": "版权说明"
   },
   "whatsapp": {
     "label": "WhatsApp",
@@ -369,7 +370,8 @@
           "Jenkins"
         ]
       }
-    ]
+    ],
+    "lede": "我们的团队在每一种工具上都具备资深经验。"
   },
   "symptoms": {
     "label": "这些情形，您遇到过吗？",
@@ -400,6 +402,24 @@
       {
         "title": "从分析到上线，只有一个负责人",
         "body": "写规格说明的人会一直待到修复上线为止。不交接，也不为了交差而层层升级。"
+      }
+    ],
+    "stats": [
+      {
+        "value": "4",
+        "label": "个 Dynamics 365 实施项目"
+      },
+      {
+        "value": "40+",
+        "label": "项熟练掌握的工具"
+      },
+      {
+        "value": "3",
+        "label": "大 ERP 与 CRM 生态"
+      },
+      {
+        "value": "1",
+        "label": "位负责人，端到端"
       }
     ]
   },

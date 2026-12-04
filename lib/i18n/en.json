@@ -291,7 +291,8 @@
     "servicesLabel": "Services",
     "companyLabel": "Company",
     "contactLabel": "Contact",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "credits": "Credits"
   },
   "whatsapp": {
     "label": "WhatsApp",
@@ -369,7 +370,8 @@
           "Jenkins"
         ]
       }
-    ]
+    ],
+    "lede": "Our team brings senior-level experience in every one of these tools."
   },
   "symptoms": {
     "label": "Does any of this sound familiar?",
@@ -400,6 +402,24 @@
       {
         "title": "One owner from analysis to production",
         "body": "The person who writes the specification stays until the fix ships. No handoff, no escalation for its own sake."
+      }
+    ],
+    "stats": [
+      {
+        "value": "4",
+        "label": "Dynamics 365 implementations"
+      },
+      {
+        "value": "40+",
+        "label": "tools mastered"
+      },
+      {
+        "value": "3",
+        "label": "ERP and CRM ecosystems"
+      },
+      {
+        "value": "1",
+        "label": "owner, end to end"
       }
     ]
   },

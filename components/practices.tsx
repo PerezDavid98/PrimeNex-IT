@@ -38,7 +38,7 @@ const SIZES_NARROW = "(min-width: 1024px) 460px, (min-width: 640px) 50vw, 100vw"
 
 export function Practices({ services }: { services: Dictionary["services"] }) {
   return (
-    <section className="py-16 md:py-24">
+    <section data-nav="services" className="py-16 md:py-24">
       <div className="shell">
         <div className="max-w-[46rem]">
           <h2 className="t-h2">{services.title}</h2>

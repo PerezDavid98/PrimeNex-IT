@@ -14,23 +14,67 @@
   .stack__layout {
     display: grid;
     gap: 2.5rem;
+    align-items: center;
   }
 
   @media (min-width: 1024px) {
     .stack__layout {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 3.5rem;
-      align-items: start;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 3rem;
     }
+  }
 
-    /* The sphere stays in view while the groups are read past it. */
-    .stack__orbit {
-      position: sticky;
-      top: max(6rem, calc(50vh - 16rem));
-      order: 2;
-    }
+  .stack__stage {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+  }
 
-    .stack__groups { order: 1; }
+  /* Names the area the rings are lighting; its height is held so the
+     page never moves when it changes. */
+  .stack__caption {
+    display: flex;
+    justify-content: center;
+    min-height: 2.25rem;
+  }
+
+  .stack__caption-in {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.875rem 0.375rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    animation: stack-caption-in 0.45s var(--ease-out);
+  }
+
+  .stack__caption-dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 10px rgb(108 188 214 / 0.8);
+  }
+
+  .stack__caption-count {
+    padding: 0 0.4375rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgb(108 188 214 / 0.4);
+    color: var(--color-accent);
+    font-size: 0.8125rem;
+  }
+
+  @keyframes stack-caption-in {
+    from { opacity: 0; translate: 0 6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack__caption-in { animation: none; }
   }
 
   /* ----------------------------------------------------------
@@ -51,7 +95,7 @@
   }
 
   @media (min-width: 640px) {
-    .orbit { width: min(100%, 32rem); }
+    .orbit { width: min(100%, 36rem); }
   }
 
   .orbit[data-dragging] { cursor: grabbing; }
@@ -234,13 +278,27 @@
       0 0 34px rgb(108 188 214 / 0.5);
   }
 
-  /* A mark's name, under it, only while it is the one being pointed at.
-     Out of the layout the rest of the time: forty nowrap labels round
-     the outer ring would otherwise reach past a phone's edge. */
+  /* A mark's name: always in the list for a screen reader, shown under
+     the mark only while it is pointed at, and a 1px box the rest of the
+     time so forty names round the outer ring never widen a phone's page. */
   .orbit__label {
     position: absolute;
     top: calc(100% + 0.4rem);
-    display: none;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .orbit__node[data-hot="true"] .orbit__label {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
     padding: 0.1875rem 0.5625rem;
     border-radius: var(--radius-pill);
     border: 1px solid rgb(255 255 255 / 0.16);
@@ -249,155 +307,9 @@
     color: var(--color-ink);
     font-size: 0.6875rem;
     font-weight: 600;
-    white-space: nowrap;
-    pointer-events: none;
-    transition: opacity 0.2s var(--ease-out), translate 0.35s var(--ease-spring);
-  }
-
-  .orbit__node[data-hot="true"] .orbit__label {
-    display: block;
     opacity: 1;
-    translate: 0 0;
+    transition: opacity 0.2s var(--ease-out);
   }
 
-  /* Where it comes from when it appears. */
-  @starting-style {
-    .orbit__node[data-hot="true"] .orbit__label {
-      opacity: 0;
-      translate: 0 -4px;
-    }
-  }
 
-  /* ----------------------------------------------------------
-     THE LISTS
-     ---------------------------------------------------------- */
-
-  .stack-group + .stack-group { margin-top: 2.25rem; }
-
-  .stack-group__head {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.35;
-    color: var(--color-ink-soft);
-    transition: color 0.3s var(--ease-out);
-  }
-
-  /* A lit point that tells you which group the sphere is showing. */
-  .stack-group__head::before {
-    content: "";
-    flex-shrink: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--color-rule-strong);
-    transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), scale 0.45s var(--ease-spring);
-  }
-
-  .stack-group[data-active="true"] .stack-group__head { color: var(--color-ink); }
-
-  .stack-group[data-active="true"] .stack-group__head::before {
-    background: var(--color-accent);
-    box-shadow: 0 0 12px rgb(108 188 214 / 0.75);
-    scale: 1.25;
-  }
-
-  .stack-group__count {
-    padding: 0.0625rem 0.5rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid rgb(255 255 255 / 0.1);
-    font-size: 0.8125rem;
-    color: var(--color-ink-mid);
-    transition: color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
-  }
-
-  .stack-group[data-active="true"] .stack-group__count {
-    color: var(--color-accent);
-    border-color: rgb(108 188 214 / 0.4);
-  }
-
-  .stack-group__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.875rem;
-  }
-
-  @media (max-width: 639px) {
-    .stack-group__chips { gap: 0.375rem; }
-    .chip { gap: 0.5rem; padding-right: 0.8125rem; font-size: 0.875rem; }
-    .chip__mark { width: 1.875rem; height: 1.875rem; }
-    .chip__mark img { width: 1.125rem; height: 1.125rem; }
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-height: 2.75rem;
-    padding: 0.3125rem 1rem 0.3125rem 0.3125rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid rgb(255 255 255 / 0.08);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
-    color: var(--color-ink-soft);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1.25;
-    transition:
-      transform 0.5s var(--ease-spring),
-      color 0.25s var(--ease-out),
-      border-color 0.25s var(--ease-out),
-      background-color 0.25s var(--ease-out);
-  }
-
-  .stack-group[data-active="true"] .chip {
-    color: var(--color-ink);
-    border-color: rgb(255 255 255 / 0.14);
-  }
-
-  .chip__mark {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 2.125rem;
-    height: 2.125rem;
-    border-radius: 50%;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    background:
-      radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.03) 60%),
-      rgb(33 36 41 / 0.9);
-    transition: transform 0.5s var(--ease-spring), border-color 0.25s var(--ease-out);
-  }
-
-  .chip__mark img {
-    width: 1.3125rem;
-    height: 1.3125rem;
-    object-fit: contain;
-  }
-
-  .chip__mark img[src$="oracle-netsuite.svg"] { width: 1.75rem; height: 1.75rem; }
-
-  @media (hover: hover) {
-    .chip:hover {
-      transform: translateY(-2px) scale(1.06);
-      color: var(--color-ink);
-      border-color: rgb(108 188 214 / 0.5);
-      background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
-    }
-
-    .chip:hover .chip__mark {
-      transform: scale(1.12) rotate(-6deg);
-      border-color: rgb(108 188 214 / 0.5);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .chip,
-    .chip__mark { transition: none; }
-    .chip:hover,
-    .chip:hover .chip__mark { transform: none; }
-  }
 }

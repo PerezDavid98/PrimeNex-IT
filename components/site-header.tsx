@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SECTION_IDS, site } from "@/lib/content";
+import { SECTION_IDS, site, type SectionId } from "@/lib/content";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { Wordmark } from "./ui/wordmark";
@@ -24,8 +24,9 @@ export function SiteHeader({
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [current, setCurrent] = useState<string | null>(null);
+  const [current, setCurrent] = useState<SectionId | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const hovering = useRef(false);
 
   const items = SECTION_IDS.map((id) => ({ id, label: nav[id] }));
 
@@ -38,10 +39,10 @@ export function SiteHeader({
      When the pane is hidden it must not slide in from wherever it was last
      seen, so the first placement happens with the travel transition off
      and the pane simply springs up in place. */
-  const movePill = useCallback((link: HTMLElement) => {
+  const placePill = useCallback((link: HTMLElement, mode: "on" | "rest") => {
     const el = navRef.current;
     if (!el) return;
-    const shown = el.dataset.pill === "on";
+    const shown = el.dataset.pill === "on" || el.dataset.pill === "rest";
     if (!shown) el.style.setProperty("--pill-travel", "0s");
     el.style.setProperty("--pill-x", `${link.offsetLeft}px`);
     el.style.setProperty("--pill-w", `${link.offsetWidth}px`);
@@ -49,32 +50,80 @@ export function SiteHeader({
       void el.offsetWidth;
       el.style.removeProperty("--pill-travel");
     }
-    el.dataset.pill = "on";
+    el.dataset.pill = mode;
   }, []);
 
-  const hidePill = useCallback(() => {
+  const movePill = useCallback(
+    (link: HTMLElement) => {
+      hovering.current = true;
+      placePill(link, "on");
+    },
+    [placePill],
+  );
+
+  /* When the pointer leaves, the pane goes home: it settles under the
+     section being read, so the header always says where the reader is,
+     and only sinks away above the first section. */
+  const restPill = useCallback(() => {
+    hovering.current = false;
     const el = navRef.current;
-    if (el) el.dataset.pill = "off";
-  }, []);
+    if (!el) return;
+    const link = el.querySelector<HTMLElement>('a[aria-current="location"]');
+    if (link) placePill(link, "rest");
+    else el.dataset.pill = "off";
+  }, [placePill]);
 
-  /* Which section is being read: the one crossing the middle of the
-     viewport. Marked with a dot under its link, and announced as the
-     current location. */
   useEffect(() => {
-    const targets = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (node): node is HTMLElement => node !== null,
-    );
-    if (!targets.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setCurrent(entry.target.id);
+    if (!hovering.current) restPill();
+  }, [current, restPill]);
+
+  /* Which section is being read: the one crossing a line 40% of the way
+     down the viewport. Every section answers to one of the four links,
+     through its id or a data-nav naming the link it belongs to, so the
+     header follows the reader through the whole page rather than only
+     the four anchors. Measured once per frame while scrolling. */
+  useEffect(() => {
+    const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
+    if (!sections.length) return;
+    const ids: readonly string[] = SECTION_IDS;
+    /* A section that names no link belongs to the one before it (the
+       Statement reads as part of Services); above the first link, none. */
+    let previous: SectionId | null = null;
+    const owners = sections.map((section) => {
+      const value = section.dataset.nav ?? section.id;
+      if (section.id === "top") previous = null;
+      else if (ids.includes(value)) previous = value as SectionId;
+      return previous;
+    });
+    const linkOf = (section: HTMLElement) => owners[sections.indexOf(section)] ?? null;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.4;
+      let found: SectionId | null = null;
+      for (const section of sections) {
+        const box = section.getBoundingClientRect();
+        if (box.top <= line && box.bottom > line) {
+          found = linkOf(section);
+          break;
         }
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    targets.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+      }
+      // The last section may be too short to ever reach the line.
+      const doc = document.documentElement;
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.scrollHeight - 4) found = "contact";
+      setCurrent(found);
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -108,9 +157,9 @@ export function SiteHeader({
           aria-label={a11y.mainNav}
           data-pill="off"
           className="nav hidden lg:flex"
-          onPointerLeave={hidePill}
+          onPointerLeave={restPill}
           onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) hidePill();
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) restPill();
           }}
         >
           <span aria-hidden className="nav-pill" />
@@ -147,7 +196,13 @@ export function SiteHeader({
             aria-label={open ? a11y.closeMenu : a11y.openMenu}
             className="header-link flex min-h-11 min-w-11 items-center justify-end gap-2 lg:hidden"
           >
-            <span className="hidden min-[380px]:inline">{open ? a11y.close : a11y.menu}</span>
+            {/* On a phone the links live in the drawer, so the button itself
+                says where the reader is: the section's name with a lit point,
+                and "Menu" only above the first section. */}
+            <span key={open ? "open" : (current ?? "menu")} className="where hidden min-[380px]:inline-flex">
+              {!open && current ? <span aria-hidden className="where__dot" /> : null}
+              {open ? a11y.close : current ? nav[current] : a11y.menu}
+            </span>
             <span aria-hidden className="relative block h-2.5 w-4">
               <span
                 className={`absolute left-0 block h-px w-4 bg-current transition-all duration-200 ${

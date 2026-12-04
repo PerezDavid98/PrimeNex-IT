@@ -291,7 +291,8 @@
     "servicesLabel": "Servicios",
     "companyLabel": "Empresa",
     "contactLabel": "Contacto",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "credits": "Créditos"
   },
   "whatsapp": {
     "label": "WhatsApp",
@@ -369,7 +370,8 @@
           "Jenkins"
         ]
       }
-    ]
+    ],
+    "lede": "Nuestro equipo tiene experiencia senior en cada una de estas herramientas."
   },
   "symptoms": {
     "label": "¿Le suena alguno de estos?",
@@ -400,6 +402,24 @@
       {
         "title": "Un responsable, del análisis a producción",
         "body": "Quien escribe la especificación se queda hasta que la corrección sale. Sin traspasos ni escalamientos por deporte."
+      }
+    ],
+    "stats": [
+      {
+        "value": "4",
+        "label": "implementaciones Dynamics 365"
+      },
+      {
+        "value": "40+",
+        "label": "herramientas dominadas"
+      },
+      {
+        "value": "3",
+        "label": "ecosistemas ERP y CRM"
+      },
+      {
+        "value": "1",
+        "label": "responsable de punta a punta"
       }
     ]
   },

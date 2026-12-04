@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { STACK_LOGOS } from "@/lib/stack-logos";
 
@@ -122,12 +122,13 @@ function Orbit({
   nodes,
   focusGroup,
   hotSrc,
-  logoAlt,
+  label,
 }: {
   nodes: OrbitNode[];
   focusGroup: number | null;
   hotSrc: string | null;
-  logoAlt: string;
+  /** Names the list of technologies for assistive technology. */
+  label: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
@@ -374,11 +375,11 @@ function Orbit({
   const squash = Math.sin(ELEVATION).toFixed(4);
 
   return (
-    <div ref={root} aria-hidden className="orbit">
+    <div ref={root} className="orbit">
       {/* The three rings, drawn in the same tilt as the marks travel in:
           a hairline each, brighter on the near side, with a lit arc that
           runs round it ahead of the marks. */}
-      <svg className="orbit__rings" viewBox="0 0 100 100" focusable="false">
+      <svg aria-hidden className="orbit__rings" viewBox="0 0 100 100" focusable="false">
         <defs>
           <linearGradient id="orbit-ring-depth" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#ffffff" stopOpacity="0.05" />
@@ -416,12 +417,14 @@ function Orbit({
           </g>
         ))}
       </svg>
-      <span className="orbit__core">
+      <span aria-hidden className="orbit__core">
         <span className="orbit__core-mark">
-          <Image src="/logo.png" alt={logoAlt} width={943} height={392} className="h-12 w-auto max-w-none" />
+          <Image src="/logo.png" alt="" width={943} height={392} className="h-12 w-auto max-w-none" />
         </span>
       </span>
-      <ul className="orbit__nodes">
+      {/* The names are the content: every one is in the list as text, read
+          out by a screen reader and shown under its mark when pointed at. */}
+      <ul className="orbit__nodes" aria-label={label}>
         {nodes.map((node, i) => {
           const p = initial[i];
           const look = looks(p.near);
@@ -459,91 +462,68 @@ function Orbit({
 export function TechStrip({ tech }: { tech: Dictionary["techStrip"] }) {
   const nodes = useMemo(() => buildNodes(tech.groups), [tech.groups]);
   const [focusGroup, setFocusGroup] = useState<number | null>(null);
-  const [hotSrc, setHotSrc] = useState<string | null>(null);
-  const groupRefs = useRef<(HTMLElement | null)[]>([]);
-  const hoveringGroup = useRef(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const paused = useRef(false);
+  const count = tech.groups.length;
 
-  /* Reading down the groups lights the one being read. A pointer resting on
-     a group overrides the scroll position until it leaves. */
+  /* With no list beside it, the picture explains itself: the rings light
+     one area at a time, on their own, and the caption under them names it.
+     Held while the pointer is on the picture; still under reduced motion. */
   useEffect(() => {
-    const targets = groupRefs.current.filter((node): node is HTMLElement => node !== null);
-    if (!targets.length) return;
+    const el = stage.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let visible = false;
+    let index = -1;
+    const tick = () => {
+      if (!visible || paused.current || document.hidden) return;
+      index = (index + 1) % count;
+      setFocusGroup(index);
+    };
     const observer = new IntersectionObserver(
-      (entries) => {
-        if (hoveringGroup.current) return;
-        for (const entry of entries) {
-          if (entry.isIntersecting) setFocusGroup(Number((entry.target as HTMLElement).dataset.group));
-        }
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && index < 0) tick();
       },
-      { rootMargin: "-40% 0px -55% 0px" },
+      { threshold: 0.35 },
     );
-    targets.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
+    observer.observe(el);
+    const timer = window.setInterval(tick, 3400);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, [count]);
 
-  const enterGroup = useCallback((gi: number) => {
-    hoveringGroup.current = true;
-    setFocusGroup(gi);
-  }, []);
-
-  const leaveGroup = useCallback(() => {
-    hoveringGroup.current = false;
-  }, []);
+  const group = focusGroup === null ? null : tech.groups[focusGroup];
 
   return (
-    <section className="stack py-16 md:py-24">
-      <div className="shell">
-        <h2 className="t-h2 max-w-[18ch]">{tech.title}</h2>
+    <section data-nav="capabilities" className="stack py-16 md:py-24">
+      <div className="shell stack__layout">
+        <div className="stack__copy">
+          <h2 className="t-h2 max-w-[18ch]">{tech.title}</h2>
+          <p className="t-lede mt-5 max-w-[34ch]">{tech.lede}</p>
+        </div>
 
-        <div className="stack__layout mt-10 md:mt-14">
-          <div className="stack__orbit">
-            <Orbit nodes={nodes} focusGroup={focusGroup} hotSrc={hotSrc} logoAlt="" />
-          </div>
-
-          <div className="stack__groups">
-            {tech.groups.map((group, gi) => (
-              <section
-                key={group.label}
-                ref={(node) => {
-                  groupRefs.current[gi] = node;
-                }}
-                data-group={gi}
-                data-active={focusGroup === gi}
-                className="stack-group"
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") enterGroup(gi);
-                }}
-                onPointerLeave={leaveGroup}
-              >
-                <h3 className="stack-group__head">
-                  <span>{group.label}</span>
-                  <span className="stack-group__count t-fig">{group.items.length}</span>
-                </h3>
-                <ul className="stack-group__chips">
-                  {group.items.map((item) => {
-                    const logo = logoFor(item);
-                    return (
-                      <li
-                        key={item}
-                        data-kind={logo.kind}
-                        className="chip"
-                        onPointerEnter={(event) => {
-                          if (event.pointerType === "mouse") setHotSrc(logo.src);
-                        }}
-                        onPointerLeave={() => setHotSrc(null)}
-                      >
-                        <span className="chip__mark">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={logo.src} alt="" width={22} height={22} loading="lazy" decoding="async" />
-                        </span>
-                        <span className="chip__name">{item}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
-          </div>
+        <div
+          ref={stage}
+          className="stack__stage"
+          onPointerEnter={() => {
+            paused.current = true;
+          }}
+          onPointerLeave={() => {
+            paused.current = false;
+          }}
+        >
+          <Orbit nodes={nodes} focusGroup={focusGroup} hotSrc={null} label={tech.title} />
+          <p aria-hidden className="stack__caption">
+            {group ? (
+              <span key={focusGroup} className="stack__caption-in">
+                <span className="stack__caption-dot" />
+                {group.label}
+                <span className="stack__caption-count t-fig">{group.items.length}</span>
+              </span>
+            ) : null}
+          </p>
         </div>
       </div>
     </section>
