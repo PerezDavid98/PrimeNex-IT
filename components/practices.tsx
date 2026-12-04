@@ -36,6 +36,11 @@ export function Practices({ services }: { services: Dictionary["services"] }) {
                     src={MEDIA[i].src}
                     alt=""
                     fill
+                    /* The first tile is the first image a phone sees and is the
+                       page's LCP candidate once the headline is painted, so it
+                       is fetched eagerly and the rest stay lazy. */
+                    priority={i === 0}
+                    loading={i === 0 ? undefined : "lazy"}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     className={`object-cover ${MEDIA[i].position}`}
                   />

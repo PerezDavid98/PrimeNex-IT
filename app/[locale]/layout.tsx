@@ -17,7 +17,9 @@ import "../globals.css";
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  /* Only the weights the page actually sets. 800 was being downloaded and
+     never used by a single element. */
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
