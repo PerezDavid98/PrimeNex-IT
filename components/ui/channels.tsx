@@ -42,7 +42,7 @@ export function ChannelDock({
           rel="noreferrer"
           aria-label={channel.aria}
           data-channel={channel.key}
-          className="channel lifted"
+          className="channel"
         >
           <span className="channel__label">{channel.label}</span>
           <span className="channel__icon">

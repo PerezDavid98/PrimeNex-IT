@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { locales, type Locale } from "@/lib/i18n/config";
 import { LOCALE_COOKIE } from "@/proxy";
 
@@ -77,11 +77,15 @@ export function LocaleSwitcher({
         <ChevronGlyph />
       </summary>
 
-      <ul className="lang__list lifted">
-        {locales.map((locale) => {
+      <ul className="lang__list">
+        {locales.map((locale, i) => {
           const isActive = locale.code === active;
           return (
-            <li key={locale.code}>
+            /* The index drives the stagger: each row arrives a beat after the
+               one above it, which is the whole interaction. It is a custom
+               property rather than six hand-written delays because the list
+               is generated. */
+            <li key={locale.code} style={{ "--i": i } as CSSProperties}>
               <a
                 href={`/${locale.code}`}
                 hrefLang={locale.hreflang}
@@ -89,17 +93,27 @@ export function LocaleSwitcher({
                 aria-current={isActive ? "true" : undefined}
                 className="lang__option"
               >
-                {/* A check mark, not just a colour: status is never colour alone. */}
-                <span aria-hidden className="lang__check">
-                  {isActive ? "✓" : ""}
-                </span>
                 {/* Each language named in its own language, always. */}
-                <span>{locale.label}</span>
+                <span className="lang__name">{locale.label}</span>
+
+                {/* The code, set in the reference column the way every other
+                    table on this site sets its reference. It is uppercase
+                    because ISO 639 is uppercase, not because small caps were
+                    going spare.
+
+                    The current language is marked three ways that survive
+                    greyscale: the accent bar at the left edge, the heavier
+                    weight, and aria-current for anything that is listening.
+                    Never colour alone. */}
+                <span aria-hidden className="lang__code">
+                  {locale.code.toUpperCase()}
+                </span>
               </a>
             </li>
           );
         })}
       </ul>
+
     </details>
   );
 }

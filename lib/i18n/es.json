@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "PrimeNex IT — Consultoría en Dynamics 365, Salesforce y ERP",
+    "title": "PrimeNex IT | Consultoría en Dynamics 365, Salesforce y ERP",
     "description": "Consultoría ERP y CRM desde Cartago, Costa Rica. Microsoft Dynamics 365 (F&O, Business Central, Customer Engagement), Salesforce Service Cloud, Oracle NetSuite y los procesos de finanzas y cadena de suministro que corren sobre ellos.",
-    "ogDescription": "Implementación, soporte e integración de Dynamics 365, Salesforce y NetSuite — con profundidad real en procesos de finanzas y cadena de suministro. Nearshore desde Costa Rica.",
+    "ogDescription": "Implementación, soporte e integración de Dynamics 365, Salesforce y NetSuite, con profundidad real en procesos de finanzas y cadena de suministro. Nearshore desde Costa Rica.",
     "tagline": "Consultoría ERP y CRM para finanzas y cadena de suministro"
   },
   "a11y": {
     "skipToContent": "Ir al contenido",
-    "home": "PrimeNex IT — inicio",
+    "home": "PrimeNex IT, inicio",
     "menu": "Menú",
     "close": "Cerrar",
     "openMenu": "Abrir menú",
@@ -35,7 +35,7 @@
   "hero": {
     "kicker": "Cartago, Costa Rica",
     "headline": "Construimos los sistemas que sostienen su operación.",
-    "lede": "Implementamos, soportamos e integramos los sistemas de los que depende su operación — Microsoft Dynamics 365, Salesforce y NetSuite — y conocemos los procesos que corren sobre ellos, desde la requisición de compra hasta el registro en inventario."
+    "lede": "Implementamos, soportamos e integramos los sistemas de los que depende su operación: Microsoft Dynamics 365, Salesforce y NetSuite. Conocemos los procesos que corren sobre ellos, desde la requisición de compra hasta el registro en inventario."
   },
   "practiceIndex": [
     "Dynamics 365",
@@ -63,12 +63,12 @@
   ],
   "statement": {
     "label": "Lo que realmente hacemos",
-    "body": "La mayoría de los problemas de ERP no son problemas de software. Son una configuración, un proceso de negocio, un rol de seguridad, un dato maestro o una integración — y distinguir entre esos es el trabajo. Nos sentamos en la silla del analista: reproducimos el incidente reportado, aislamos la causa raíz, escribimos la especificación funcional y técnica, y acompañamos a los desarrolladores y al proveedor hasta que la corrección sale a producción."
+    "body": "La mayoría de los problemas de ERP no son problemas de software. Son una configuración, un proceso de negocio, un rol de seguridad, un dato maestro o una integración, y distinguir entre esos es el trabajo. Nos sentamos en la silla del analista: reproducimos el incidente reportado, aislamos la causa raíz, escribimos la especificación funcional y técnica, y acompañamos a los desarrolladores y al proveedor hasta que la corrección sale a producción."
   },
   "services": {
     "label": "Servicios",
     "title": "Lo que construimos y operamos para usted",
-    "lede": "Cuatro prácticas, construidas alrededor de los sistemas que sostienen finanzas, cadena de suministro y servicio al cliente — y alrededor de los procesos que viven dentro de ellos.",
+    "lede": "Cuatro prácticas, construidas alrededor de los sistemas que sostienen finanzas, cadena de suministro y servicio al cliente, y alrededor de los procesos que viven dentro de ellos.",
     "groups": [
       {
         "tab": "Dynamics 365",
@@ -81,11 +81,11 @@
           },
           {
             "title": "Soporte funcional y técnico",
-            "body": "Recepción, triage y priorización de incidentes, con análisis de causa raíz por capas que separa configuración de proceso de negocio, seguridad, datos, integración y ambiente — y escalamiento a los partners de Microsoft con pasos de reproducción y evidencia cuando la corrección queda fuera de nuestro alcance."
+            "body": "Recepción, triage y priorización de incidentes, con análisis de causa raíz por capas que separa configuración de proceso de negocio, seguridad, datos, integración y ambiente, y escalamiento a los partners de Microsoft con pasos de reproducción y evidencia cuando la corrección queda fuera de nuestro alcance."
           },
           {
             "title": "Extensiones y personalización",
-            "body": "Extensiones en AL y X++, APIs REST y .NET donde la funcionalidad estándar deja un vacío, y una evaluación de estándar contra personalización antes de escribir una línea — porque toda personalización es un costo que se carga en cada actualización."
+            "body": "Extensiones en AL y X++, APIs REST y .NET donde la funcionalidad estándar deja un vacío, y una evaluación de estándar contra personalización antes de escribir una línea, porque toda personalización es un costo que se carga en cada actualización."
           }
         ]
       },
@@ -119,7 +119,7 @@
           },
           {
             "title": "Diseño de procesos de finanzas y cadena de suministro",
-            "body": "Libro mayor, cuentas por pagar y por cobrar, ajustes contables, configuración de asientos y dimensiones — y la cadena de abastecimiento completa: requisición de compra, orden de compra, recepción de mercadería, factura de proveedor y registro en inventario, con datos maestros de artículos y proveedores."
+            "body": "Libro mayor, cuentas por pagar y por cobrar, ajustes contables, configuración de asientos y dimensiones, más la cadena de abastecimiento completa: requisición de compra, orden de compra, recepción de mercadería, factura de proveedor y registro en inventario, con datos maestros de artículos y proveedores."
           },
           {
             "title": "Análisis de procesos de negocio",
@@ -134,7 +134,7 @@
         "items": [
           {
             "title": "Integraciones y APIs",
-            "body": "Integraciones REST y SOAP y APIs orientadas a eventos, incluyendo integraciones omnicanal entre Dynamics 365 y plataformas de contact center — cubriendo autenticación, mapeo de payloads y manejo de errores entre las capas de CRM, telefonía e integración."
+            "body": "Integraciones REST y SOAP y APIs orientadas a eventos, incluyendo integraciones omnicanal entre Dynamics 365 y plataformas de contact center, cubriendo autenticación, mapeo de payloads y manejo de errores entre las capas de CRM, telefonía e integración."
           },
           {
             "title": "Migración e integridad de datos",
@@ -142,7 +142,7 @@
           },
           {
             "title": "Reportería e inteligencia de negocios",
-            "body": "Dashboards en Power BI y modelos de datos en SQL que responden las preguntas que finanzas y operaciones realmente hacen, construidos sobre datos validados — incluyendo analítica predictiva que identifica cuellos de botella en equipos antes de que fallen."
+            "body": "Dashboards en Power BI y modelos de datos en SQL que responden las preguntas que finanzas y operaciones realmente hacen, construidos sobre datos validados, incluyendo analítica predictiva que identifica cuellos de botella en equipos antes de que fallen."
           }
         ]
       }
@@ -286,7 +286,7 @@
   "footer": {
     "readyLabel": "Cuando guste, empezamos",
     "readyLine": "Iniciar proyecto",
-    "blurb": "Consultoría ERP y CRM desde Cartago, Costa Rica. Dynamics 365, Salesforce y NetSuite — implementación, soporte e integración, con profundidad en procesos de finanzas y cadena de suministro.",
+    "blurb": "Consultoría ERP y CRM desde Cartago, Costa Rica. Dynamics 365, Salesforce y NetSuite: implementación, soporte e integración, con profundidad en procesos de finanzas y cadena de suministro.",
     "servicesLabel": "Servicios",
     "companyLabel": "Empresa",
     "contactLabel": "Contacto",
@@ -294,7 +294,7 @@
   },
   "whatsapp": {
     "label": "WhatsApp",
-    "prefill": "Hola PrimeNex IT, quisiera conversar sobre un proyecto."
+    "prefill": "Hola PrimeNex IT 👋 Les escribo desde su sitio web. Me gustaría conversar sobre un proyecto de ERP o CRM. ¿Cuándo tienen un espacio?"
   },
   "techStrip": {
     "label": "Plataformas y tecnologías con las que trabajamos",

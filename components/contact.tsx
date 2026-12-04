@@ -45,16 +45,20 @@ export function Contact({
               href={whatsappHref}
               target="_blank"
               rel="noreferrer"
-              /* WhatsApp's darker green. Their #25D366 gives white text 1.98:1
-                 and the lighter mid-green 3.03:1 — both fail at this size.
-                 This holds 5.42:1 and still reads as the brand. */
-              /* Full width on a phone, which is both the convention for a
-                 primary action and the only way "Schreiben Sie uns auf
-                 WhatsApp" fits a 320px screen. */
-              className="flex w-full items-center justify-center gap-3 rounded-[3px] bg-[#0d7a3f] px-6 py-4 text-center text-[1.0625rem] font-semibold text-balance text-white transition-[filter] duration-200 hover:brightness-90 sm:inline-flex sm:w-auto sm:py-3.5"
+              className="wa-cta"
             >
-              <WhatsAppGlyph className="h-5 w-5" />
+              <span className="wa-cta__glyph">
+                <WhatsAppGlyph className="h-[1.0625rem] w-[1.0625rem]" />
+              </span>
               {contact.whatsappCta}
+              {/* The typing indicator, which only runs while the pointer is on
+                  the bubble. Decoration, and marked as such: a screen reader
+                  announcing three dots would be announcing nothing. */}
+              <span aria-hidden className="wa-cta__dots">
+                <i />
+                <i />
+                <i />
+              </span>
             </a>
             <p className="t-body mt-5">{contact.whatsappNote}</p>
           </div>

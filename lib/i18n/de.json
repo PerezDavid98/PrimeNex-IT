@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "PrimeNex IT — Beratung für Dynamics 365, Salesforce und ERP",
+    "title": "PrimeNex IT | Beratung für Dynamics 365, Salesforce und ERP",
     "description": "ERP- und CRM-Beratung aus Cartago, Costa Rica. Microsoft Dynamics 365 (F&O, Business Central, Customer Engagement), Salesforce Service Cloud, Oracle NetSuite sowie die Finanz- und Lieferkettenprozesse, die darauf laufen.",
-    "ogDescription": "Einführung, Betreuung und Integration von Dynamics 365, Salesforce und NetSuite — mit echter Prozesstiefe in Finanzwesen und Lieferkette. Nearshore aus Costa Rica.",
+    "ogDescription": "Einführung, Betreuung und Integration von Dynamics 365, Salesforce und NetSuite, mit echter Prozesstiefe in Finanzwesen und Lieferkette. Nearshore aus Costa Rica.",
     "tagline": "ERP- und CRM-Beratung für Finanzwesen und Lieferkette"
   },
   "a11y": {
     "skipToContent": "Zum Inhalt springen",
-    "home": "PrimeNex IT — Startseite",
+    "home": "PrimeNex IT, Startseite",
     "menu": "Menü",
     "close": "Schließen",
     "openMenu": "Menü öffnen",
@@ -35,7 +35,7 @@
   "hero": {
     "kicker": "Cartago, Costa Rica",
     "headline": "Wir entwickeln die Systeme, die Ihr Unternehmen tragen.",
-    "lede": "Wir führen ein, betreuen und integrieren die Systeme, von denen Ihr Betrieb abhängt — Microsoft Dynamics 365, Salesforce und NetSuite — und wir kennen die Prozesse, die darauf laufen, von der Bestellanforderung bis zur Lagerbuchung."
+    "lede": "Wir führen ein, betreuen und integrieren die Systeme, von denen Ihr Betrieb abhängt: Microsoft Dynamics 365, Salesforce und NetSuite. Wir kennen die Prozesse, die darauf laufen, von der Bestellanforderung bis zur Lagerbuchung."
   },
   "practiceIndex": [
     "Dynamics 365",
@@ -63,12 +63,12 @@
   ],
   "statement": {
     "label": "Was wir tatsächlich tun",
-    "body": "Die meisten ERP-Probleme sind keine Softwareprobleme. Es ist eine Konfiguration, ein Geschäftsprozess, eine Sicherheitsrolle, ein Stammdatensatz oder eine Schnittstelle — und das auseinanderzuhalten ist die Arbeit. Wir nehmen den Platz des Analysten ein: den gemeldeten Vorfall reproduzieren, die Ursache isolieren, die fachliche und technische Spezifikation schreiben und die Entwickler und den Anbieter begleiten, bis die Korrektur produktiv ist."
+    "body": "Die meisten ERP-Probleme sind keine Softwareprobleme. Es ist eine Konfiguration, ein Geschäftsprozess, eine Sicherheitsrolle, ein Stammdatensatz oder eine Schnittstelle, und das auseinanderzuhalten ist die Arbeit. Wir nehmen den Platz des Analysten ein: den gemeldeten Vorfall reproduzieren, die Ursache isolieren, die fachliche und technische Spezifikation schreiben und die Entwickler und den Anbieter begleiten, bis die Korrektur produktiv ist."
   },
   "services": {
     "label": "Leistungen",
     "title": "Was wir für Sie aufbauen und betreiben",
-    "lede": "Vier Schwerpunkte, aufgebaut um die Systeme, die Finanzwesen, Lieferkette und Kundenservice tragen — und um die Prozesse, die darin ablaufen.",
+    "lede": "Vier Schwerpunkte, aufgebaut um die Systeme, die Finanzwesen, Lieferkette und Kundenservice tragen, und um die Prozesse, die darin ablaufen.",
     "groups": [
       {
         "tab": "Dynamics 365",
@@ -81,11 +81,11 @@
           },
           {
             "title": "Fachliche und technische Betreuung",
-            "body": "Annahme, Triage und Priorisierung von Störungen, mit mehrschichtiger Ursachenanalyse, die Konfiguration von Geschäftsprozess, Sicherheit, Daten, Integration und Umgebung trennt — sowie Eskalation an die Microsoft-Partner mit Reproduktionsschritten und Nachweisen, wenn die Korrektur außerhalb unseres Bereichs liegt."
+            "body": "Annahme, Triage und Priorisierung von Störungen, mit mehrschichtiger Ursachenanalyse, die Konfiguration von Geschäftsprozess, Sicherheit, Daten, Integration und Umgebung trennt, sowie Eskalation an die Microsoft-Partner mit Reproduktionsschritten und Nachweisen, wenn die Korrektur außerhalb unseres Bereichs liegt."
           },
           {
             "title": "Erweiterungen und Anpassung",
-            "body": "Erweiterungen in AL und X++, REST- und .NET-Schnittstellen dort, wo der Standard eine Lücke lässt, und eine Abwägung zwischen Standard und Anpassung, bevor eine Zeile entsteht — denn jede Anpassung ist ein Aufwand, der bei jedem Update mitgetragen wird."
+            "body": "Erweiterungen in AL und X++, REST- und .NET-Schnittstellen dort, wo der Standard eine Lücke lässt, und eine Abwägung zwischen Standard und Anpassung, bevor eine Zeile entsteht, denn jede Anpassung ist ein Aufwand, der bei jedem Update mitgetragen wird."
           }
         ]
       },
@@ -111,7 +111,7 @@
       {
         "tab": "ERP und Lieferkette",
         "headline": "Die Prozesse unter der Software",
-        "blurb": "Oracle NetSuite durchgängig verantwortet über Finanzwesen und Lieferkette hinweg — auf dem Stuhl des Analysten, nicht daneben.",
+        "blurb": "Oracle NetSuite durchgängig verantwortet über Finanzwesen und Lieferkette hinweg, auf dem Stuhl des Analysten, nicht daneben.",
         "items": [
           {
             "title": "ERP-Einführung",
@@ -119,7 +119,7 @@
           },
           {
             "title": "Prozessdesign für Finanzwesen und Lieferkette",
-            "body": "Hauptbuch, Kreditoren und Debitoren, buchhalterische Korrekturen, Buchungseinstellungen und Dimensionen — sowie die gesamte Beschaffungskette: Bestellanforderung, Bestellung, Wareneingang, Lieferantenrechnung und Lagerbuchung, mit Artikel- und Lieferantenstammdaten."
+            "body": "Hauptbuch, Kreditoren und Debitoren, buchhalterische Korrekturen, Buchungseinstellungen und Dimensionen, dazu die gesamte Beschaffungskette: Bestellanforderung, Bestellung, Wareneingang, Lieferantenrechnung und Lagerbuchung, mit Artikel- und Lieferantenstammdaten."
           },
           {
             "title": "Geschäftsprozessanalyse",
@@ -130,11 +130,11 @@
       {
         "tab": "Daten und Integration",
         "headline": "Getrennte Systeme dazu bringen, sich wie eines zu verhalten",
-        "blurb": "Schnittstellen zwischen Plattformen, die nie dafür gedacht waren, miteinander zu sprechen — und die Datenarbeit, die entscheidet, ob jemand dem Ergebnis traut.",
+        "blurb": "Schnittstellen zwischen Plattformen, die nie dafür gedacht waren, miteinander zu sprechen, und die Datenarbeit, die entscheidet, ob jemand dem Ergebnis traut.",
         "items": [
           {
             "title": "Schnittstellen und APIs",
-            "body": "REST- und SOAP-Schnittstellen sowie ereignisgesteuerte APIs, darunter Omnichannel-Integrationen zwischen Dynamics 365 und Contact-Center-Plattformen — mit Authentifizierung, Payload-Zuordnung und Fehlerbehandlung über die CRM-, Telefonie- und Integrationsschichten hinweg."
+            "body": "REST- und SOAP-Schnittstellen sowie ereignisgesteuerte APIs, darunter Omnichannel-Integrationen zwischen Dynamics 365 und Contact-Center-Plattformen, mit Authentifizierung, Payload-Zuordnung und Fehlerbehandlung über die CRM-, Telefonie- und Integrationsschichten hinweg."
           },
           {
             "title": "Datenmigration und Datenintegrität",
@@ -142,7 +142,7 @@
           },
           {
             "title": "Berichtswesen und Business Intelligence",
-            "body": "Power-BI-Berichte und SQL-Datenmodelle, die die Fragen beantworten, die Finanzwesen und Betrieb wirklich stellen, aufgebaut auf geprüften Daten — einschließlich prädiktiver Analytik, die Engstellen an Anlagen vor dem Ausfall erkennt."
+            "body": "Power-BI-Berichte und SQL-Datenmodelle, die die Fragen beantworten, die Finanzwesen und Betrieb wirklich stellen, aufgebaut auf geprüften Daten, einschließlich prädiktiver Analytik, die Engstellen an Anlagen vor dem Ausfall erkennt."
           }
         ]
       }
@@ -240,15 +240,15 @@
     "label": "Über uns",
     "title": "Partner, nicht Lieferant",
     "missionLabel": "Mission",
-    "mission": "PrimeNex IT stärkt Unternehmen mit fortschrittlichen Technologielösungen für die digitale Transformation. Wir schulen und leisten IT-Support — für Software, Hardware, Embedded Systems sowie Datenbank- und CRM-Management. Unser Anspruch ist es, ein verlässlicher Partner zu sein, der technologische Hürden aus dem Weg räumt und die Wettbewerbsfähigkeit erhält.",
+    "mission": "PrimeNex IT stärkt Unternehmen mit fortschrittlichen Technologielösungen für die digitale Transformation. Wir schulen und leisten IT-Support für Software, Hardware, Embedded Systems sowie Datenbank- und CRM-Management. Unser Anspruch ist es, ein verlässlicher Partner zu sein, der technologische Hürden aus dem Weg räumt und die Wettbewerbsfähigkeit erhält.",
     "visionLabel": "Vision",
     "vision": "Der führende strategische Partner für Technologie und IT-Schulung zu sein und die digitale Transformation voranzutreiben. Wir wollen Innovation anführen, neue Maßstäbe für Qualität und Service setzen und unseren Kunden helfen, ihr Potenzial in einer digitalen Welt voll auszuschöpfen.",
     "objectivesLabel": "Ziele",
-    "objectivesLede": "Fünf Zusagen, an denen wir uns messen — und an denen Sie uns gern messen dürfen.",
+    "objectivesLede": "Fünf Zusagen, an denen wir uns messen, und an denen Sie uns gern messen dürfen.",
     "objectives": [
       {
         "title": "Digitale Transformation anführen",
-        "body": "Erster strategischer Partner unserer Kunden in ihrer digitalen Transformation werden — mit innovativen, passgenauen Lösungen, die ihren Betrieb verbessern."
+        "body": "Erster strategischer Partner unserer Kunden in ihrer digitalen Transformation werden, mit innovativen, passgenauen Lösungen, die ihren Betrieb verbessern."
       },
       {
         "title": "Exzellenz in Entwicklung und Support",
@@ -260,7 +260,7 @@
       },
       {
         "title": "Marktausbau",
-        "body": "Die Präsenz in Schlüsselmärkten ausbauen — mit klar unterscheidbaren, wettbewerbsfähigen Technologieleistungen, die neue Kunden und Branchen erreichen."
+        "body": "Die Präsenz in Schlüsselmärkten ausbauen, mit klar unterscheidbaren, wettbewerbsfähigen Technologieleistungen, die neue Kunden und Branchen erreichen."
       },
       {
         "title": "Nachhaltigkeit und soziale Verantwortung",
@@ -286,7 +286,7 @@
   "footer": {
     "readyLabel": "Bereit, wenn Sie es sind",
     "readyLine": "Projekt starten",
-    "blurb": "ERP- und CRM-Beratung aus Cartago, Costa Rica. Dynamics 365, Salesforce und NetSuite — Einführung, Betreuung und Integration, mit Prozesstiefe in Finanzwesen und Lieferkette.",
+    "blurb": "ERP- und CRM-Beratung aus Cartago, Costa Rica. Dynamics 365, Salesforce und NetSuite: Einführung, Betreuung und Integration, mit Prozesstiefe in Finanzwesen und Lieferkette.",
     "servicesLabel": "Leistungen",
     "companyLabel": "Unternehmen",
     "contactLabel": "Kontakt",
@@ -294,7 +294,7 @@
   },
   "whatsapp": {
     "label": "WhatsApp",
-    "prefill": "Hallo PrimeNex IT, ich würde gern über ein Projekt sprechen."
+    "prefill": "Hallo PrimeNex IT 👋 ich schreibe Ihnen über Ihre Website. Ich würde gern über ein ERP- oder CRM-Projekt sprechen. Wann hätten Sie Zeit?"
   },
   "techStrip": {
     "label": "Plattformen und Technologien, mit denen wir arbeiten",

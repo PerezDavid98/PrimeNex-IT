@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "PrimeNex IT — Dynamics 365, Salesforce and ERP consulting",
+    "title": "PrimeNex IT | Dynamics 365, Salesforce and ERP consulting",
     "description": "ERP and CRM consulting from Cartago, Costa Rica. Microsoft Dynamics 365 (F&O, Business Central, Customer Engagement), Salesforce Service Cloud, Oracle NetSuite, and the finance and supply chain processes that run on them.",
-    "ogDescription": "Dynamics 365, Salesforce and NetSuite implementation, support and integration — with real finance and supply chain process depth. Nearshore from Costa Rica.",
+    "ogDescription": "Dynamics 365, Salesforce and NetSuite implementation, support and integration, with real finance and supply chain process depth. Nearshore from Costa Rica.",
     "tagline": "ERP and CRM consulting for finance and supply chain"
   },
   "a11y": {
     "skipToContent": "Skip to content",
-    "home": "PrimeNex IT — home",
+    "home": "PrimeNex IT, home",
     "menu": "Menu",
     "close": "Close",
     "openMenu": "Open menu",
@@ -35,7 +35,7 @@
   "hero": {
     "kicker": "Cartago, Costa Rica",
     "headline": "We engineer the systems your business runs on.",
-    "lede": "We implement, support and integrate the business systems your operation depends on — Microsoft Dynamics 365, Salesforce and NetSuite — and we know the processes that run on them, from purchase requisition through to inventory posting."
+    "lede": "We implement, support and integrate the business systems your operation depends on: Microsoft Dynamics 365, Salesforce and NetSuite. We know the processes that run on them, from purchase requisition through to inventory posting."
   },
   "practiceIndex": [
     "Dynamics 365",
@@ -63,12 +63,12 @@
   ],
   "statement": {
     "label": "What we actually do",
-    "body": "Most ERP problems are not software problems. They are a configuration, a business process, a security role, a piece of master data or an integration — and telling those apart is the work. We sit in the analyst seat: reproducing the reported issue, isolating the root cause, writing the functional and technical specification, and staying with the developers and the vendor until the fix ships."
+    "body": "Most ERP problems are not software problems. They are a configuration, a business process, a security role, a piece of master data or an integration, and telling those apart is the work. We sit in the analyst seat: reproducing the reported issue, isolating the root cause, writing the functional and technical specification, and staying with the developers and the vendor until the fix ships."
   },
   "services": {
     "label": "Services",
     "title": "What we build and run for you",
-    "lede": "Four practices, built around the systems that carry finance, supply chain and customer service — and around the processes that run inside them.",
+    "lede": "Four practices, built around the systems that carry finance, supply chain and customer service, and around the processes that run inside them.",
     "groups": [
       {
         "tab": "Dynamics 365",
@@ -81,11 +81,11 @@
           },
           {
             "title": "Functional and technical support",
-            "body": "Incident intake, triage and prioritisation, with layered root-cause analysis that separates configuration from business process, security, data, integration and environment — then escalation to Microsoft partners with reproduction steps and evidence when the fix sits outside our scope."
+            "body": "Incident intake, triage and prioritisation, with layered root-cause analysis that separates configuration from business process, security, data, integration and environment, then escalation to Microsoft partners with reproduction steps and evidence when the fix sits outside our scope."
           },
           {
             "title": "Extensions and customization",
-            "body": "AL and X++ extensions, .NET and REST APIs where standard functionality leaves a gap, and a standard-versus-customization evaluation before anything gets written — because every customization is a cost you carry at every upgrade."
+            "body": "AL and X++ extensions, .NET and REST APIs where standard functionality leaves a gap, and a standard-versus-customization evaluation before anything gets written, because every customization is a cost you carry at every upgrade."
           }
         ]
       },
@@ -119,7 +119,7 @@
           },
           {
             "title": "Finance and supply chain process design",
-            "body": "General ledger, accounts payable and receivable, accounting adjustments, posting setup and dimensions — and the procurement chain end to end: purchase requisition to purchase order to goods receipt to vendor invoice to inventory posting, with item and vendor master data."
+            "body": "General ledger, accounts payable and receivable, accounting adjustments, posting setup and dimensions, plus the procurement chain end to end: purchase requisition to purchase order to goods receipt to vendor invoice to inventory posting, with item and vendor master data."
           },
           {
             "title": "Business process analysis",
@@ -134,7 +134,7 @@
         "items": [
           {
             "title": "Integrations and APIs",
-            "body": "REST and SOAP integrations and event-driven APIs, including omnichannel integrations between Dynamics 365 and contact centre platforms — covering authentication, payload mapping and error handling across the CRM, telephony and integration layers."
+            "body": "REST and SOAP integrations and event-driven APIs, including omnichannel integrations between Dynamics 365 and contact centre platforms, covering authentication, payload mapping and error handling across the CRM, telephony and integration layers."
           },
           {
             "title": "Data migration and integrity",
@@ -142,7 +142,7 @@
           },
           {
             "title": "Reporting and business intelligence",
-            "body": "Power BI dashboards and SQL data models that answer the questions finance and operations actually ask, built on validated data — including predictive analytics that identify equipment bottlenecks before failure."
+            "body": "Power BI dashboards and SQL data models that answer the questions finance and operations actually ask, built on validated data, including predictive analytics that identify equipment bottlenecks before failure."
           }
         ]
       }
@@ -286,7 +286,7 @@
   "footer": {
     "readyLabel": "Ready when you are",
     "readyLine": "Start a project",
-    "blurb": "ERP and CRM consulting from Cartago, Costa Rica. Dynamics 365, Salesforce and NetSuite — implementation, support and integration, with finance and supply chain process depth.",
+    "blurb": "ERP and CRM consulting from Cartago, Costa Rica. Dynamics 365, Salesforce and NetSuite: implementation, support and integration, with finance and supply chain process depth.",
     "servicesLabel": "Services",
     "companyLabel": "Company",
     "contactLabel": "Contact",
@@ -294,7 +294,7 @@
   },
   "whatsapp": {
     "label": "WhatsApp",
-    "prefill": "Hello PrimeNex IT, I would like to talk about a project."
+    "prefill": "Hi PrimeNex IT 👋 I am writing from your website. I would like to talk about an ERP or CRM project. When do you have a slot?"
   },
   "techStrip": {
     "label": "Platforms and technologies we work on",

@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "PrimeNex IT — Conseil Dynamics 365, Salesforce et ERP",
+    "title": "PrimeNex IT | Conseil Dynamics 365, Salesforce et ERP",
     "description": "Conseil ERP et CRM depuis Cartago, Costa Rica. Microsoft Dynamics 365 (F&O, Business Central, Customer Engagement), Salesforce Service Cloud, Oracle NetSuite et les processus finance et chaîne d’approvisionnement qui tournent dessus.",
-    "ogDescription": "Mise en œuvre, support et intégration de Dynamics 365, Salesforce et NetSuite — avec une vraie profondeur sur les processus finance et chaîne d’approvisionnement. Nearshore depuis le Costa Rica.",
+    "ogDescription": "Mise en œuvre, support et intégration de Dynamics 365, Salesforce et NetSuite, avec une vraie profondeur sur les processus finance et chaîne d’approvisionnement. Nearshore depuis le Costa Rica.",
     "tagline": "Conseil ERP et CRM pour la finance et la chaîne d’approvisionnement"
   },
   "a11y": {
     "skipToContent": "Aller au contenu",
-    "home": "PrimeNex IT — accueil",
+    "home": "PrimeNex IT, accueil",
     "menu": "Menu",
     "close": "Fermer",
     "openMenu": "Ouvrir le menu",
@@ -35,7 +35,7 @@
   "hero": {
     "kicker": "Cartago, Costa Rica",
     "headline": "Nous concevons ce qui fait tourner votre activité.",
-    "lede": "Nous mettons en œuvre, maintenons et intégrons les systèmes dont dépend votre exploitation — Microsoft Dynamics 365, Salesforce et NetSuite — et nous connaissons les processus qui tournent dessus, de la demande d’achat jusqu’à l’écriture de stock."
+    "lede": "Nous mettons en œuvre, maintenons et intégrons les systèmes dont dépend votre exploitation : Microsoft Dynamics 365, Salesforce et NetSuite. Nous connaissons les processus qui tournent dessus, de la demande d’achat jusqu’à l’écriture de stock."
   },
   "practiceIndex": [
     "Dynamics 365",
@@ -63,12 +63,12 @@
   ],
   "statement": {
     "label": "Ce que nous faisons réellement",
-    "body": "La plupart des problèmes d’ERP ne sont pas des problèmes de logiciel. C’est un paramétrage, un processus métier, un rôle de sécurité, une donnée de référence ou une interface — et les distinguer, c’est le travail. Nous prenons le siège de l’analyste : reproduire l’incident signalé, isoler la cause racine, rédiger la spécification fonctionnelle et technique, et accompagner les développeurs et l’éditeur jusqu’à la mise en production du correctif."
+    "body": "La plupart des problèmes d’ERP ne sont pas des problèmes de logiciel. C’est un paramétrage, un processus métier, un rôle de sécurité, une donnée de référence ou une interface, et les distinguer, c’est le travail. Nous prenons le siège de l’analyste : reproduire l’incident signalé, isoler la cause racine, rédiger la spécification fonctionnelle et technique, et accompagner les développeurs et l’éditeur jusqu’à la mise en production du correctif."
   },
   "services": {
     "label": "Services",
     "title": "Ce que nous construisons et exploitons pour vous",
-    "lede": "Quatre pratiques, construites autour des systèmes qui portent la finance, la chaîne d’approvisionnement et le service client — et autour des processus qui vivent dedans.",
+    "lede": "Quatre pratiques, construites autour des systèmes qui portent la finance, la chaîne d’approvisionnement et le service client, et autour des processus qui vivent dedans.",
     "groups": [
       {
         "tab": "Dynamics 365",
@@ -81,11 +81,11 @@
           },
           {
             "title": "Support fonctionnel et technique",
-            "body": "Prise en charge, tri et priorisation des incidents, avec une analyse de cause racine par couches qui sépare le paramétrage du processus métier, de la sécurité, des données, de l’intégration et de l’environnement — et escalade vers les partenaires Microsoft avec étapes de reproduction et preuves lorsque le correctif sort de notre périmètre."
+            "body": "Prise en charge, tri et priorisation des incidents, avec une analyse de cause racine par couches qui sépare le paramétrage du processus métier, de la sécurité, des données, de l’intégration et de l’environnement, et escalade vers les partenaires Microsoft avec étapes de reproduction et preuves lorsque le correctif sort de notre périmètre."
           },
           {
             "title": "Extensions et personnalisation",
-            "body": "Extensions en AL et X++, API REST et .NET là où le standard laisse un manque, et une évaluation standard contre personnalisation avant d’écrire une ligne — car toute personnalisation est un coût que l’on porte à chaque montée de version."
+            "body": "Extensions en AL et X++, API REST et .NET là où le standard laisse un manque, et une évaluation standard contre personnalisation avant d’écrire une ligne, car toute personnalisation est un coût que l’on porte à chaque montée de version."
           }
         ]
       },
@@ -119,7 +119,7 @@
           },
           {
             "title": "Conception des processus finance et approvisionnement",
-            "body": "Grand livre, comptes fournisseurs et clients, ajustements comptables, paramétrage des écritures et dimensions — et toute la chaîne d’achat : demande d’achat, commande, réception de marchandises, facture fournisseur et écriture de stock, avec les données de référence articles et fournisseurs."
+            "body": "Grand livre, comptes fournisseurs et clients, ajustements comptables, paramétrage des écritures et dimensions, plus toute la chaîne d’achat : demande d’achat, commande, réception de marchandises, facture fournisseur et écriture de stock, avec les données de référence articles et fournisseurs."
           },
           {
             "title": "Analyse des processus métier",
@@ -134,7 +134,7 @@
         "items": [
           {
             "title": "Interfaces et API",
-            "body": "Interfaces REST et SOAP et API orientées événements, dont des intégrations omnicanales entre Dynamics 365 et des plateformes de centre de contact — couvrant l’authentification, le mappage des messages et la gestion des erreurs entre les couches CRM, téléphonie et intégration."
+            "body": "Interfaces REST et SOAP et API orientées événements, dont des intégrations omnicanales entre Dynamics 365 et des plateformes de centre de contact, couvrant l’authentification, le mappage des messages et la gestion des erreurs entre les couches CRM, téléphonie et intégration."
           },
           {
             "title": "Migration et intégrité des données",
@@ -142,7 +142,7 @@
           },
           {
             "title": "Reporting et informatique décisionnelle",
-            "body": "Tableaux de bord Power BI et modèles de données SQL qui répondent aux questions que la finance et l’exploitation posent réellement, construits sur des données contrôlées — y compris de l’analytique prédictive qui repère les goulots d’étranglement sur les équipements avant la panne."
+            "body": "Tableaux de bord Power BI et modèles de données SQL qui répondent aux questions que la finance et l’exploitation posent réellement, construits sur des données contrôlées, y compris de l’analytique prédictive qui repère les goulots d’étranglement sur les équipements avant la panne."
           }
         ]
       }
@@ -286,7 +286,7 @@
   "footer": {
     "readyLabel": "Quand vous voulez",
     "readyLine": "Lancer un projet",
-    "blurb": "Conseil ERP et CRM depuis Cartago, Costa Rica. Dynamics 365, Salesforce et NetSuite — mise en œuvre, support et intégration, avec de la profondeur sur les processus finance et chaîne d’approvisionnement.",
+    "blurb": "Conseil ERP et CRM depuis Cartago, Costa Rica. Dynamics 365, Salesforce et NetSuite : mise en œuvre, support et intégration, avec de la profondeur sur les processus finance et chaîne d’approvisionnement.",
     "servicesLabel": "Services",
     "companyLabel": "Entreprise",
     "contactLabel": "Contact",
@@ -294,7 +294,7 @@
   },
   "whatsapp": {
     "label": "WhatsApp",
-    "prefill": "Bonjour PrimeNex IT, j'aimerais échanger au sujet d'un projet."
+    "prefill": "Bonjour PrimeNex IT 👋 je vous écris depuis votre site web. J’aimerais échanger sur un projet ERP ou CRM. Quand auriez-vous un créneau ?"
   },
   "techStrip": {
     "label": "Plateformes et technologies sur lesquelles nous travaillons",

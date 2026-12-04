@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "PrimeNex IT — Dynamics 365、Salesforce 与 ERP 咨询",
+    "title": "PrimeNex IT | Dynamics 365、Salesforce 与 ERP 咨询",
     "description": "来自哥斯达黎加卡塔戈的 ERP 与 CRM 咨询服务。Microsoft Dynamics 365（F&O、Business Central、Customer Engagement）、Salesforce Service Cloud、Oracle NetSuite，以及运行于其上的财务与供应链流程。",
     "ogDescription": "Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成，具备真正的财务与供应链流程深度。近岸交付，源自哥斯达黎加。",
     "tagline": "面向财务与供应链的 ERP 与 CRM 咨询"
   },
   "a11y": {
     "skipToContent": "跳到主要内容",
-    "home": "PrimeNex IT — 首页",
+    "home": "PrimeNex IT，首页",
     "menu": "菜单",
     "close": "关闭",
     "openMenu": "打开菜单",
@@ -35,7 +35,7 @@
   "hero": {
     "kicker": "哥斯达黎加 Cartago",
     "headline": "我们构建支撑业务运转的系统。",
-    "lede": "我们实施、支持并集成您运营所依赖的业务系统——Microsoft Dynamics 365、Salesforce 与 NetSuite——并且熟悉运行其上的流程，从采购申请一直到库存过账。"
+    "lede": "我们实施、支持并集成您运营所依赖的业务系统：Microsoft Dynamics 365、Salesforce 与 NetSuite，并且熟悉运行其上的流程，从采购申请一直到库存过账。"
   },
   "practiceIndex": [
     "Dynamics 365",
@@ -63,12 +63,12 @@
   ],
   "statement": {
     "label": "我们真正做的事",
-    "body": "多数 ERP 问题并非软件问题。它可能是一项配置、一个业务流程、一个安全角色、一条主数据，或是一个集成接口——而把它们区分开来，正是这项工作本身。我们坐在业务分析师的位置上：复现所报告的问题，定位根本原因，撰写功能与技术规格说明，并与开发人员和供应商一同跟进，直到修复上线。"
+    "body": "多数 ERP 问题并非软件问题。它可能是一项配置、一个业务流程、一个安全角色、一条主数据，或是一个集成接口，而把它们区分开来，正是这项工作本身。我们坐在业务分析师的位置上：复现所报告的问题，定位根本原因，撰写功能与技术规格说明，并与开发人员和供应商一同跟进，直到修复上线。"
   },
   "services": {
     "label": "服务",
     "title": "我们为您构建并运维的内容",
-    "lede": "四个专业方向，围绕支撑财务、供应链与客户服务的系统而建——也围绕运行在这些系统内部的流程。",
+    "lede": "四个专业方向，围绕支撑财务、供应链与客户服务的系统而建，也围绕运行在这些系统内部的流程。",
     "groups": [
       {
         "tab": "Dynamics 365",
@@ -85,7 +85,7 @@
           },
           {
             "title": "扩展与定制开发",
-            "body": "使用 AL 与 X++ 开发扩展，在标准功能存在缺口时通过 REST 与 .NET 接口补足；在写下第一行代码之前，先做标准功能与定制开发的权衡评估——因为每一处定制都是每次版本升级都要背负的成本。"
+            "body": "使用 AL 与 X++ 开发扩展，在标准功能存在缺口时通过 REST 与 .NET 接口补足；在写下第一行代码之前，先做标准功能与定制开发的权衡评估，因为每一处定制都是每次版本升级都要背负的成本。"
           }
         ]
       },
@@ -119,7 +119,7 @@
           },
           {
             "title": "财务与供应链流程设计",
-            "body": "总账、应付与应收、会计调整、过账设置与维度——以及完整的采购链条：采购申请、采购订单、收货、供应商发票直至库存过账，并涵盖物料与供应商主数据。"
+            "body": "总账、应付与应收、会计调整、过账设置与维度，以及完整的采购链条：采购申请、采购订单、收货、供应商发票直至库存过账，并涵盖物料与供应商主数据。"
           },
           {
             "title": "业务流程分析",
@@ -134,7 +134,7 @@
         "items": [
           {
             "title": "集成与接口",
-            "body": "REST 与 SOAP 集成以及事件驱动接口，包括 Dynamics 365 与联络中心平台之间的全渠道集成——覆盖身份认证、报文映射，以及 CRM、话务与集成各层之间的错误处理。"
+            "body": "REST 与 SOAP 集成以及事件驱动接口，包括 Dynamics 365 与联络中心平台之间的全渠道集成，覆盖身份认证、报文映射，以及 CRM、话务与集成各层之间的错误处理。"
           },
           {
             "title": "数据迁移与数据完整性",
@@ -142,7 +142,7 @@
           },
           {
             "title": "报表与商业智能",
-            "body": "基于经过校验的数据构建 Power BI 报表与 SQL 数据模型，回答财务与运营真正会问的问题——其中包括在设备故障前识别产能瓶颈的预测性分析。"
+            "body": "基于经过校验的数据构建 Power BI 报表与 SQL 数据模型，回答财务与运营真正会问的问题，其中包括在设备故障前识别产能瓶颈的预测性分析。"
           }
         ]
       }
@@ -286,7 +286,7 @@
   "footer": {
     "readyLabel": "随时可以开始",
     "readyLine": "启动项目",
-    "blurb": "来自哥斯达黎加卡塔戈的 ERP 与 CRM 咨询。Dynamics 365、Salesforce 与 NetSuite——实施、支持与集成，具备财务与供应链流程深度。",
+    "blurb": "来自哥斯达黎加卡塔戈的 ERP 与 CRM 咨询。Dynamics 365、Salesforce 与 NetSuite：实施、支持与集成，具备财务与供应链流程深度。",
     "servicesLabel": "服务",
     "companyLabel": "公司",
     "contactLabel": "联系",
@@ -294,7 +294,7 @@
   },
   "whatsapp": {
     "label": "WhatsApp",
-    "prefill": "你好 PrimeNex IT，我想聊一个项目。"
+    "prefill": "您好，PrimeNex IT 👋 我是通过贵公司网站联系的。想和你们聊聊一个 ERP 或 CRM 项目，不知什么时候方便？"
   },
   "techStrip": {
     "label": "我们所使用的平台与技术",

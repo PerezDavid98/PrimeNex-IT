@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "PrimeNex IT — Consultoria em Dynamics 365, Salesforce e ERP",
+    "title": "PrimeNex IT | Consultoria em Dynamics 365, Salesforce e ERP",
     "description": "Consultoria ERP e CRM de Cartago, Costa Rica. Microsoft Dynamics 365 (F&O, Business Central, Customer Engagement), Salesforce Service Cloud, Oracle NetSuite e os processos de finanças e cadeia de suprimentos que rodam sobre eles.",
-    "ogDescription": "Implementação, suporte e integração de Dynamics 365, Salesforce e NetSuite — com profundidade real em processos de finanças e cadeia de suprimentos. Nearshore da Costa Rica.",
+    "ogDescription": "Implementação, suporte e integração de Dynamics 365, Salesforce e NetSuite, com profundidade real em processos de finanças e cadeia de suprimentos. Nearshore da Costa Rica.",
     "tagline": "Consultoria ERP e CRM para finanças e cadeia de suprimentos"
   },
   "a11y": {
     "skipToContent": "Ir para o conteúdo",
-    "home": "PrimeNex IT — início",
+    "home": "PrimeNex IT, início",
     "menu": "Menu",
     "close": "Fechar",
     "openMenu": "Abrir menu",
@@ -35,7 +35,7 @@
   "hero": {
     "kicker": "Cartago, Costa Rica",
     "headline": "Construímos os sistemas que sustentam sua empresa.",
-    "lede": "Implementamos, damos suporte e integramos os sistemas dos quais sua operação depende — Microsoft Dynamics 365, Salesforce e NetSuite — e conhecemos os processos que rodam sobre eles, da requisição de compra até o lançamento no estoque."
+    "lede": "Implementamos, damos suporte e integramos os sistemas dos quais sua operação depende: Microsoft Dynamics 365, Salesforce e NetSuite. Conhecemos os processos que rodam sobre eles, da requisição de compra até o lançamento no estoque."
   },
   "practiceIndex": [
     "Dynamics 365",
@@ -63,12 +63,12 @@
   ],
   "statement": {
     "label": "O que realmente fazemos",
-    "body": "A maioria dos problemas de ERP não é problema de software. É uma configuração, um processo de negócio, um perfil de segurança, um dado mestre ou uma integração — e distinguir entre eles é o trabalho. Assumimos a cadeira do analista: reproduzimos o incidente relatado, isolamos a causa raiz, escrevemos a especificação funcional e técnica e acompanhamos os desenvolvedores e o fornecedor até a correção entrar em produção."
+    "body": "A maioria dos problemas de ERP não é problema de software. É uma configuração, um processo de negócio, um perfil de segurança, um dado mestre ou uma integração, e distinguir entre eles é o trabalho. Assumimos a cadeira do analista: reproduzimos o incidente relatado, isolamos a causa raiz, escrevemos a especificação funcional e técnica e acompanhamos os desenvolvedores e o fornecedor até a correção entrar em produção."
   },
   "services": {
     "label": "Serviços",
     "title": "O que construímos e operamos para você",
-    "lede": "Quatro práticas, construídas em torno dos sistemas que sustentam finanças, cadeia de suprimentos e atendimento ao cliente — e dos processos que vivem dentro deles.",
+    "lede": "Quatro práticas, construídas em torno dos sistemas que sustentam finanças, cadeia de suprimentos e atendimento ao cliente, e dos processos que vivem dentro deles.",
     "groups": [
       {
         "tab": "Dynamics 365",
@@ -81,11 +81,11 @@
           },
           {
             "title": "Suporte funcional e técnico",
-            "body": "Recebimento, triagem e priorização de incidentes, com análise de causa raiz em camadas que separa configuração de processo de negócio, segurança, dados, integração e ambiente — e escalonamento aos parceiros Microsoft com passos de reprodução e evidências quando a correção está fora do nosso escopo."
+            "body": "Recebimento, triagem e priorização de incidentes, com análise de causa raiz em camadas que separa configuração de processo de negócio, segurança, dados, integração e ambiente, e escalonamento aos parceiros Microsoft com passos de reprodução e evidências quando a correção está fora do nosso escopo."
           },
           {
             "title": "Extensões e customização",
-            "body": "Extensões em AL e X++, APIs REST e .NET onde a funcionalidade padrão deixa uma lacuna, e uma avaliação de padrão versus customização antes de escrever qualquer linha — porque toda customização é um custo que se carrega em cada atualização."
+            "body": "Extensões em AL e X++, APIs REST e .NET onde a funcionalidade padrão deixa uma lacuna, e uma avaliação de padrão versus customização antes de escrever qualquer linha, porque toda customização é um custo que se carrega em cada atualização."
           }
         ]
       },
@@ -119,7 +119,7 @@
           },
           {
             "title": "Desenho de processos de finanças e cadeia de suprimentos",
-            "body": "Livro contábil, contas a pagar e a receber, ajustes contábeis, configuração de lançamentos e dimensões — e a cadeia de compras completa: requisição de compra, pedido de compra, recebimento de mercadoria, nota do fornecedor e lançamento no estoque, com dados mestres de itens e fornecedores."
+            "body": "Livro contábil, contas a pagar e a receber, ajustes contábeis, configuração de lançamentos e dimensões, mais a cadeia de compras completa: requisição de compra, pedido de compra, recebimento de mercadoria, nota do fornecedor e lançamento no estoque, com dados mestres de itens e fornecedores."
           },
           {
             "title": "Análise de processos de negócio",
@@ -134,7 +134,7 @@
         "items": [
           {
             "title": "Integrações e APIs",
-            "body": "Integrações REST e SOAP e APIs orientadas a eventos, incluindo integrações omnichannel entre Dynamics 365 e plataformas de contact center — cobrindo autenticação, mapeamento de payloads e tratamento de erros entre as camadas de CRM, telefonia e integração."
+            "body": "Integrações REST e SOAP e APIs orientadas a eventos, incluindo integrações omnichannel entre Dynamics 365 e plataformas de contact center, cobrindo autenticação, mapeamento de payloads e tratamento de erros entre as camadas de CRM, telefonia e integração."
           },
           {
             "title": "Migração e integridade de dados",
@@ -142,7 +142,7 @@
           },
           {
             "title": "Relatórios e business intelligence",
-            "body": "Dashboards em Power BI e modelos de dados em SQL que respondem às perguntas que finanças e operações realmente fazem, construídos sobre dados validados — incluindo analítica preditiva que identifica gargalos em equipamentos antes da falha."
+            "body": "Dashboards em Power BI e modelos de dados em SQL que respondem às perguntas que finanças e operações realmente fazem, construídos sobre dados validados, incluindo analítica preditiva que identifica gargalos em equipamentos antes da falha."
           }
         ]
       }
@@ -244,7 +244,7 @@
     "visionLabel": "Visão",
     "vision": "Ser o principal parceiro estratégico em tecnologia e capacitação em TI, impulsionando a transformação digital. Queremos liderar a inovação e definir novos padrões de qualidade e de serviço, ajudando nossos clientes a alcançar todo o seu potencial em um mundo digital.",
     "objectivesLabel": "Objetivos",
-    "objectivesLede": "Cinco compromissos que assumimos com nós mesmos — e que sua empresa pode cobrar de nós.",
+    "objectivesLede": "Cinco compromissos que assumimos com nós mesmos, e que sua empresa pode cobrar de nós.",
     "objectives": [
       {
         "title": "Liderar a transformação digital",
@@ -286,7 +286,7 @@
   "footer": {
     "readyLabel": "Quando quiser, começamos",
     "readyLine": "Iniciar projeto",
-    "blurb": "Consultoria ERP e CRM de Cartago, Costa Rica. Dynamics 365, Salesforce e NetSuite — implementação, suporte e integração, com profundidade em processos de finanças e cadeia de suprimentos.",
+    "blurb": "Consultoria ERP e CRM de Cartago, Costa Rica. Dynamics 365, Salesforce e NetSuite: implementação, suporte e integração, com profundidade em processos de finanças e cadeia de suprimentos.",
     "servicesLabel": "Serviços",
     "companyLabel": "Empresa",
     "contactLabel": "Contato",
@@ -294,7 +294,7 @@
   },
   "whatsapp": {
     "label": "WhatsApp",
-    "prefill": "Olá, PrimeNex IT! Gostaria de falar sobre um projeto."
+    "prefill": "Olá PrimeNex IT 👋 escrevo pelo site de vocês. Gostaria de conversar sobre um projeto de ERP ou CRM. Quando vocês teriam um horário?"
   },
   "techStrip": {
     "label": "Plataformas e tecnologias com as quais trabalhamos",
