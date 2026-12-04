@@ -2,6 +2,7 @@
 
 | File | Source | Licence |
 |---|---|---|
+| `hero-architecture.jpg` | Pexels photo 30096225 | Pexels Licence |
 | `analysis.jpg` | Pexels photo 6248987 | Pexels Licence |
 | `advisory.jpg` | Pexels photo 7681091 | Pexels Licence |
 | `supply-chain.jpg` | Pexels photo 4481259 | Pexels Licence |

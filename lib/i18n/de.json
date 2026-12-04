@@ -401,5 +401,18 @@
         "body": "Wer die Spezifikation schreibt, bleibt, bis die Korrektur produktiv ist. Keine Übergabe, keine Eskalation um ihrer selbst willen."
       }
     ]
+  },
+  "partners": {
+    "title": "Mit wem wir arbeiten",
+    "note": "Zusammenarbeit mit Teams, die Dynamics-365- und ERP-Projekte für Unternehmen in Mittelamerika umsetzen.",
+    "companies": [
+      "Onsolutions Services",
+      "GBM",
+      "Altec Soluciones"
+    ],
+    "certLabel": "Zertifizierung",
+    "certName": "Microsoft Certified: Power Platform Developer Associate",
+    "verify": "Nachweis prüfen",
+    "certUrl": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/"
   }
 }

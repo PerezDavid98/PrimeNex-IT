@@ -46,7 +46,7 @@ export function SiteHeader({
       /* Dark over the dark hero, paper once past it — otherwise a white bar
          sits on top of a near-black band and reads as a mistake. */
       data-solid={scrolled}
-      className="site-header fixed inset-x-0 top-0 z-50 transition-colors duration-300"
+      className="site-header glass-edge fixed inset-x-0 top-0 z-50 transition-colors duration-300"
     >
       <div className="shell flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
         <a href={`/${locale}`} aria-label={a11y.home} className="flex min-h-11 shrink-0 items-center">
@@ -108,7 +108,7 @@ export function SiteHeader({
         /* text-ink explicitly: the drawer lives inside the header, and the
            header is white-on-transparent over the hero, so without this the
            links inherit white and vanish on their own pale background. */
-        className="drawer fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-rule bg-paper text-ink md:top-[4.5rem] lg:hidden"
+        className="drawer fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-rule bg-paper/85 text-ink md:top-[4.5rem] lg:hidden"
       >
         <nav aria-label={a11y.mobileNav} className="shell flex flex-col py-4">
           {items.map((item, i) => (

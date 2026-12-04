@@ -401,5 +401,18 @@
         "body": "Quien escribe la especificación se queda hasta que la corrección sale. Sin traspasos ni escalamientos por deporte."
       }
     ]
+  },
+  "partners": {
+    "title": "Con quiénes trabajamos",
+    "note": "Colaboraciones con equipos que entregan proyectos empresariales de Dynamics 365 y ERP en Centroamérica.",
+    "companies": [
+      "Onsolutions Services",
+      "GBM",
+      "Altec Soluciones"
+    ],
+    "certLabel": "Certificación",
+    "certName": "Microsoft Certified: Power Platform Developer Associate",
+    "verify": "Verificar la credencial",
+    "certUrl": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/"
   }
 }

@@ -401,5 +401,18 @@
         "body": "The person who writes the specification stays until the fix ships. No handoff, no escalation for its own sake."
       }
     ]
+  },
+  "partners": {
+    "title": "Who we work with",
+    "note": "Collaborations with teams delivering enterprise Dynamics 365 and ERP work across Central America.",
+    "companies": [
+      "Onsolutions Services",
+      "GBM",
+      "Altec Soluciones"
+    ],
+    "certLabel": "Certification",
+    "certName": "Microsoft Certified: Power Platform Developer Associate",
+    "verify": "Verify the credential",
+    "certUrl": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/"
   }
 }

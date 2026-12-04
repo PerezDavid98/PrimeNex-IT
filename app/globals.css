@@ -112,7 +112,7 @@ body {
      ---------------------------------------------------------- */
 
   .t-display {
-    font-size: clamp(2.25rem, 5vw, 4.25rem);
+    font-size: clamp(2rem, 4.8vw, 4.25rem);
     font-weight: 700;
     line-height: 1.06;
     letter-spacing: -0.03em;
@@ -254,6 +254,23 @@ body {
   .night .t-ref { color: #8e97a4; }
 
   /* Card with a photograph on top: the workhorse of the reference set. */
+  /* The tilt surface. perspective lives on the wrapper so the card rotates in
+     depth rather than skewing flat, and the transform is the only thing that
+     changes — no layout, no paint beyond the composited layer. */
+  .tilt {
+    perspective: 900px;
+  }
+
+  .tilt[data-tilt="true"] .tile {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+    transition: transform 0.4s var(--ease-out);
+    will-change: transform;
+  }
+
+  .tilt[data-tilt="true"]:hover .tile {
+    transition: transform 0.1s linear;
+  }
+
   .tile {
     display: flex;
     flex-direction: column;
@@ -448,6 +465,8 @@ body {
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.22s var(--ease-out), visibility 0.22s;
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
   }
 
   .drawer[data-open="true"] { opacity: 1; visibility: visible; }
@@ -464,6 +483,53 @@ body {
     height: 100%;
     pointer-events: none;
   }
+
+  /* The scrim between the photograph and the words. Heavier on the left,
+     where the panel and the text sit, lighter on the right so the lit
+     geometry stays visible for the glass to pick up. */
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        100deg,
+        rgb(18 19 22 / 0.95) 0%,
+        rgb(18 19 22 / 0.88) 42%,
+        rgb(18 19 22 / 0.62) 72%,
+        rgb(18 19 22 / 0.52) 100%
+      );
+  }
+
+  /* The pointer light sits above the scrim so it reads on the photograph. */
+  .lit { z-index: 2; }
+
+  /* The pointer light. One radial gradient over the facets, moved by two
+     custom properties the pointer handler writes — the element itself never
+     re-renders, the browser just repaints this one layer. It only exists once
+     the handler has attached, so a touch device never pays for it. */
+  .lit {
+    position: relative;
+  }
+
+  .lit[data-lit="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      26rem circle at var(--mx, -40rem) var(--my, -40rem),
+      rgb(96 168 192 / 0.22),
+      rgb(96 168 192 / 0.07) 42%,
+      transparent 68%
+    );
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+
+  .lit[data-lit="true"]:hover::before { opacity: 1; }
 
   .hero-pattern__digits {
     font-family: var(--font-sans);
@@ -491,17 +557,68 @@ body {
   }
 
   /* ----------------------------------------------------------
-     HEADER. Transparent over the dark hero, paper once past it.
+     GLASS
+
+     Glass needs something behind it or it is just an expensive way
+     to draw a flat panel. It is used on the three surfaces that
+     genuinely sit over other content — the header crossing the
+     faceted hero, the language menu, the drawer — and nowhere on
+     the body, where there is only paper underneath and a blur
+     would cost real frames on a cheap phone to show nothing.
+
+     Each is a small surface, never a full-screen pane, which is
+     what keeps backdrop-filter affordable.
+     ---------------------------------------------------------- */
+
+  .glass {
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  /* A single highlight along the top edge: real glass catches light
+     where it meets the air, and that one line is most of what sells
+     it. Without it the panel reads as fog. */
+  .glass-edge {
+    position: relative;
+  }
+
+  .glass-edge::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.28) 22%,
+      rgb(255 255 255 / 0.28) 78%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  /* Where the browser cannot blur, the panels stay opaque rather
+     than transparent — unreadable text is a worse failure than a
+     missing effect. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background-color: var(--color-paper) !important; }
+    .site-header:not([data-solid="true"]) .glass { background-color: var(--color-night) !important; }
+  }
+
+  /* ----------------------------------------------------------
+     HEADER. Glass over the dark hero, paper once past it.
      ---------------------------------------------------------- */
 
   .site-header {
-    background: transparent;
+    background: rgb(18 19 22 / 0.55);
     color: var(--color-paper);
-    border-bottom: 1px solid transparent;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
 
   .site-header[data-solid="true"] {
-    background: var(--color-paper);
+    background: rgb(251 252 252 / 0.82);
     color: var(--color-ink);
     border-bottom-color: var(--color-rule);
   }
@@ -553,8 +670,10 @@ body {
     max-height: min(20rem, 60vh);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: var(--color-paper);
-    border: 1px solid var(--color-ink);
+    background: rgb(251 252 252 / 0.78);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgb(21 34 42 / 0.5);
   }
 
   .lang__option {
@@ -634,7 +753,7 @@ body {
 
   .sk { background: var(--color-band); }
   .sk-line { height: 1rem; }
-  .sk-display { height: clamp(2.375rem, 5.4vw, 4.75rem); }
+  .sk-display { height: clamp(2rem, 4.8vw, 4.25rem); }
 
   .sending {
     display: inline-block;

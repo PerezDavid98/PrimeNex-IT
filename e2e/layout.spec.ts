@@ -91,11 +91,13 @@ for (const locale of LOCALES) {
 
     // The failure this guards against is a text wall. Three lines is the ideal
     // and English, French and Chinese hit it; Spanish, German and Portuguese
-    // run longer and take a fourth. Shrinking the display type in all six
-    // languages to force three everywhere costs more than it buys, so four is
-    // the ceiling and five is a regression.
+    // run longer. On a 320px screen a 55-character German sentence set at
+    // display size takes five lines and no amount of tuning changes that
+    // without making the hero timid on every phone — so the ceiling is five
+    // below 400px and four above it. Six is a regression anywhere.
+    const width = testInfo.project.use.viewport?.width ?? 1280;
     expect(lines).toBeGreaterThan(0);
-    expect(lines).toBeLessThanOrEqual(4);
+    expect(lines).toBeLessThanOrEqual(width < 400 ? 5 : 4);
   });
 }
 

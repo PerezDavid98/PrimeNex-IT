@@ -1,16 +1,21 @@
+import Image from "next/image";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { site } from "@/lib/content";
 import { Symptoms } from "./symptoms";
-import { HeroPattern } from "./ui/hero-pattern";
+import { PointerLight } from "./ui/pointer-light";
 
 /**
- * One committed dark band at the top of the page.
+ * Glass over a photograph.
  *
- * The reference site opens on near-black with white type and a single vivid
- * accent, and carries the first screen on typography rather than an image.
- * Same structure here — with the symptom line doing the work their carousel
- * does, which is the better trade: their rotation cycles claims about
- * themselves, this one cycles problems the reader recognises.
+ * Glass needs something behind it or it is an expensive way to draw a flat
+ * panel, and the faceted SVG that used to sit here was too quiet to refract.
+ * This architecture frame does the job properly: near-black down the left
+ * where the words go, so the type keeps full contrast, and lit geometry on the
+ * right for the panel to catch. Its angular faces also rhyme with the logo's,
+ * which is why this frame and not a landscape.
+ *
+ * The SVG facets are gone with it. The photograph already carries the
+ * geometry, and two geometric layers fight rather than compound.
  */
 export function Hero({
   hero,
@@ -23,23 +28,42 @@ export function Hero({
 }) {
   return (
     <section id="top" className="night relative isolate overflow-hidden">
-      <HeroPattern />
+      <Image
+        src="/img/hero-architecture.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-right"
+      />
 
-      <div className="shell settle relative pt-28 pb-16 md:pt-36 md:pb-20">
-        <p className="t-ref">{site.location}</p>
-        <h1 className="t-display mt-5 max-w-[20ch]">{hero.headline}</h1>
-        <p className="t-lede mt-7 max-w-[52ch]">{hero.lede}</p>
+      {/* The scrim. Contrast on the type cannot depend on which part of a
+          photograph happens to be behind it, so the ground is darkened to a
+          known value first and the image reads through it. */}
+      <div aria-hidden className="hero-scrim" />
 
-        <div className="mt-9 flex flex-wrap gap-3">
-          <a href="#contact" className="btn btn-solid">
-            {cta.startProject}
-          </a>
-          <a href="#services" className="btn btn-onNight">
-            {cta.services}
-          </a>
+      <PointerLight className="lit absolute inset-0" />
+
+      <div className="shell relative z-10 pt-28 pb-16 md:pt-36 md:pb-20">
+        <div /* Lighter padding on a phone: the panel's own inset was taking 56px
+              off the headline's measure and pushing four of the six languages
+              to a fifth line. */
+          className="glass glass-edge settle max-w-[54rem] rounded-[1.5rem] border border-white/15 bg-white/[0.07] p-5 sm:rounded-[1.75rem] sm:p-8 md:p-11">
+          <p className="t-ref">{site.location}</p>
+          <h1 className="t-display mt-5 max-w-[20ch]">{hero.headline}</h1>
+          <p className="t-lede mt-6 max-w-[52ch]">{hero.lede}</p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#contact" className="btn btn-solid">
+              {cta.startProject}
+            </a>
+            <a href="#services" className="btn btn-onNight">
+              {cta.services}
+            </a>
+          </div>
         </div>
 
-        <div className="mt-16 md:mt-20">
+        <div className="mt-12 md:mt-16">
           <Symptoms symptoms={symptoms} onNight />
         </div>
       </div>

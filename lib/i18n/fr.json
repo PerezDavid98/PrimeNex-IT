@@ -401,5 +401,18 @@
         "body": "Celui qui rédige la spécification reste jusqu’à la mise en production du correctif. Pas de passation, pas d’escalade pour la forme."
       }
     ]
+  },
+  "partners": {
+    "title": "Avec qui nous travaillons",
+    "note": "Collaborations avec des équipes qui livrent des projets Dynamics 365 et ERP en Amérique centrale.",
+    "companies": [
+      "Onsolutions Services",
+      "GBM",
+      "Altec Soluciones"
+    ],
+    "certLabel": "Certification",
+    "certName": "Microsoft Certified: Power Platform Developer Associate",
+    "verify": "Vérifier la certification",
+    "certUrl": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/"
   }
 }

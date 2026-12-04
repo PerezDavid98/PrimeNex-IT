@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { Tilt } from "./ui/tilt";
 
 /**
  * The four practices as photographed tiles — the workhorse pattern on the
@@ -30,6 +31,7 @@ export function Practices({ services }: { services: Dictionary["services"] }) {
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {services.groups.map((group, i) => (
             <li key={group.tab}>
+              <Tilt className="tilt h-full">
               <a href="#services" className="tile h-full">
                 <span className="tile__media">
                   <Image
@@ -52,6 +54,7 @@ export function Practices({ services }: { services: Dictionary["services"] }) {
                   </span>
                 </span>
               </a>
+              </Tilt>
             </li>
           ))}
         </ul>

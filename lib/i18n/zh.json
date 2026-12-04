@@ -401,5 +401,18 @@
         "body": "写规格说明的人会一直待到修复上线为止。不交接，也不为了交差而层层升级。"
       }
     ]
+  },
+  "partners": {
+    "title": "我们与谁合作",
+    "note": "与在中美洲交付企业级 Dynamics 365 与 ERP 项目的团队展开合作。",
+    "companies": [
+      "Onsolutions Services",
+      "GBM",
+      "Altec Soluciones"
+    ],
+    "certLabel": "认证",
+    "certName": "Microsoft Certified: Power Platform Developer Associate",
+    "verify": "查看认证说明",
+    "certUrl": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/"
   }
 }
