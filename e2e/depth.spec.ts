@@ -1,0 +1,241 @@
+import { test, expect, type Locator, type Page } from "@playwright/test";
+import en from "../lib/i18n/en.json";
+
+/**
+ * Depth in the content sections: panes of glass, light that follows the
+ * pointer, and a tilt. What is asserted is what each kind of reader gets,
+ * not how it looks:
+ *   - a mouse turns a card to face it, lifts it, and lets it go;
+ *   - the keyboard lifts and lights whichever card holds focus;
+ *   - a finger never gets a tilt;
+ *   - a reader who asked for reduced motion gets light, and nothing moves;
+ *   - none of it moves anything else on the page.
+ */
+
+const FINE = "(hover: hover) and (pointer: fine)";
+
+async function ready(page: Page) {
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.fonts.ready);
+}
+
+const hasFinePointer = (page: Page) => page.evaluate((query) => matchMedia(query).matches, FINE);
+
+/* The page scrolls smoothly, so a scripted scroll has to ask for an
+   instant one or the box measured next is somewhere the card is not. */
+async function centre(card: Locator) {
+  await card.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  await card.page().evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+}
+
+const style = (node: Locator, property: string, pseudo?: string) =>
+  node.evaluate(
+    (el, [name, after]) => getComputedStyle(el, after || null).getPropertyValue(name),
+    [property, pseudo ?? ""] as const,
+  );
+
+const variable = (node: Locator, name: string) =>
+  node.evaluate((el, prop) => (el as HTMLElement).style.getPropertyValue(prop), name);
+
+test("a fine pointer turns a card to face it, lifts it, and lets it go", async ({ page }) => {
+  await page.goto("/en");
+  await ready(page);
+  test.skip(!(await hasFinePointer(page)), "the tilt is for a pointer that can hover");
+
+  const card = page.locator(".pr").first();
+  const body = card.locator(".d3__body");
+  await expect(card).toHaveAttribute("data-tilt", "true");
+  await centre(card);
+  const box = (await card.boundingBox())!;
+
+  // Arrive from outside, the way a mouse does, and stop up and to the right
+  // of centre.
+  await page.mouse.move(box.x - 24, box.y + box.height * 0.25);
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.25, { steps: 8 });
+
+  // Up and to the right gives a positive turn about both axes, which is
+  // the face of the card swinging round toward that corner.
+  await expect.poll(() => variable(card, "--ry")).not.toBe("");
+  expect(parseFloat(await variable(card, "--rx"))).toBeGreaterThan(0);
+  expect(parseFloat(await variable(card, "--ry"))).toBeGreaterThan(0);
+
+  await expect.poll(() => style(body, "transform")).toContain("matrix3d");
+  await expect.poll(async () => Number(await style(body, "scale"))).toBeGreaterThan(1.02);
+  await expect.poll(() => style(body, "opacity", "::after")).toBe("1");
+  // Promoted only while it is moving, and only for the property that moves.
+  expect(await style(body, "will-change")).toBe("transform");
+
+  // And let go: the card goes home flat and gives the layer back.
+  await page.mouse.move(box.x - 60, box.y - 60, { steps: 4 });
+  await expect.poll(() => variable(card, "--rx")).toBe("");
+  await expect.poll(() => style(body, "transform"), { timeout: 5_000 }).toBe("none");
+  await expect.poll(async () => Number(await style(body, "scale")), { timeout: 5_000 }).toBe(1);
+  expect(await style(body, "will-change")).toBe("auto");
+});
+
+test("keyboard focus lifts and lights the card that holds it", async ({ page, browserName }) => {
+  // WebKit leaves links out of the Tab order unless the reader opts in, so
+  // a keyboard walk there says nothing about this page.
+  test.skip(browserName !== "chromium", "Tab reaches links only in Chromium by default");
+
+  await page.goto("/en");
+  await ready(page);
+
+  const card = page.locator(".pr").first();
+  const body = card.locator(".d3__body");
+  const link = card.locator("a");
+  await centre(card);
+
+  // Arrive by keyboard, which is what makes the focus visible.
+  await link.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+
+  await expect(card).toHaveCSS("z-index", "3");
+  await expect.poll(() => style(body, "opacity", "::after")).toBe("1");
+  await expect.poll(async () => Number(await style(body, "scale"))).toBeGreaterThan(1.02);
+  // Lifted, not turned: there is no pointer to face.
+  expect(await style(body, "transform")).toBe("none");
+});
+
+test("a touchscreen gets light and a press, never a tilt", async ({ page }) => {
+  await page.goto("/en");
+  await ready(page);
+  test.skip(await hasFinePointer(page), "this device has a pointer that can hover");
+
+  expect(await page.locator(".d3").count()).toBeGreaterThan(20);
+  await expect(page.locator("[data-tilt]")).toHaveCount(0);
+
+  // Nothing is held as a layer for a tilt that cannot happen.
+  const promoted = await page.evaluate(
+    () =>
+      [...document.querySelectorAll(".d3__body")].filter(
+        (el) => getComputedStyle(el).willChange !== "auto",
+      ).length,
+  );
+  expect(promoted).toBe(0);
+});
+
+test("under reduced motion the glass still lights, and nothing turns or runs", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en");
+  await ready(page);
+
+  await expect(page.locator("[data-tilt]")).toHaveCount(0);
+
+  // The instruments hold still, the nameplates do not ping, the foil does
+  // not shimmer and the light does not pass with the scroll.
+  const ours = await page.evaluate(
+    () =>
+      document.getAnimations().filter((animation) => {
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        return target instanceof Element && target.closest(".d3, .ct-cta") !== null;
+      }).length,
+  );
+  expect(ours).toBe(0);
+
+  if (!(await hasFinePointer(page))) return;
+
+  const card = page.locator(".pr").first();
+  const body = card.locator(".d3__body");
+  await centre(card);
+  await card.hover();
+
+  // Light answers the hover; light does not move.
+  await expect.poll(() => style(body, "opacity", "::after")).toBe("1");
+  expect(await style(body, "transform")).toBe("none");
+  expect(Number(await style(body, "scale"))).toBe(1);
+  expect(await style(body, "translate")).toMatch(/^(none|0px( 0px)?)$/);
+});
+
+test("the panes are glass: what is behind them is softened, not painted over", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  await ready(page);
+
+  // Read through the CSSOM names rather than the property strings: the
+  // stylesheet scanner turns any bare utility name it finds in a source
+  // file into a rule, test files included.
+  const panes = await page.evaluate(() =>
+    [...document.querySelectorAll(".d3-glass")].map((el) => {
+      const before = getComputedStyle(el, "::before") as CSSStyleDeclaration & {
+        webkitBackdropFilter?: string;
+      };
+      const filter = before.backdropFilter || before.webkitBackdropFilter || "";
+      // The radius is the filter's first length.
+      const radius = Number(/\(([\d.]+)px\)/.exec(filter)?.[1] ?? 0);
+      return { radius, background: before.backgroundColor };
+    }),
+  );
+
+  expect(panes.length).toBeGreaterThan(15);
+  for (const pane of panes) {
+    expect(pane.radius).toBeGreaterThanOrEqual(8);
+    // Translucent, or there would be nothing to see through.
+    expect(pane.background).toMatch(/rgba\(.+, 0?\.\d+\)/);
+  }
+});
+
+test("lifting the cards moves nothing else on the page", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "layout-shift entries are a Chromium API");
+
+  await page.goto("/en");
+  await ready(page);
+  test.skip(!(await hasFinePointer(page)), "hover is for a pointer that can hover");
+
+  await page.evaluate(() => {
+    const record = window as unknown as { shifted: number };
+    record.shifted = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        record.shifted += (entry as unknown as { value: number }).value;
+      }
+    }).observe({ type: "layout-shift" });
+  });
+
+  for (const selector of [".pt", ".cred", ".pr", ".sv-sheet", ".oc", ".cap", ".ct-card"]) {
+    const card = page.locator(selector).first();
+    await centre(card);
+    const box = (await card.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.3, { steps: 6 });
+    await page.waitForTimeout(700);
+    await page.mouse.move(box.x - 40, box.y - 40, { steps: 3 });
+  }
+
+  const shifted = await page.evaluate(() => (window as unknown as { shifted: number }).shifted);
+  expect(shifted).toBe(0);
+});
+
+test("every tool a capability covers is its own token, and none is lost", async ({ page }) => {
+  await page.goto("/en");
+
+  const shelves = page.locator(".cap");
+  await expect(shelves).toHaveCount(en.capabilities.items.length);
+
+  for (const [index, item] of en.capabilities.items.entries()) {
+    await expect(shelves.nth(index).locator(".cap__chip")).toHaveText(item.includes);
+  }
+
+  // Still a definition list, a group per discipline.
+  await expect(page.locator("#capabilities dl > div > dt")).toHaveCount(
+    en.capabilities.items.length,
+  );
+});
+
+test("the collaborations are named in full, and the credential can be checked", async ({
+  page,
+}) => {
+  await page.goto("/en");
+
+  await expect(page.locator(".pt__name")).toHaveText(en.partners.companies);
+
+  const verify = page.locator(".cred a");
+  await expect(verify).toHaveAttribute("href", en.partners.certUrl);
+  await expect(verify).toHaveText(en.partners.verify);
+});

@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { Tilt } from "./ui/tilt";
 
 /**
  * Collaborations and the held credential.
@@ -12,43 +14,90 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
  * programme, it is the first thing a competitor checks, and claiming it
  * without holding it is the kind of thing Microsoft acts on. If the
  * designation is held, this is one line to change.
+ *
+ * The same caution is why the companies are nameplates and not logos. Their
+ * marks belong to them, none is licensed to this site, and a drawn imitation
+ * would be worse than the name. So each name is set as a plate of glass with
+ * a live indicator, and the certification is a card with a foil that turns
+ * with it, the way a printed credential does. When the companies supply
+ * their marks, the plate is where each one goes.
  */
 export function Partners({ partners }: { partners: Dictionary["partners"] }) {
   return (
     <section className="night relative py-16 md:py-20">
       <div className="shell">
-        <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1fr_22rem]">
+        <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1fr_22rem] lg:items-center">
           <div>
             <h2 className="t-h3">{partners.title}</h2>
             <p className="t-body mt-3 max-w-[44ch]">{partners.note}</p>
 
-            <ul className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-4">
-              {partners.companies.map((company) => (
-                <li
-                  key={company}
-                  className="text-[1.25rem] font-semibold tracking-[-0.02em] text-ink/80 transition-colors duration-200 hover:text-ink md:text-[1.5rem]"
-                >
-                  {company}
+            <ul className="pt-list mt-8">
+              {partners.companies.map((company, i) => (
+                <li key={company} className="max-w-full" style={{ "--i": i } as CSSProperties}>
+                  <Tilt className="pt" max={12}>
+                    <span className="d3__body d3-glass d3-light pt__plate">
+                      <span aria-hidden className="pt__node d3-z" />
+                      <span className="pt__name d3-z">{company}</span>
+                    </span>
+                  </Tilt>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* The credential, in a glass panel of its own. */}
-          <div className="glass glass-edge rounded-[1.25rem] border border-white/15 bg-white/[0.06] p-6">
-            <p className="t-ref">{partners.certLabel}</p>
-            <p className="mt-3 text-[1.0625rem] leading-snug font-semibold text-ink">
-              {partners.certName}
-            </p>
-            <a
-              href={partners.certUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="link-night mt-4 inline-flex min-h-11 items-center text-[0.9375rem]"
-            >
-              {partners.verify}
-            </a>
-          </div>
+          <Tilt className="cred" max={9}>
+            <div className="d3__body d3-glass d3-light cred__card">
+              <span aria-hidden className="cred__clip">
+                <span className="cred__foil" />
+              </span>
+
+              {/* A seal cut from the company's own hexagon, not anyone's
+                  badge: the credential is named in words underneath. */}
+              <svg
+                aria-hidden
+                focusable="false"
+                viewBox="0 0 44 44"
+                className="cred__seal d3-z"
+              >
+                <path
+                  d="M22 3.5 38.02 12.75 38.02 31.25 22 40.5 5.98 31.25 5.98 12.75Z"
+                  fill="rgb(108 188 214 / 0.1)"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M22 9.5 32.83 15.75 32.83 28.25 22 34.5 11.17 28.25 11.17 15.75Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeOpacity="0.35"
+                  strokeWidth="1"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M16.5 22.4 20.3 26.2 27.8 18.2"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+
+              <p className="t-ref pr-14">{partners.certLabel}</p>
+              <p className="cred__name d3-z mt-3 pr-12 text-[1.0625rem] leading-snug font-semibold text-ink">
+                {partners.certName}
+              </p>
+              <a
+                href={partners.certUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="cred__verify d3-z link-night mt-4 inline-flex min-h-11 items-center text-[0.9375rem]"
+              >
+                {partners.verify}
+              </a>
+            </div>
+          </Tilt>
         </div>
       </div>
     </section>
