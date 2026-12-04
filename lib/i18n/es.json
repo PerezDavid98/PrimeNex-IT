@@ -63,7 +63,8 @@
   ],
   "statement": {
     "label": "Lo que realmente hacemos",
-    "body": "La mayoría de los problemas de ERP no son problemas de software. Son una configuración, un proceso de negocio, un rol de seguridad, un dato maestro o una integración, y distinguir entre esos es el trabajo. Nos sentamos en la silla del analista: reproducimos el incidente reportado, aislamos la causa raíz, escribimos la especificación funcional y técnica, y acompañamos a los desarrolladores y al proveedor hasta que la corrección sale a producción."
+    "body": "La mayoría de los problemas de ERP no son problemas de software. Son una [configuración], un [proceso de negocio], un [rol de seguridad], un [dato maestro] o una [integración], y distinguir entre esos es el trabajo. Nos sentamos en la silla del analista: reproducimos el incidente reportado, aislamos la causa raíz, escribimos la especificación funcional y técnica, y acompañamos a los desarrolladores y al proveedor hasta que la corrección sale a producción.",
+    "causes": "Las cinco causas habituales"
   },
   "services": {
     "label": "Servicios",

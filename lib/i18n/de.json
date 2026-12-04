@@ -63,7 +63,8 @@
   ],
   "statement": {
     "label": "Was wir tatsächlich tun",
-    "body": "Die meisten ERP-Probleme sind keine Softwareprobleme. Es ist eine Konfiguration, ein Geschäftsprozess, eine Sicherheitsrolle, ein Stammdatensatz oder eine Schnittstelle, und das auseinanderzuhalten ist die Arbeit. Wir nehmen den Platz des Analysten ein: den gemeldeten Vorfall reproduzieren, die Ursache isolieren, die fachliche und technische Spezifikation schreiben und die Entwickler und den Anbieter begleiten, bis die Korrektur produktiv ist."
+    "body": "Die meisten ERP-Probleme sind keine Softwareprobleme. Es ist eine [Konfiguration], ein [Geschäftsprozess], eine [Sicherheitsrolle], ein [Stammdatensatz] oder eine [Schnittstelle], und das auseinanderzuhalten ist die Arbeit. Wir nehmen den Platz des Analysten ein: den gemeldeten Vorfall reproduzieren, die Ursache isolieren, die fachliche und technische Spezifikation schreiben und die Entwickler und den Anbieter begleiten, bis die Korrektur produktiv ist.",
+    "causes": "Die fünf üblichen Ursachen"
   },
   "services": {
     "label": "Leistungen",

@@ -63,7 +63,8 @@
   ],
   "statement": {
     "label": "Ce que nous faisons réellement",
-    "body": "La plupart des problèmes d’ERP ne sont pas des problèmes de logiciel. C’est un paramétrage, un processus métier, un rôle de sécurité, une donnée de référence ou une interface, et les distinguer, c’est le travail. Nous prenons le siège de l’analyste : reproduire l’incident signalé, isoler la cause racine, rédiger la spécification fonctionnelle et technique, et accompagner les développeurs et l’éditeur jusqu’à la mise en production du correctif."
+    "body": "La plupart des problèmes d’ERP ne sont pas des problèmes de logiciel. C’est un [paramétrage], un [processus métier], un [rôle de sécurité], une [donnée de référence] ou une [interface], et les distinguer, c’est le travail. Nous prenons le siège de l’analyste : reproduire l’incident signalé, isoler la cause racine, rédiger la spécification fonctionnelle et technique, et accompagner les développeurs et l’éditeur jusqu’à la mise en production du correctif.",
+    "causes": "Les cinq causes habituelles"
   },
   "services": {
     "label": "Services",
