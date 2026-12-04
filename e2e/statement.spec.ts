@@ -313,10 +313,15 @@ test("the pictures wait for the reader, load at the size they are shown, and say
   // role have no physical form for a camera to find.
   await expect(stage.locator("svg.stmt__svg")).toHaveCount(2);
 
-  // Hydrated and observed, several screens above the section: nothing fetched.
+  // Hydrated and observed, and more than a screen above the section: nothing
+  // fetched. (On a tall screen the section starts within a screen of the
+  // fold, and then its photographs are fetched with the page, still lazily.)
   await expect(section).toHaveAttribute("data-inview", "false");
   const images = stage.locator("img");
-  await expect(images).toHaveCount(0);
+  const distance = await section.evaluate(
+    (el) => el.getBoundingClientRect().top - 2 * window.innerHeight,
+  );
+  if (distance > 0) await expect(images).toHaveCount(0);
 
   // Within a screen of it, the three photographs arrive.
   await page.evaluate(() => {

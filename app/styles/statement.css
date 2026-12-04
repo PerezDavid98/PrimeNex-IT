@@ -79,7 +79,7 @@
   @media (min-width: 1024px) {
     .stmt {
       --pin-top: 4.5rem;
-      --step: 44svh;
+      --step: 36svh;
     }
 
     .stmt__grid {
@@ -116,6 +116,18 @@
       min-height: calc(100svh - 4.5rem);
       padding-block: 2rem;
     }
+  }
+
+  /* A phone held sideways has no height for a frame and a pinned
+     paragraph both: the frame steps aside, the rail goes over the
+     words, and the sentence is set small enough to stay whole on
+     screen while it is pinned. */
+  @media (prefers-reduced-motion: no-preference) and (orientation: landscape) and (max-height: 559px) and (max-width: 1023px) {
+    .stmt__grid { grid-template-areas: "label" "rail" "text"; row-gap: 0.25rem; }
+    .stmt__stage { display: none; }
+    .stmt__rail { grid-area: rail; margin: 0; }
+    .stmt__label { margin-top: 0; }
+    .stmt .stmt__text { font-size: 1.0625rem; line-height: 1.45; }
   }
 
   /* ----------------------------------------------------------
@@ -229,10 +241,6 @@
   /* Examined: the marker stays, stronger, like a ticked line. */
   .stmt__noun[data-state="past"]::before { background: rgb(108 188 214 / 0.34); }
   .stmt[data-phase="closing"] .stmt__noun { color: var(--color-ink); }
-
-  @media (hover: hover) and (pointer: fine) {
-    .stmt__noun:hover { scale: 1.04; }
-  }
 
   /* Chinese sets the nouns against the characters before them, with
      no space between: a hair of room so the light has an edge. */

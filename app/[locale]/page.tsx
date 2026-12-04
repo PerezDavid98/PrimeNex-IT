@@ -5,7 +5,6 @@ import { site, whatsappHref } from "@/lib/content";
 import { SiteHeader } from "@/components/site-header";
 import { Hero } from "@/components/hero";
 import { Statement } from "@/components/statement";
-import { Practices } from "@/components/practices";
 import { Partners } from "@/components/partners";
 import { Outcomes } from "@/components/outcomes";
 import { TechStrip } from "@/components/tech-strip";
@@ -47,7 +46,6 @@ export default async function Home({
       <main id="main">
         <Hero hero={dict.hero} cta={dict.cta} symptoms={dict.symptoms} />
         <Partners partners={dict.partners} />
-        <Practices services={dict.services} />
         <Statement statement={dict.statement} />
         <Services services={dict.services} />
         <Outcomes outcomes={dict.outcomes} />

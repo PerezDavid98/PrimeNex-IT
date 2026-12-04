@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
+import en from "../lib/i18n/en.json";
 
 /**
- * The service tabs are gone: all four practices are laid out in full, so there
- * is no tablist to operate and no panel to keep from re-animating. What
- * replaces those two tests is the assertion that every practice and every one
- * of its items is actually present in the document.
+ * The practices are a story now: the section pins and the scroll turns one
+ * practice at a time. Every practice is still in the document at once, so
+ * nothing is hidden behind a control: the assertions are that all four and
+ * their twelve services are there, and that the scroll really turns them.
  */
 test("all four practices are on the page, not hidden behind a control", async ({ page }) => {
   await page.goto("/en");
@@ -15,40 +16,50 @@ test("all four practices are on the page, not hidden behind a control", async ({
   await expect(practices).toHaveCount(4);
 
   // Three items under each, twelve services stated outright.
-  await expect(page.locator("#services article dt")).toHaveCount(12);
+  await expect(page.locator("#services article li")).toHaveCount(12);
 
   for (const tab of ["Dynamics 365", "Salesforce", "ERP & supply chain", "Data & integrations"]) {
     await expect(page.locator(`#services h3:has-text("${tab}")`)).toHaveCount(1);
   }
+
+  // The rail is one real link per practice.
+  await expect(page.locator("#services .story__rail a")).toHaveCount(4);
 });
 
-test("the technology section lists every group from the CV", async ({ page }) => {
+test("the scroll turns the practices one at a time", async ({ page }) => {
   await page.goto("/en");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => (document.documentElement.style.scrollBehavior = "auto"));
 
-  await expect(page.locator(".stack-group")).toHaveCount(5);
-
-  // All forty-three entries the CV declares are present as text.
-  const text = (await page.locator(".stack__groups").allInnerTexts()).join(" ");
-  for (const item of ["Dynamics 365", "Salesforce", "Oracle NetSuite", "HubSpot", "Alegra",
-                      "WooCommerce", "X++", "Apex", "Power BI", "Docker", "Jenkins"]) {
-    expect(text).toContain(item);
+  for (const [step, title] of [[1, "Dynamics 365"], [3, "ERP & supply chain"]] as const) {
+    await page.evaluate((n) => document.getElementById(`services-${n}`)!.scrollIntoView(), step);
+    await expect(page.locator('#services article[data-on="true"] h3')).toHaveText(title);
+    await expect(page.locator('#services .story__rail a[aria-current="step"]')).toHaveCount(1);
   }
 });
 
-test("every technology carries its real mark, and the sphere sits over a plain list", async ({
+test("the technology section names every tool, and says the team is senior in them", async ({
   page,
 }) => {
   await page.goto("/en");
 
-  const chips = page.locator(".stack-group .chip");
-  expect(await chips.count()).toBeGreaterThanOrEqual(40);
-  expect(await page.locator(".stack-group .chip .chip__mark img").count()).toBe(await chips.count());
+  await expect(page.locator(".stack")).toContainText(en.techStrip.lede);
 
-  // The platforms carry the vendors' own marks, not stand-in glyphs.
-  for (const name of ["Dynamics 365", "Business Central", "Salesforce", "Oracle NetSuite",
-                      "HubSpot", "Power Apps", "Power BI", "Docker"]) {
-    await expect(page.locator(`.chip[data-kind="logo"]:has-text("${name}")`).first()).toBeVisible();
+  // The orbit is the list: every entry the CV declares is in it as text,
+  // a language that shares its platform's mark included.
+  const text = (await page.locator(".orbit__nodes").allTextContents()).join(" ");
+  for (const item of ["Dynamics 365", "Salesforce", "Oracle NetSuite", "HubSpot", "Alegra",
+                      "WooCommerce", "X++", "AL", "Apex", "Power BI", "Docker", "Jenkins"]) {
+    expect(text).toContain(item);
   }
+});
+
+test("every technology carries its real mark, and the orbit can be heard", async ({ page }) => {
+  await page.goto("/en");
+
+  const nodes = page.locator(".orbit__nodes li");
+  expect(await nodes.count()).toBeGreaterThanOrEqual(40);
+  expect(await nodes.locator("img").count()).toBe(await nodes.count());
 
   // Every mark file actually loads.
   const broken = await page.evaluate(async () => {
@@ -59,10 +70,10 @@ test("every technology carries its real mark, and the sphere sits over a plain l
   });
   expect(broken).toEqual([]);
 
-  // The sphere is decoration: hidden from assistive technology, while the
-  // names it pictures stay in the page as text.
-  await expect(page.locator(".orbit")).toHaveAttribute("aria-hidden", "true");
-  expect(await page.locator(".orbit__node").count()).toBeGreaterThanOrEqual(20);
+  // With the chip lists gone the orbit carries the names, so it is a named
+  // list a screen reader can walk, not decoration.
+  await expect(page.locator(".orbit")).not.toHaveAttribute("aria-hidden", "true");
+  await expect(page.locator(".orbit__nodes")).toHaveAttribute("aria-label", /\S/);
 });
 
 test("the symptom line rotates, and can be driven and paused by hand", async ({

@@ -248,8 +248,10 @@ export function Statement({ statement }: { statement: Dictionary["statement"] })
     window.scrollTo({ top: Math.round(y), behavior: "smooth" });
   }, []);
 
+  /* Move, not enter: the paragraph is pinned while the page scrolls under a
+     still cursor, and a noun sliding beneath it is not the reader pointing. */
   const pointerOn = (i: number) => (event: ReactPointerEvent) => {
-    if (event.pointerType === "mouse") setPreview(i);
+    if (event.pointerType === "mouse" && preview !== i) setPreview(i);
   };
   const pointerOff = (event: ReactPointerEvent) => {
     if (event.pointerType === "mouse") setPreview(null);
@@ -297,7 +299,7 @@ export function Statement({ statement }: { statement: Dictionary["statement"] })
                         data-state={i < COUNT ? nounState(i) : undefined}
                         className="stmt__noun"
                         style={{ "--k": i } as CSSProperties}
-                        onPointerEnter={i < COUNT ? pointerOn(i) : undefined}
+                        onPointerMove={i < COUNT ? pointerOn(i) : undefined}
                         onPointerLeave={i < COUNT ? pointerOff : undefined}
                         onClick={i < COUNT ? () => jump(i) : undefined}
                       >
@@ -327,7 +329,7 @@ export function Statement({ statement }: { statement: Dictionary["statement"] })
                       event.preventDefault();
                       jump(i);
                     }}
-                    onPointerEnter={pointerOn(i)}
+                    onPointerMove={pointerOn(i)}
                     onPointerLeave={pointerOff}
                     onFocus={(event) => {
                       if (event.currentTarget.matches(":focus-visible")) setPreview(i);

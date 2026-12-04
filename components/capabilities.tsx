@@ -1,52 +1,57 @@
-import type { CSSProperties } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { SectionHeading } from "./ui/section-heading";
-import { Tilt } from "./ui/tilt";
+import { STACK_LOGOS } from "@/lib/stack-logos";
+import { ScrollStory, type StoryStep } from "./ui/scroll-story";
 
 /**
- * Capabilities as a register: what the discipline is, and what it covers.
+ * Capabilities, read like the statement: one discipline per turn of the
+ * scroll, its tools as tokens beside a frame that opens the discipline's
+ * photograph with the same tools' marks floating over it.
  *
- * Read down, one shelf per discipline, rather than scanned across a grid of
- * cards. What each covers used to be a run of words joined by dots; it is now
- * a list of tokens set on the shelf, which is what it always was, and when the
- * pointer reaches a shelf its tokens rise off it one after the next.
+ * The tokens carry the names; the marks in the frame are decoration.
  */
+const PHOTOS = [
+  { src: "/img/reporting.jpg", position: "50% 50%" },
+  { src: "/img/advisory.jpg", position: "50% 50%" },
+  { src: "/img/records.jpg", position: "50% 44%" },
+  { src: "/img/supply-chain.jpg", position: "47% 50%" },
+  { src: "/img/analysis.jpg", position: "50% 50%" },
+  { src: "/img/integration.jpg", position: "74% 80%" },
+  { src: "/img/inventory.jpg", position: "50% 50%" },
+];
+
+const MAX_MARKS = 9;
+
 export function Capabilities({
   capabilities,
 }: {
   capabilities: Dictionary["capabilities"];
 }) {
-  return (
-    <section id="capabilities" className="scroll-mt-20 py-16 md:py-24">
-      <div className="shell">
-        <SectionHeading title={capabilities.title}>{capabilities.lede}</SectionHeading>
+  const steps: StoryStep[] = capabilities.items.map((item, i) => {
+    const marks = [
+      ...new Set(
+        [item.title, ...item.includes]
+          .map((name) => STACK_LOGOS[name]?.src)
+          .filter((src): src is string => Boolean(src)),
+      ),
+    ].slice(0, MAX_MARKS);
 
-        <div className="mt-12 md:mt-16">
-          <dl className="cap-list">
-            {capabilities.items.map((item) => (
-              <Tilt key={item.title} max={3} className="d3__body d3-glass d3-light cap">
-                <dt className="cap__head d3-z">
-                  <span className="t-h3 block">{item.title}</span>
-                  <span className="cap__caption">{item.caption}</span>
-                </dt>
-                <dd className="d3-z3d">
-                  <ul className="cap__chips d3-z3d">
-                    {item.includes.map((tool, i) => (
-                      <li
-                        key={tool}
-                        className="cap__chip d3-z"
-                        style={{ "--i": i } as CSSProperties}
-                      >
-                        {tool}
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </Tilt>
-            ))}
-          </dl>
-        </div>
-      </div>
-    </section>
+    return {
+      label: item.title,
+      title: item.title,
+      kicker: item.caption,
+      chips: item.includes.map((name) => ({ name, logo: STACK_LOGOS[name]?.src })),
+      photo: PHOTOS[i % PHOTOS.length],
+      marks,
+    };
+  });
+
+  return (
+    <ScrollStory
+      id="capabilities"
+      title={capabilities.title}
+      lede={capabilities.lede}
+      railLabel={capabilities.label}
+      steps={steps}
+    />
   );
 }

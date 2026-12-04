@@ -425,7 +425,10 @@ test("a still frame keeps its network through a change of shape", async ({ page 
   await onlyField(page);
   const before = await linePixels(page);
   console.log(`[field] still frame line pixels before: ${before.toFixed(5)}`);
-  expect(before, "the still frame has a network to keep").toBeGreaterThan(0.004);
+  // 1px lines cover a small, device-dependent share of the screen: from
+  // about 0.17% on a tablet to 0.4% on a desktop. What is asserted here is
+  // only that a network is drawn; the guard is the comparison after the turn.
+  expect(before, "the still frame has a network to keep").toBeGreaterThan(0.0012);
 
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(400);

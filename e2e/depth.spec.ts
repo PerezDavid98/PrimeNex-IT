@@ -44,7 +44,7 @@ test("a fine pointer turns a card to face it, lifts it, and lets it go", async (
   await ready(page);
   test.skip(!(await hasFinePointer(page)), "the tilt is for a pointer that can hover");
 
-  const card = page.locator(".pr").first();
+  const card = page.locator(".cred").first();
   const body = card.locator(".d3__body");
   await expect(card).toHaveAttribute("data-tilt", "true");
   await centre(card);
@@ -83,7 +83,7 @@ test("keyboard focus lifts and lights the card that holds it", async ({ page, br
   await page.goto("/en");
   await ready(page);
 
-  const card = page.locator(".pr").first();
+  const card = page.locator(".cred").first();
   const body = card.locator(".d3__body");
   const link = card.locator("a");
   await centre(card);
@@ -106,7 +106,7 @@ test("a touchscreen gets light and a press, never a tilt", async ({ page }) => {
   await ready(page);
   test.skip(await hasFinePointer(page), "this device has a pointer that can hover");
 
-  expect(await page.locator(".d3").count()).toBeGreaterThan(20);
+  expect(await page.locator(".d3").count()).toBeGreaterThanOrEqual(10);
   await expect(page.locator("[data-tilt]")).toHaveCount(0);
 
   // Nothing is held as a layer for a tilt that cannot happen.
@@ -141,7 +141,7 @@ test("under reduced motion the glass still lights, and nothing turns or runs", a
 
   if (!(await hasFinePointer(page))) return;
 
-  const card = page.locator(".pr").first();
+  const card = page.locator(".cred").first();
   const body = card.locator(".d3__body");
   await centre(card);
   await card.hover();
@@ -174,7 +174,7 @@ test("the panes are glass: what is behind them is softened, not painted over", a
     }),
   );
 
-  expect(panes.length).toBeGreaterThan(15);
+  expect(panes.length).toBeGreaterThanOrEqual(8);
   for (const pane of panes) {
     expect(pane.radius).toBeGreaterThanOrEqual(8);
     // Translucent, or there would be nothing to see through.
@@ -199,7 +199,7 @@ test("lifting the cards moves nothing else on the page", async ({ page, browserN
     }).observe({ type: "layout-shift" });
   });
 
-  for (const selector of [".pt", ".cred", ".pr", ".sv-sheet", ".oc", ".cap", ".ct-card"]) {
+  for (const selector of [".pt", ".cred", ".oc", ".ct-card"]) {
     const card = page.locator(selector).first();
     await centre(card);
     const box = (await card.boundingBox())!;
@@ -215,17 +215,14 @@ test("lifting the cards moves nothing else on the page", async ({ page, browserN
 test("every tool a capability covers is its own token, and none is lost", async ({ page }) => {
   await page.goto("/en");
 
-  const shelves = page.locator(".cap");
-  await expect(shelves).toHaveCount(en.capabilities.items.length);
+  // One page of the story per discipline, every one in the document.
+  const steps = page.locator("#capabilities article");
+  await expect(steps).toHaveCount(en.capabilities.items.length);
 
   for (const [index, item] of en.capabilities.items.entries()) {
-    await expect(shelves.nth(index).locator(".cap__chip")).toHaveText(item.includes);
+    await expect(steps.nth(index).locator("h3")).toHaveText(item.title);
+    await expect(steps.nth(index).locator(".story__chip")).toHaveText(item.includes);
   }
-
-  // Still a definition list, a group per discipline.
-  await expect(page.locator("#capabilities dl > div > dt")).toHaveCount(
-    en.capabilities.items.length,
-  );
 });
 
 test("the collaborations are named in full, and the credential can be checked", async ({

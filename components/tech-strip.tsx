@@ -74,6 +74,9 @@ function buildNodes(groups: Dictionary["techStrip"]["groups"]): OrbitNode[] {
       const existing = bySrc.get(logo.src);
       if (existing) {
         if (!existing.groups.includes(gi)) existing.groups.push(gi);
+        /* A language shares its platform's mark (AL and Business Central,
+           Apex and Salesforce): one disc, both names, so none is lost. */
+        if (!existing.label.split(" · ").includes(item)) existing.label = `${existing.label} · ${item}`;
         return;
       }
       const ring = ringOfGroup(gi);

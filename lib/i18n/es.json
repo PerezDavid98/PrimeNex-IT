@@ -35,7 +35,7 @@
   "hero": {
     "kicker": "Cartago, Costa Rica",
     "headline": "Construimos los sistemas que sostienen su operación.",
-    "lede": "Implementamos, soportamos e integramos los sistemas de los que depende su operación: Microsoft Dynamics 365, Salesforce y NetSuite. Conocemos los procesos que corren sobre ellos, desde la requisición de compra hasta el registro en inventario."
+    "lede": "Dynamics 365, Salesforce y NetSuite: implementación, soporte e integración. Del pedido de compra al inventario."
   },
   "practiceIndex": [
     "Dynamics 365",
@@ -63,87 +63,87 @@
   ],
   "statement": {
     "label": "Lo que realmente hacemos",
-    "body": "La mayoría de los problemas de ERP no son problemas de software. Son una [configuración], un [proceso de negocio], un [rol de seguridad], un [dato maestro] o una [integración], y distinguir entre esos es el trabajo. Nos sentamos en la silla del analista: reproducimos el incidente reportado, aislamos la causa raíz, escribimos la especificación funcional y técnica, y acompañamos a los desarrolladores y al proveedor hasta que la corrección sale a producción.",
+    "body": "La mayoría de los fallos de ERP no son de software: son una [configuración], un [proceso de negocio], un [rol de seguridad], un [dato maestro] o una [integración]. Encontramos cuál, escribimos la corrección y la llevamos a producción.",
     "causes": "Las cinco causas habituales"
   },
   "services": {
     "label": "Servicios",
-    "title": "Lo que construimos y operamos para usted",
-    "lede": "Cuatro prácticas, construidas alrededor de los sistemas que sostienen finanzas, cadena de suministro y servicio al cliente, y alrededor de los procesos que viven dentro de ellos.",
+    "title": "Lo que construimos por usted",
+    "lede": "Cuatro prácticas, un solo equipo, de punta a punta.",
     "groups": [
       {
         "tab": "Dynamics 365",
-        "headline": "El ecosistema Microsoft, del despliegue al hypercare",
-        "blurb": "Cuatro implementaciones entregadas entre Finance & Operations, Business Central y Customer Engagement.",
+        "headline": "Del despliegue al hypercare.",
+        "blurb": "Cuatro implementaciones en F&O, Business Central y Customer Engagement.",
         "items": [
           {
             "title": "Implementación y despliegue",
-            "body": "Levantamiento de requerimientos y análisis fit-gap, mapeo de procesos, arquitectura de seguridad que cubre roles, funciones, privilegios y segregación de funciones, scripts de prueba y coordinación de UAT, y luego gestión de releases y ambientes hasta la salida a producción."
+            "body": "Fit-gap, seguridad, UAT y salida a producción."
           },
           {
             "title": "Soporte funcional y técnico",
-            "body": "Recepción, triage y priorización de incidentes, con análisis de causa raíz por capas que separa configuración de proceso de negocio, seguridad, datos, integración y ambiente, y escalamiento a los partners de Microsoft con pasos de reproducción y evidencia cuando la corrección queda fuera de nuestro alcance."
+            "body": "Triage, causa raíz y escalamiento con evidencia."
           },
           {
-            "title": "Extensiones y personalización",
-            "body": "Extensiones en AL y X++, APIs REST y .NET donde la funcionalidad estándar deja un vacío, y una evaluación de estándar contra personalización antes de escribir una línea, porque toda personalización es un costo que se carga en cada actualización."
+            "title": "Extensiones AL y X++",
+            "body": "Extensiones, APIs y .NET solo donde el estándar no alcanza."
           }
         ]
       },
       {
         "tab": "Salesforce",
-        "headline": "Service Cloud, declarativo donde se puede y programado donde toca",
-        "blurb": "Implementaciones completas de Service Cloud, desde el levantamiento de requerimientos hasta la capacitación y la entrega.",
+        "headline": "Service Cloud, de punta a punta.",
+        "blurb": "Service Cloud completo, del requerimiento a la capacitación.",
         "items": [
           {
             "title": "Implementación de Service Cloud",
-            "body": "Levantamiento de requerimientos con los interesados, mapeo del proceso actual y análisis de brechas, configuración del modelo de datos y de los procesos de negocio, migración de datos con deduplicación y validación de integridad, y diseño de roles y perfiles de usuario."
+            "body": "Procesos, modelo de datos, migración y perfiles."
           },
           {
-            "title": "Construcción declarativa y programática",
-            "body": "Flow Builder y Lightning Web Components para las interfaces que la gente usa, y Apex para la lógica de negocio que los límites declarativos no alcanzan. La línea entre ambos es una decisión, no un accidente."
+            "title": "Flow, LWC y Apex",
+            "body": "Declarativo donde se puede, código donde toca."
           },
           {
-            "title": "Omni-Channel y asistentes conversacionales",
-            "body": "Enrutamiento Omni-Channel para que cada caso llegue al agente correcto, y asistentes conversacionales con Einstein Bots que atienden consultas de primera línea y resuelven casos antes de que se necesite un agente."
+            "title": "Omni-Channel y Einstein Bots",
+            "body": "Cada caso al agente correcto, y bots en la primera línea."
           }
         ]
       },
       {
         "tab": "ERP y cadena de suministro",
-        "headline": "Los procesos que están debajo del software",
-        "blurb": "Oracle NetSuite asumido de punta a punta sobre la huella de finanzas y cadena de suministro, desde la silla del analista y no al lado de ella.",
+        "headline": "Los procesos debajo del software.",
+        "blurb": "NetSuite de punta a punta en finanzas y cadena de suministro.",
         "items": [
           {
-            "title": "Implementación de ERP",
-            "body": "Despliegue completo de NetSuite en Finanzas y Cadena de Suministro: mapas de proceso AS-IS y TO-BE, análisis de brechas, especificaciones funcionales reconciliadas contra la funcionalidad estándar, roles y permisos bajo mínimo privilegio con segregación de funciones, planificación de cutover e hypercare posterior a la salida."
+            "title": "Implementación de NetSuite",
+            "body": "AS-IS y TO-BE, brechas, roles, cutover e hypercare."
           },
           {
-            "title": "Diseño de procesos de finanzas y cadena de suministro",
-            "body": "Libro mayor, cuentas por pagar y por cobrar, ajustes contables, configuración de asientos y dimensiones, más la cadena de abastecimiento completa: requisición de compra, orden de compra, recepción de mercadería, factura de proveedor y registro en inventario, con datos maestros de artículos y proveedores."
+            "title": "Finanzas y abastecimiento",
+            "body": "Libro mayor, cuentas por pagar y por cobrar, de la requisición al inventario."
           },
           {
-            "title": "Análisis de procesos de negocio",
-            "body": "Talleres de requerimientos con las áreas de finanzas, compras, inventario y operaciones, y su traducción a especificaciones funcionales y técnicas con las que los desarrolladores y proveedores externos puedan construir de verdad. Más coordinación de UAT, capacitación de usuarios y documentación de procesos."
+            "title": "Análisis de procesos",
+            "body": "Talleres, especificaciones, UAT y capacitación."
           }
         ]
       },
       {
         "tab": "Datos e integraciones",
-        "headline": "Hacer que sistemas separados se comporten como uno",
-        "blurb": "Integraciones entre plataformas que nunca fueron diseñadas para hablarse, y el trabajo de datos que decide si alguien confía en el resultado.",
+        "headline": "Sistemas separados que funcionan como uno.",
+        "blurb": "Integraciones entre plataformas y datos en los que se puede confiar.",
         "items": [
           {
-            "title": "Integraciones y APIs",
-            "body": "Integraciones REST y SOAP y APIs orientadas a eventos, incluyendo integraciones omnicanal entre Dynamics 365 y plataformas de contact center, cubriendo autenticación, mapeo de payloads y manejo de errores entre las capas de CRM, telefonía e integración."
+            "title": "APIs e integraciones",
+            "body": "REST, SOAP y eventos entre ERP, CRM y contact center."
           },
           {
-            "title": "Migración e integridad de datos",
-            "body": "Migración con limpieza, deduplicación y validación de integridad, con trazabilidad completa de auditoría. SQL Server y Azure SQL, Oracle y MySQL, con pipelines ETL construidos para volver a ejecutarse y no para correrse una sola vez a mano."
+            "title": "Migración de datos",
+            "body": "Limpieza, deduplicación y validación, con trazabilidad completa."
           },
           {
-            "title": "Reportería e inteligencia de negocios",
-            "body": "Dashboards en Power BI y modelos de datos en SQL que responden las preguntas que finanzas y operaciones realmente hacen, construidos sobre datos validados, incluyendo analítica predictiva que identifica cuellos de botella en equipos antes de que fallen."
+            "title": "Power BI y reportería",
+            "body": "Dashboards sobre datos validados, con analítica predictiva."
           }
         ]
       }
@@ -152,7 +152,7 @@
   "capabilities": {
     "label": "Capacidades",
     "title": "Lo que ponemos en cada proyecto",
-    "lede": "Profundidad de plataforma y la capa técnica que va debajo. Acá el trabajo de análisis y el de ingeniería van juntos, y por eso la causa raíz se encuentra en vez de escalarse.",
+    "lede": "Análisis e ingeniería en el mismo equipo: la causa raíz se encuentra, no se escala.",
     "items": [
       {
         "title": "Dynamics 365",
@@ -178,7 +178,7 @@
       },
       {
         "title": "Plataformas ERP y CRM",
-        "caption": "NetSuite, HubSpot, Alegra y la Power Platform alrededor",
+        "caption": "NetSuite, HubSpot, Alegra y Power Platform",
         "includes": [
           "Oracle NetSuite",
           "HubSpot",
@@ -189,7 +189,7 @@
       },
       {
         "title": "Finanzas y cadena de suministro",
-        "caption": "Las áreas de proceso, no solo las pantallas",
+        "caption": "Procesos, no solo pantallas",
         "includes": [
           "Libro mayor",
           "Cuentas por pagar y cobrar",
@@ -212,7 +212,7 @@
       },
       {
         "title": "Capa técnica",
-        "caption": "Donde la integración realmente corre",
+        "caption": "Donde corre la integración",
         "includes": [
           "C# / .NET",
           "TypeScript",
@@ -226,8 +226,8 @@
         ]
       },
       {
-        "title": "Ecommerce y herramientas de integración",
-        "caption": "Tiendas conectadas a la contabilidad, no al lado de ella",
+        "title": "Ecommerce e integración",
+        "caption": "Tiendas conectadas a la contabilidad",
         "includes": [
           "WooCommerce",
           "REST APIs",
@@ -241,39 +241,39 @@
     "label": "Quiénes somos",
     "title": "Un socio, no un proveedor",
     "missionLabel": "Misión",
-    "mission": "En PrimeNex IT impulsamos a las empresas con soluciones tecnológicas avanzadas centradas en la transformación digital. Damos capacitación y soporte TI en software, hardware, sistemas embebidos y gestión de bases de datos y CRM. Nuestro compromiso es ser un socio confiable, que ayuda a resolver los retos tecnológicos y a mantenerse competitivo.",
+    "mission": "Impulsamos la transformación digital de las empresas con desarrollo, soporte y capacitación en ERP, CRM, datos y software.",
     "visionLabel": "Visión",
-    "vision": "Ser el socio estratégico de referencia en tecnología y capacitación TI, y motor de la transformación digital. Queremos liderar la innovación y fijar nuevos estándares de calidad y servicio, para que nuestros clientes alcancen todo su potencial en un mundo digital.",
+    "vision": "Ser el socio de referencia en tecnología y transformación digital.",
     "objectivesLabel": "Objetivos",
-    "objectivesLede": "Cinco compromisos que nos exigimos a nosotros mismos, y que cualquier cliente nos puede exigir también.",
+    "objectivesLede": "Cinco compromisos que puede exigirnos.",
     "objectives": [
       {
         "title": "Liderar la transformación digital",
-        "body": "Ser el socio estratégico principal de nuestros clientes en sus procesos de transformación digital, con soluciones innovadoras y hechas a la medida que optimicen su operación."
+        "body": "Soluciones a la medida que optimizan su operación."
       },
       {
         "title": "Excelencia en desarrollo y soporte",
-        "body": "Mantener un estándar de calidad excepcional en desarrollo de software, sistemas embebidos, UX/UI y soporte de bases de datos y CRM, con clientes plenamente satisfechos."
+        "body": "Software, datos y CRM con un estándar alto."
       },
       {
         "title": "Innovación continua",
-        "body": "Establecer un proceso continuo de innovación en nuestras soluciones tecnológicas, para mantener servicios y productos a la vanguardia del mercado."
+        "body": "Servicios siempre al día con el mercado."
       },
       {
         "title": "Expansión de mercado",
-        "body": "Ampliar nuestra presencia en mercados clave con servicios tecnológicos diferenciados y competitivos, para llegar a nuevos clientes y sectores de la industria."
+        "body": "Nuevos mercados y sectores, con servicios diferenciados."
       },
       {
         "title": "Sostenibilidad y responsabilidad social",
-        "body": "Adoptar prácticas de negocio sostenibles y socialmente responsables, que aporten a la comunidad y al bienestar del entorno donde operamos."
+        "body": "Prácticas responsables con la comunidad donde operamos."
       }
     ],
-    "commitment": "PrimeNex IT se compromete a entregar resultados de alta calidad y a construir relaciones duraderas, basadas en la confianza, la transparencia y el valor concreto que aportamos a cada empresa con la que trabajamos."
+    "commitment": "Resultados de alta calidad y relaciones duraderas, basadas en confianza y transparencia."
   },
   "contact": {
     "label": "Contáctenos",
     "title": "Cuéntenos qué está construyendo",
-    "lede": "Describa el problema con sus propias palabras. Quien responde es un ingeniero.",
+    "lede": "Describa el problema. Le responde un ingeniero.",
     "rows": {
       "whatsapp": "WhatsApp",
       "email": "Correo",
@@ -282,12 +282,12 @@
       "linkedin": "LinkedIn"
     },
     "whatsappCta": "Escríbanos por WhatsApp",
-    "whatsappNote": "Un toque y está hablando con el ingeniero que haría el trabajo. Sin formulario, sin cola, sin número de ticket."
+    "whatsappNote": "Un toque y habla con el ingeniero. Sin formularios, sin tickets."
   },
   "footer": {
     "readyLabel": "Cuando guste, empezamos",
     "readyLine": "Iniciar proyecto",
-    "blurb": "Consultoría ERP y CRM desde Cartago, Costa Rica. Dynamics 365, Salesforce y NetSuite: implementación, soporte e integración, con profundidad en procesos de finanzas y cadena de suministro.",
+    "blurb": "Consultoría ERP y CRM desde Cartago, Costa Rica. Dynamics 365, Salesforce y NetSuite.",
     "servicesLabel": "Servicios",
     "companyLabel": "Empresa",
     "contactLabel": "Contacto",
@@ -300,7 +300,7 @@
   },
   "techStrip": {
     "label": "Plataformas y tecnologías con las que trabajamos",
-    "title": "Todas las plataformas y tecnologías que usamos",
+    "title": "Las plataformas y tecnologías que usamos",
     "groups": [
       {
         "label": "Plataformas",
@@ -376,11 +376,11 @@
   "symptoms": {
     "label": "¿Le suena alguno de estos?",
     "items": [
-      "Sus órdenes de compra no cuadran con las facturas que llegan.",
-      "Un asiento falló y nadie puede decir qué capa se rompió.",
-      "Su CRM y su ERP no se ponen de acuerdo sobre el mismo cliente.",
-      "El mes cierra tarde porque primero hay que limpiar los datos a mano.",
-      "Cada mejora cuesta más en la siguiente actualización de lo que ahorró.",
+      "Las órdenes de compra no cuadran con las facturas.",
+      "Un asiento falló y nadie sabe qué capa se rompió.",
+      "El CRM y el ERP no coinciden sobre el mismo cliente.",
+      "El cierre se atrasa por limpiar datos a mano.",
+      "Cada mejora cuesta más en la siguiente actualización.",
       "Soporte escala el ticket en vez de encontrar la causa."
     ]
   },
@@ -388,20 +388,20 @@
     "title": "Qué cambia",
     "items": [
       {
-        "title": "Control en tiempo real, no una reconstrucción mensual",
-        "body": "Cifras correctas en el momento en que las mira, porque el dato se valida donde entra en vez de repararse antes del cierre."
+        "title": "Control en tiempo real",
+        "body": "Cifras correctas al momento: el dato se valida al entrar."
       },
       {
-        "title": "Las herramientas que su equipo ya conoce",
-        "body": "Construido sobre las plataformas que usan a diario, así la adopción es capacitación y no migración."
+        "title": "Las herramientas que ya conoce",
+        "body": "Adopción por capacitación, no por migración."
       },
       {
-        "title": "Agregue lo que necesita, cuando lo necesita",
-        "body": "Los módulos e integraciones entran de uno en uno. Nada lo obliga a reemplazar un sistema que funciona."
+        "title": "Crezca por módulos",
+        "body": "Agregue integraciones de una en una, sin reemplazar lo que funciona."
       },
       {
-        "title": "Un responsable, del análisis a producción",
-        "body": "Quien escribe la especificación se queda hasta que la corrección sale. Sin traspasos ni escalamientos por deporte."
+        "title": "Un responsable, de punta a punta",
+        "body": "Quien escribe la especificación se queda hasta producción."
       }
     ],
     "stats": [
@@ -425,7 +425,7 @@
   },
   "partners": {
     "title": "Con quiénes trabajamos",
-    "note": "Colaboraciones con equipos que entregan proyectos empresariales de Dynamics 365 y ERP en Centroamérica.",
+    "note": "Proyectos Dynamics 365 y ERP en Centroamérica.",
     "companies": [
       "Onsolutions Services",
       "GBM",
