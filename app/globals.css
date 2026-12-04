@@ -39,8 +39,8 @@
      next to it reads as a hole. So the grounds sit in the photograph's own
      shadow range, and the light comes from what moves behind them. */
   --color-paper: #1c1e22;
-  --color-band: #25282d;
-  --color-band-deep: #2e3238;
+  --color-band: rgb(48 52 58 / 0.45);
+  --color-band-deep: rgb(68 74 83 / 0.45);
 
   /* Ink carries the blue of the mark's own outlines. Inverted: on this
      ground ink is the light and paper is the dark, and every component
@@ -77,8 +77,8 @@
      are no longer "the dark bands" — they are the floor below the floor,
      used where a section should read as cut out of the page rather than
      laid on it. */
-  --color-night: #141518;
-  --color-night-soft: #191b1f;
+  --color-night: rgb(5 4 5 / 0.35);
+  --color-night-soft: rgb(19 21 25 / 0.35);
 
   --radius-card: 1.25rem;
   --radius-control: 0.5rem;
@@ -1300,4 +1300,17 @@ body {
     border: 3px solid var(--color-paper);
   }
   ::-webkit-scrollbar-thumb:hover { background: var(--color-ink-mid); }
+}
+
+/* ----------------------------------------------------------
+   THE FIELD (see app/styles/field.css). The night grounds are
+   translucent now, so the field can read through them. The
+   no-blur fallback for the header was written when night was
+   opaque, and it has to stay opaque: it names the colour the
+   night veil composites to over paper, rather than the veil.
+   ---------------------------------------------------------- */
+@layer components {
+  @supports not (backdrop-filter: blur(1px)) {
+    .site-header:not([data-solid="true"]) .glass { background-color: #141518 !important; }
+  }
 }

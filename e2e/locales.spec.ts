@@ -41,8 +41,11 @@ test("the switcher navigates and the choice sticks", async ({ page, context }) =
   await expect(page).toHaveURL(/\/de$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
 
-  const cookie = (await context.cookies()).find((c) => c.name === "pnx_locale");
-  expect(cookie?.value).toBe("de");
+  // The cookie is written by an effect once the new page has hydrated, which
+  // is after lang is already in the server HTML; wait for it, do not race it.
+  await expect
+    .poll(async () => (await context.cookies()).find((c) => c.name === "pnx_locale")?.value)
+    .toBe("de");
 });
 
 test("the switcher closes on Escape and returns focus", async ({ page }) => {

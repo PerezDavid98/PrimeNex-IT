@@ -1,3 +1,116 @@
 /* field — owned by one change at a time; rules go inside the layer so Tailwind utilities still win. */
 @layer components {
+  /* ----------------------------------------------------------
+     THE FIELD. One fixed canvas under everything: z-index -1
+     puts it above the body's graphite and below every section,
+     so it costs no layout and cannot shift a thing.
+
+     It is sized to the large viewport rather than the dynamic
+     one, so a phone's toolbar sliding away never resizes, and
+     therefore never clears, the canvas.
+     ---------------------------------------------------------- */
+
+  .tech-field {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.8s var(--ease-out);
+
+    /* Gentler behind the reading column than in the margins. The
+       stops are tied to the shell, so on a wide screen the margins
+       carry the field at full strength while the 78rem column holds
+       it at under half; on a narrow one the column is everything. */
+    mask-image: linear-gradient(
+      90deg,
+      #000 0%,
+      rgb(0 0 0 / 0.62) max(0%, calc(50% - 40rem)),
+      rgb(0 0 0 / 0.44) max(14%, calc(50% - 24rem)),
+      rgb(0 0 0 / 0.48) min(86%, calc(50% + 24rem)),
+      rgb(0 0 0 / 0.66) min(100%, calc(50% + 40rem)),
+      #000 100%
+    );
+  }
+
+  .tech-field[data-state] {
+    opacity: 1;
+  }
+
+  /* Reduced motion: the field is a single still frame, and it
+     simply appears; it does not fade in. */
+  @media (prefers-reduced-motion: reduce) {
+    .tech-field {
+      transition: none;
+    }
+  }
+
+  /* On a phone the whole width is the reading column: every line
+     of text starts a gutter in from the edge, so even the edges
+     stay gentle. */
+  @media (max-width: 767px) {
+    .tech-field {
+      mask-image: linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.6) 0%,
+        rgb(0 0 0 / 0.42) 18%,
+        rgb(0 0 0 / 0.42) 82%,
+        rgb(0 0 0 / 0.6) 100%
+      );
+    }
+  }
+
+  /* ----------------------------------------------------------
+     THE HERO, where the photograph meets the field.
+
+     On a wide screen the photograph keeps the lit facade, top
+     right, and dissolves everywhere else: toward the left, where
+     the glass panel sits, and toward the bottom, where the hero
+     used to stop in a hard edge. So the first screen already has
+     the field moving behind the glass, and the building turns
+     into the network rather than ending above it.
+
+     The scrim cannot simply share the photograph's mask: fading
+     both by the same amount lightens the overlap, and the panel
+     goes grey. So it is redrawn in the photograph's own shape:
+     as dark as it ever was over the facade, darkest where the
+     photograph fades (so its edge reads as shadow, not as a
+     cut), and gone where there is only field.
+
+     On a phone the panel fills the width, so the photograph stays
+     behind it as before and dissolves below it instead: the field
+     rises out of the bottom of the first screen.
+     ---------------------------------------------------------- */
+
+  @media (min-width: 768px) {
+    #top > img {
+      mask-image:
+        linear-gradient(90deg, transparent 34%, rgb(0 0 0 / 0.55) 56%, #000 72%),
+        linear-gradient(180deg, #000 50%, rgb(0 0 0 / 0.4) 76%, transparent 95%);
+      mask-composite: intersect;
+    }
+
+    #top > .hero-scrim {
+      background: linear-gradient(
+        100deg,
+        rgb(18 19 22 / 0) 20%,
+        rgb(18 19 22 / 0.84) 48%,
+        rgb(18 19 22 / 0.62) 72%,
+        rgb(18 19 22 / 0.52) 100%
+      );
+      mask-image: linear-gradient(180deg, #000 66%, transparent 100%);
+    }
+  }
+
+  @media (max-width: 767px) {
+    #top > img,
+    #top > .hero-scrim {
+      mask-image: linear-gradient(180deg, #000 60%, transparent 90%);
+    }
+  }
 }
