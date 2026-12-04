@@ -1,11 +1,15 @@
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { Tilt } from "./ui/tilt";
 
 /**
- * The service inventory, set as four statements of account.
+ * The service inventory, as four sheets of glass laid one over the next.
  *
- * The content is a list of what is on offer under each practice, which is
- * tabular, so it is a table — headed, banded, with the reference in the first
- * column. No tabs hiding three quarters of it, and no identical rounded cards.
+ * The content is a list of what is on offer under each practice, so each
+ * practice is a heading over a definition list, the same as before: no tabs
+ * hiding three quarters of it. What changed is the material. The sheets
+ * overlap a little, so each one visibly lies on the one before it, and a sheet
+ * is a reading surface, so it never tilts: the light follows the pointer
+ * across it and the entry under the pointer lifts out of it.
  */
 export function Services({ services }: { services: Dictionary["services"] }) {
   return (
@@ -18,35 +22,29 @@ export function Services({ services }: { services: Dictionary["services"] }) {
           <p className="t-body mt-5">{services.lede}</p>
         </div>
 
-        <div className="mt-12 space-y-14 lg:mt-0">
+        <div className="mt-12 lg:mt-0">
           {services.groups.map((group) => (
-            <article key={group.tab}>
-              <div className="rule-head pt-6">
-                <div className="max-w-[40rem]">
-                  <h3 className="t-h3">{group.tab}</h3>
-                  <p className="mt-3 text-[1.0625rem] leading-snug text-ink">
-                    {group.headline}
-                  </p>
-                  <p className="t-body mt-3 text-[0.9375rem]">{group.blurb}</p>
-                </div>
-
-                <dl className="mt-7">
-                  {group.items.map((item, i) => (
-                    <div
-                      key={item.title}
-                      className={`grid gap-x-6 gap-y-2 px-4 py-4 sm:grid-cols-[14rem_1fr] ${
-                        i % 2 === 0 ? "bg-band" : ""
-                      }`}
-                    >
-                      <dt className="t-h4">{item.title}</dt>
-                      <dd className="text-[0.9375rem] leading-relaxed text-ink-soft">
-                        {item.body}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+            <Tilt
+              key={group.tab}
+              as="article"
+              max={0}
+              className="d3__body d3-glass d3-light sv-sheet"
+            >
+              <div className="max-w-[40rem]">
+                <h3 className="t-h3">{group.tab}</h3>
+                <p className="sv-headline">{group.headline}</p>
+                <p className="t-body mt-3 text-[0.9375rem]">{group.blurb}</p>
               </div>
-            </article>
+
+              <dl className="sv-items">
+                {group.items.map((item) => (
+                  <div key={item.title} className="sv-item">
+                    <dt className="t-h4">{item.title}</dt>
+                    <dd>{item.body}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Tilt>
           ))}
         </div>
       </div>

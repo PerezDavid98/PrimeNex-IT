@@ -1,9 +1,15 @@
+import type { CSSProperties } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { SectionHeading } from "./ui/section-heading";
+import { Tilt } from "./ui/tilt";
 
 /**
  * Capabilities as a register: what the discipline is, and what it covers.
- * Two columns, banded, read down rather than scanned across a grid of cards.
+ *
+ * Read down, one shelf per discipline, rather than scanned across a grid of
+ * cards. What each covers used to be a run of words joined by dots; it is now
+ * a list of tokens set on the shelf, which is what it always was, and when the
+ * pointer reaches a shelf its tokens rise off it one after the next.
  */
 export function Capabilities({
   capabilities,
@@ -16,24 +22,27 @@ export function Capabilities({
         <SectionHeading title={capabilities.title}>{capabilities.lede}</SectionHeading>
 
         <div className="mt-12 md:mt-16">
-          <dl>
-            {capabilities.items.map((item, i) => (
-              <div
-                key={item.title}
-                className={`grid gap-x-10 gap-y-3 px-4 py-6 lg:grid-cols-[17rem_1fr] ${
-                  i % 2 === 0 ? "bg-band" : ""
-                }`}
-              >
-                <dt>
+          <dl className="cap-list">
+            {capabilities.items.map((item) => (
+              <Tilt key={item.title} max={3} className="d3__body d3-glass d3-light cap">
+                <dt className="cap__head d3-z">
                   <span className="t-h3 block">{item.title}</span>
-                  <span className="mt-1.5 block text-[0.9375rem] text-ink-mid">
-                    {item.caption}
-                  </span>
+                  <span className="cap__caption">{item.caption}</span>
                 </dt>
-                <dd className="text-[0.9375rem] leading-relaxed text-ink-soft lg:pt-1">
-                  {item.includes.join(" · ")}
+                <dd className="d3-z3d">
+                  <ul className="cap__chips d3-z3d">
+                    {item.includes.map((tool, i) => (
+                      <li
+                        key={tool}
+                        className="cap__chip d3-z"
+                        style={{ "--i": i } as CSSProperties}
+                      >
+                        {tool}
+                      </li>
+                    ))}
+                  </ul>
                 </dd>
-              </div>
+              </Tilt>
             ))}
           </dl>
         </div>
