@@ -7,6 +7,9 @@
 | `advisory.jpg` | Pexels photo 7681091 | Pexels Licence |
 | `supply-chain.jpg` | Pexels photo 4481259 | Pexels Licence |
 | `reporting.jpg` | Pexels photo 7947663 | Pexels Licence |
+| `inventory.jpg` | Pexels photo 30341205 | Pexels Licence |
+| `integration.jpg` | Pexels photo 5087172 | Pexels Licence |
+| `records.jpg` | Pexels photo 3927131 | Pexels Licence |
 
 The Pexels Licence permits free commercial use, without attribution, and
 permits modification. <https://www.pexels.com/license/>

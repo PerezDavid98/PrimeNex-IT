@@ -25,27 +25,39 @@ test("all four practices are on the page, not hidden behind a control", async ({
 test("the technology register lists every group from the CV", async ({ page }) => {
   await page.goto("/en");
 
-  const register = page.locator("section:has-text('Every platform and technology') dl > div");
-  await expect(register).toHaveCount(5);
+  await expect(page.locator(".reg")).toHaveCount(5);
 
   // All forty-three entries the CV declares are present somewhere in it.
-  const text = await register.allInnerTexts();
+  const text = await page.locator(".reg").allInnerTexts();
   for (const item of ["Dynamics 365", "Salesforce", "Oracle NetSuite", "HubSpot", "Alegra",
                       "WooCommerce", "X++", "Apex", "Power BI", "Docker", "Jenkins"]) {
     expect(text.join(" ")).toContain(item);
   }
 });
 
-test("the technology register is ordered, not a flowing jumble", async ({ page }) => {
+test("the technology register is cells carrying marks, not a list of names", async ({
+  page,
+}) => {
   await page.goto("/en");
 
-  // Fixed columns rather than wrapped flow: every entry is a list item in a
-  // grid, which is what makes a list of forty-three readable.
-  const items = page.locator("section:has-text('Every platform and technology') dd li");
-  expect(await items.count()).toBeGreaterThanOrEqual(40);
+  const cells = page.locator(".reg__cell");
+  expect(await cells.count()).toBeGreaterThanOrEqual(40);
 
-  // Typeset throughout — no brand glyphs of mismatched optical weight.
-  await expect(page.locator("section:has-text('Every platform and technology') svg")).toHaveCount(0);
+  // Every cell carries a mark — a vendor's where that mark is public domain,
+  // its group's hexagon where it is not. A cell with an empty mark slot would
+  // be the ragged half-logo wall this treatment exists to avoid.
+  const withMark = await page.locator(".reg__cell .reg__mark svg").count();
+  expect(withMark).toBe(await cells.count());
+
+  // The marks that ARE reproduced are symbols. .NET, PHP and WooCommerce are
+  // wordmarks, so they deliberately carry the group hexagon instead: a
+  // five-pixel smudge spelling the word printed beside it helps nobody.
+  const marked = ["HubSpot", "TypeScript", "Python", "MySQL", "Docker", "Jenkins"];
+  for (const name of marked) {
+    await expect(
+      page.locator(`.reg__cell:has-text("${name}") .reg__mark svg path`).first(),
+    ).toHaveCount(1);
+  }
 });
 
 test("the symptom line rotates, and can be driven and paused by hand", async ({

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 const INTERVAL = 5200;
@@ -8,21 +8,27 @@ const INTERVAL = 5200;
 /**
  * The qualifying hook.
  *
- * The mechanism is the one on the reference site the client liked — a line
- * that changes on a timer. What is different is the content: instead of
- * cycling adjectives about ourselves, it cycles the symptoms a prospect
- * recognises in their own company. Each line is a question they answer "yes"
- * to, which is what earns the next scroll. The reference article the client
- * also sent fails precisely here: it lists what the product does and never
- * names a problem anyone has.
+ * Instead of cycling adjectives about ourselves, it cycles the symptoms a
+ * prospect recognises in their own company. Each line is a question they
+ * answer "yes" to, which is what earns the next scroll.
  *
- * Better than the reference in three ways that matter:
- *   - it can be driven by hand, so nobody has to wait for the line they were
- *     reading to come back;
- *   - it pauses while the pointer or the keyboard is on it, so it cannot
- *     change out from under someone mid-sentence;
- *   - under reduced motion it does not rotate at all — every symptom is
- *     simply listed.
+ * The mechanism is a real scroll track, not a slideshow. That one decision
+ * settles four problems at once:
+ *   - on a phone it is a swipe, which is the gesture people already make at
+ *     anything that looks like this, and the browser does it at 60fps on the
+ *     compositor without asking JavaScript for permission;
+ *   - on a trackpad it is a two-finger push, and on a keyboard the arrow keys,
+ *     both of which the browser gives a focusable scroll container for free;
+ *   - the position between two symptoms is a real number rather than an index,
+ *     so the indicator can slide continuously with the thumb instead of
+ *     snapping after the fact;
+ *   - there is no transform to fight: scroll-snap holds the line where the
+ *     reader left it.
+ *
+ * It advances on its own until the first time anyone touches it, and then
+ * never again. The timer exists to show that there is more than one line, not
+ * to take the wheel; once the reader has taken it, taking it back would be
+ * rude.
  *
  * All six lines are in the DOM at all times, so a screen reader gets the whole
  * list in order and the rotation stays what it is: a visual affordance.
@@ -34,10 +40,15 @@ export function Symptoms({
   symptoms: Dictionary["symptoms"];
   onNight?: boolean;
 }) {
+  const count = symptoms.items.length;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [driven, setDriven] = useState(false);
   const [reduce, setReduce] = useState(false);
-  const region = useRef<HTMLDivElement>(null);
+
+  const track = useRef<HTMLUListElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -47,16 +58,63 @@ export function Symptoms({
     return () => query.removeEventListener("change", sync);
   }, []);
 
-  useEffect(() => {
-    if (reduce || paused) return;
-    const id = window.setInterval(
-      () => setIndex((i) => (i + 1) % symptoms.items.length),
-      INTERVAL,
-    );
-    return () => window.clearInterval(id);
-  }, [reduce, paused, symptoms.items.length]);
+  /* Scroll position drives everything: the indicator's offset is written
+     straight to the DOM as a custom property, coalesced into one animation
+     frame, so dragging through the track causes no React render at all. The
+     index is derived from the same number and only lands on whole slides,
+     which is all the dots need. */
+  const readScroll = useCallback(() => {
+    const el = track.current;
+    if (!el || frame.current) return;
+    frame.current = window.requestAnimationFrame(() => {
+      frame.current = 0;
+      const span = el.scrollWidth - el.clientWidth;
+      const p = span > 0 ? Math.min(1, Math.max(0, el.scrollLeft / span)) : 0;
+      rail.current?.style.setProperty("--p", p.toFixed(4));
+      setIndex((current) => {
+        const next = Math.round(p * (count - 1));
+        return next === current ? current : next;
+      });
+    });
+  }, [count]);
 
-  /* Reduced motion: no rotation, no controls, just the list. */
+  useEffect(() => {
+    if (reduce) return;
+    const el = track.current;
+    if (!el) return;
+    readScroll();
+    el.addEventListener("scroll", readScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", readScroll);
+      if (frame.current) window.cancelAnimationFrame(frame.current);
+      /* Clearing the handle matters as much as cancelling it. The guard above
+         reads this field to decide whether a frame is already pending, so a
+         cancelled-but-not-cleared handle makes every later scroll a no-op —
+         which is exactly what StrictMode's double-invoked effect produces. */
+      frame.current = 0;
+    };
+  }, [reduce, readScroll]);
+
+  const goTo = useCallback(
+    (i: number, smooth: boolean) => {
+      const el = track.current;
+      if (!el) return;
+      el.scrollTo({ left: i * el.clientWidth, behavior: smooth ? "smooth" : "auto" });
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (reduce || driven || paused) return;
+    const id = window.setInterval(() => {
+      const el = track.current;
+      if (!el || !el.clientWidth) return;
+      goTo((Math.round(el.scrollLeft / el.clientWidth) + 1) % count, true);
+    }, INTERVAL);
+    return () => window.clearInterval(id);
+  }, [reduce, driven, paused, count, goTo]);
+
+  /* Reduced motion: no track, no timer, no controls. Just the list. */
   if (reduce) {
     return (
       <Frame label={symptoms.label} onNight={onNight}>
@@ -74,52 +132,58 @@ export function Symptoms({
   return (
     <Frame label={symptoms.label} onNight={onNight}>
       <div
-        ref={region}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
       >
-        {/* Stacked, not swapped: the block keeps the height of its longest
-            line, so nothing below it moves when the line changes. */}
-        <ul className="grid">
-          {symptoms.items.map((item, i) => (
-            <li
-              key={item}
-              className="col-start-1 row-start-1 t-h3 font-normal transition-opacity duration-500"
-              style={{ opacity: i === index ? 1 : 0 }}
-            >
+        {/* tabIndex makes the track a focusable scroll container, which is how
+            the arrow keys come for free and how a keyboard user reaches the
+            lines at all. role and the label are what make that focus stop
+            mean something when it is announced. */}
+        <ul
+          ref={track}
+          className="sym-track"
+          tabIndex={0}
+          role="region"
+          aria-label={symptoms.label}
+          onPointerDown={() => setDriven(true)}
+          onWheel={() => setDriven(true)}
+          onKeyDown={() => setDriven(true)}
+          onTouchStart={() => setDriven(true)}
+        >
+          {symptoms.items.map((item) => (
+            <li key={item} className="sym-slide t-h3 font-normal">
               {item}
             </li>
           ))}
         </ul>
 
-        {/* 44px square each, butted together rather than spaced: six at 44
-            wide is 264px, which is the most that fits the content width of a
-            320px screen. The visible dot stays small; the target does not. */}
-        <div className="mt-6 flex items-center">
+        {/* The indicator is one rule with a segment that slides along it,
+            carried by the scroll offset rather than by the index, so it
+            tracks a half-finished swipe instead of jumping once the swipe
+            lands. The six buttons sit on top of it at 44px each: the thing
+            you see is continuous, the thing you hit is not. */}
+        <div
+          ref={rail}
+          data-night={onNight ? "true" : undefined}
+          className="sym-rail"
+          style={{ "--n": count } as React.CSSProperties}
+        >
+          <span aria-hidden className="sym-rail__thumb" />
           {symptoms.items.map((item, i) => (
             <button
               key={item}
               type="button"
-              onClick={() => setIndex(i)}
+              onClick={() => {
+                setDriven(true);
+                setIndex(i);
+                goTo(i, true);
+              }}
               aria-current={i === index ? "true" : undefined}
               aria-label={item}
-              className="group grid h-11 w-11 place-items-center"
-            >
-              <span
-                aria-hidden
-                className={`block h-1.5 w-1.5 rounded-full transition-colors duration-200 ${
-                  i === index
-                    ? onNight
-                      ? "bg-paper"
-                      : "bg-accent"
-                    : onNight
-                      ? "bg-white/30 group-hover:bg-white/60"
-                      : "bg-rule-strong group-hover:bg-ink-mid"
-                }`}
-              />
-            </button>
+              className="sym-rail__stop"
+            />
           ))}
         </div>
       </div>
