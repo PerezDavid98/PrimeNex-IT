@@ -101,9 +101,28 @@ export function SiteFooter({
           </div>
         </div>
 
-        <p className="border-t border-white/15 py-6 text-[0.875rem] text-ink/55">
+        <p className="border-t border-white/15 pt-6 text-[0.875rem] text-ink/55">
           © {new Date().getFullYear()} {site.name}. {footer.rights} · {site.domain} ·{" "}
           <span className="t-fig">{locale}</span>
+        </p>
+
+        {/* Two of the technology marks are licensed CC BY-SA, which requires
+            credit and a link to the licence wherever they are shown. Names
+            and licences only, so it reads the same in every language. */}
+        <p className="flex flex-wrap items-center gap-x-1.5 pb-4 text-[0.8125rem] text-ink/55">
+          <span>PHP: Colin Viebrock,</span>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noreferrer" target="_blank" className="link-night inline-flex min-h-11 items-center">
+            CC BY-SA 4.0
+          </a>
+          <span aria-hidden>·</span>
+          <span>Jenkins:</span>
+          <a href="https://www.jenkins.io/" rel="noreferrer" target="_blank" className="link-night inline-flex min-h-11 items-center">
+            jenkins.io
+          </a>
+          <span>,</span>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="license noreferrer" target="_blank" className="link-night inline-flex min-h-11 items-center">
+            CC BY-SA 3.0
+          </a>
         </p>
       </div>
     </footer>

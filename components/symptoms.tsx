@@ -46,7 +46,7 @@ export function Symptoms({
   const [driven, setDriven] = useState(false);
   const [reduce, setReduce] = useState(false);
 
-  const track = useRef<HTMLUListElement>(null);
+  const track = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
 
@@ -141,7 +141,7 @@ export function Symptoms({
             the arrow keys come for free and how a keyboard user reaches the
             lines at all. role and the label are what make that focus stop
             mean something when it is announced. */}
-        <ul
+        <div
           ref={track}
           className="sym-track"
           tabIndex={0}
@@ -152,12 +152,16 @@ export function Symptoms({
           onKeyDown={() => setDriven(true)}
           onTouchStart={() => setDriven(true)}
         >
-          {symptoms.items.map((item) => (
-            <li key={item} className="sym-slide t-h3 font-normal">
-              {item}
-            </li>
-          ))}
-        </ul>
+          {/* The region is the scroller; the list inside it stays a list, so
+              its items keep their list parent for assistive technology. */}
+          <ul className="sym-list">
+            {symptoms.items.map((item) => (
+              <li key={item} className="sym-slide t-h3 font-normal">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {/* The indicator is one rule with a segment that slides along it,
             carried by the scroll offset rather than by the index, so it

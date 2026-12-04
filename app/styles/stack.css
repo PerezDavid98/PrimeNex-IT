@@ -207,7 +207,9 @@
     pointer-events: none;
   }
 
-  .orbit__node[data-kind="glyph"] .orbit__disc img { width: 50%; height: 50%; }
+  /* NetSuite publishes no symbol, only a two-line wordmark: it gets the
+     width of the disc so its letters survive. */
+  .orbit__disc img[src$="oracle-netsuite.svg"] { width: 80%; height: 80%; }
 
   .orbit__node[data-on="true"] .orbit__disc {
     border-color: rgb(108 188 214 / 0.55);
@@ -355,7 +357,7 @@
     object-fit: contain;
   }
 
-  .chip[data-kind="glyph"] .chip__mark img { width: 1.125rem; height: 1.125rem; }
+  .chip__mark img[src$="oracle-netsuite.svg"] { width: 1.75rem; height: 1.75rem; }
 
   @media (hover: hover) {
     .chip:hover {
