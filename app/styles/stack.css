@@ -34,7 +34,6 @@
      ---------------------------------------------------------- */
 
   .orbit {
-    --orbit-r: 39cqw;
     position: relative;
     isolation: isolate;
     container-type: inline-size;
@@ -65,63 +64,68 @@
     pointer-events: none;
   }
 
-  /* Three orbits drawn as rings tilted in depth, each carrying a lit
-     arc that travels round it. The arc is a conic gradient masked to
-     a hairline, so turning the ring is what makes the light move.
-     Each ring is a square box, and a spinning square's corners reach
-     past the circle; the rings are clipped to the circle they draw so
-     those empty corners never widen the page on a phone. */
+  /* The three rings, drawn in the tilt the marks travel in. The SVG's
+     box is the picture's box, so nothing it draws can widen the page. */
   .orbit__rings {
     position: absolute;
     inset: 0;
-    border-radius: 50%;
-    overflow: hidden;
-    perspective: 900px;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
     pointer-events: none;
   }
 
-  .orbit__ring {
-    position: absolute;
-    inset: 4%;
-    border-radius: 50%;
-    background: conic-gradient(from 0deg, transparent 0 62%, rgb(108 188 214 / 0.08) 72%, rgb(108 188 214 / 0.7) 92%, transparent 93%);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
-    pointer-events: none;
+  /* A hairline, faint on the far side and lit on the near side. */
+  .orbit__track {
+    fill: none;
+    stroke: url(#orbit-ring-depth);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
 
-  .orbit__ring::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1px solid rgb(255 255 255 / 0.07);
+  /* The lit arc that runs round each ring ahead of the marks: a long dim
+     tail and a short bright head, moving together. */
+  .orbit__comet {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-linecap: round;
   }
 
-  .orbit__ring--a { transform: rotateX(74deg) rotateZ(0deg); }
-  .orbit__ring--b { inset: 10%; transform: rotateX(70deg) rotateY(52deg) rotateZ(120deg); }
-  .orbit__ring--c { inset: 16%; transform: rotateX(64deg) rotateY(-48deg) rotateZ(240deg); }
+  .orbit__comet--tail {
+    stroke-width: 0.34;
+    stroke-opacity: 0.22;
+    stroke-dasharray: 16 84;
+  }
+
+  .orbit__comet--head {
+    stroke-width: 0.5;
+    stroke-opacity: 0.9;
+    stroke-dasharray: 3 97;
+    stroke-dashoffset: -13;
+  }
+
+  .orbit__comet--head[data-dir="ccw"] { stroke-dashoffset: 0; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .orbit__ring--a { animation: orbit-ring-a 26s linear infinite; }
-    .orbit__ring--b { animation: orbit-ring-b 34s linear infinite; }
-    .orbit__ring--c { animation: orbit-ring-c 21s linear infinite reverse; }
+    .orbit__comet--tail[data-dir="cw"] { animation: orbit-comet-cw 30s linear infinite; }
+    .orbit__comet--head[data-dir="cw"] { animation: orbit-comet-cw-head 30s linear infinite; }
+    .orbit__comet[data-dir="ccw"] { animation: orbit-comet-ccw 30s linear infinite; }
     .orbit__core-mark { animation: orbit-float 6s ease-in-out infinite; }
   }
 
-  @keyframes orbit-ring-a {
-    from { transform: rotateX(74deg) rotateZ(0deg); }
-    to { transform: rotateX(74deg) rotateZ(360deg); }
+  @keyframes orbit-comet-cw {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -100; }
   }
 
-  @keyframes orbit-ring-b {
-    from { transform: rotateX(70deg) rotateY(52deg) rotateZ(120deg); }
-    to { transform: rotateX(70deg) rotateY(52deg) rotateZ(480deg); }
+  @keyframes orbit-comet-cw-head {
+    from { stroke-dashoffset: -13; }
+    to { stroke-dashoffset: -113; }
   }
 
-  @keyframes orbit-ring-c {
-    from { transform: rotateX(64deg) rotateY(-48deg) rotateZ(240deg); }
-    to { transform: rotateX(64deg) rotateY(-48deg) rotateZ(600deg); }
+  @keyframes orbit-comet-ccw {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: 100; }
   }
 
   @keyframes orbit-float {
@@ -129,9 +133,8 @@
     50% { translate: 0 3px; }
   }
 
-  /* The company at the centre. Its depth is the middle of the sphere,
-     so marks on the near side pass in front of it and marks on the far
-     side pass behind: that alone is most of the 3D. */
+  /* The company at the centre. The inner ring is wide enough that no
+     mark ever crosses it, at any lean. */
   .orbit__core {
     position: absolute;
     z-index: 100;
@@ -139,7 +142,7 @@
     top: 50%;
     display: grid;
     place-items: center;
-    width: 24%;
+    width: 20%;
     aspect-ratio: 1;
     translate: -50% -50%;
     border-radius: 50%;
@@ -185,8 +188,8 @@
   .orbit__disc {
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.125rem;
+    height: 2.125rem;
     border-radius: 50%;
     border: 1px solid rgb(255 255 255 / 0.14);
     background:
@@ -197,7 +200,7 @@
   }
 
   @media (min-width: 640px) {
-    .orbit__disc { width: 3.5rem; height: 3.5rem; }
+    .orbit__disc { width: 3rem; height: 3rem; }
   }
 
   .orbit__disc img {

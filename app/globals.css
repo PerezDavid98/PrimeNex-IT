@@ -327,28 +327,103 @@ body {
      a hairline separates entries within one.
      ---------------------------------------------------------- */
 
-  .rule-head {
+  /* The section lines are traces, drawn the way the field behind the page
+     draws its links: a lit node where the eye enters, a line that leaves
+     it in the accent, cools to the colour of the page's hairlines and
+     fades out before the far edge, so it never reads as a ruled border.
+     Now and then a glint runs along it. Where the browser can tie an
+     animation to scrolling, the line also draws itself out of its node
+     as the section arrives. */
+  .rule-head,
+  .rule-entry {
     position: relative;
-    border-top: 1px solid var(--color-rule-strong);
+    view-timeline: --rule block;
   }
 
-  /* The heavy rule used to be the whole line in ink, which on graphite is
-     a near-white wire at 15:1 opening every section, louder than the
-     headings it introduces. Now the line is a hairline and only its first
-     few centimetres are lit, which is where the eye enters anyway. */
-  .rule-head::before {
+  .rule-head::before,
+  .rule-entry::before {
     content: "";
     position: absolute;
-    top: -1.5px;
+    top: 0;
     left: 0;
-    width: 3.5rem;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--color-accent);
+    right: 0;
+    height: 1px;
+    pointer-events: none;
+    transform-origin: left center;
+    background:
+      linear-gradient(90deg, transparent, rgb(255 255 255 / 0.95), transparent) no-repeat,
+      linear-gradient(90deg,
+        var(--color-accent) 0,
+        rgb(108 188 214 / 0.6) 4.5rem,
+        rgb(176 196 208 / 0.42) 14rem,
+        rgb(176 196 208 / 0.3) 100%);
+    background-size: 10rem 100%, 100% 100%;
+    background-position: -12rem 0, 0 0;
+    mask-image: linear-gradient(90deg, #000 0, #000 28%, rgb(0 0 0 / 0.4) 68%, transparent 100%);
   }
 
-  .rule-entry {
-    border-top: 1px solid var(--color-rule);
+  /* The node: a lit point in a faint ring, the joint of the trace. */
+  .rule-head::after,
+  .rule-entry::after {
+    content: "";
+    position: absolute;
+    top: -3.5px;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #e6f6fb, var(--color-accent) 60%);
+    box-shadow:
+      0 0 0 3px rgb(108 188 214 / 0.14),
+      0 0 16px 1px rgb(108 188 214 / 0.6);
+    pointer-events: none;
+  }
+
+  /* The quieter one, inside a section: a smaller node, no glint. */
+  .rule-entry::before { opacity: 0.7; }
+  .rule-entry::after {
+    top: -2.5px;
+    width: 6px;
+    height: 6px;
+    box-shadow: 0 0 0 2px rgb(108 188 214 / 0.12), 0 0 10px rgb(108 188 214 / 0.5);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rule-head::before { animation: rule-glint 9s cubic-bezier(0.45, 0, 0.2, 1) 1.5s infinite; }
+    .rule-head::after { animation: rule-node 9s ease-in-out 1.5s infinite; }
+
+    @supports (animation-timeline: view()) {
+      .rule-head::before {
+        animation:
+          rule-draw linear both,
+          rule-glint 9s cubic-bezier(0.45, 0, 0.2, 1) 1.5s infinite;
+        animation-timeline: --rule, auto;
+        animation-range: entry 0% entry 100%, normal;
+      }
+
+      .rule-entry::before {
+        animation: rule-draw linear both;
+        animation-timeline: --rule;
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+
+  @keyframes rule-draw {
+    from { transform: scaleX(0.04); }
+    to { transform: scaleX(1); }
+  }
+
+  @keyframes rule-glint {
+    0%, 6% { background-position: -12rem 0, 0 0; }
+    50%, 100% { background-position: calc(100% + 12rem) 0, 0 0; }
+  }
+
+  /* The node brightens as the glint leaves it. */
+  @keyframes rule-node {
+    0%, 100% { box-shadow: 0 0 0 3px rgb(108 188 214 / 0.14), 0 0 16px 1px rgb(108 188 214 / 0.6); }
+    8% { box-shadow: 0 0 0 5px rgb(108 188 214 / 0.2), 0 0 24px 3px rgb(108 188 214 / 0.85); }
+    30% { box-shadow: 0 0 0 3px rgb(108 188 214 / 0.14), 0 0 16px 1px rgb(108 188 214 / 0.6); }
   }
 
   /* ----------------------------------------------------------

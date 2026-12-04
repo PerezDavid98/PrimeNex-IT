@@ -48,12 +48,14 @@ export default async function Home({
         <Hero hero={dict.hero} cta={dict.cta} symptoms={dict.symptoms} />
         <Partners partners={dict.partners} />
         <Practices services={dict.services} />
-        <TechStrip tech={dict.techStrip} />
         <Statement statement={dict.statement} />
         <Services services={dict.services} />
         <Outcomes outcomes={dict.outcomes} />
         <Capabilities capabilities={dict.capabilities} />
         <About about={dict.about} />
+        {/* Every platform and tool, last: the close of the page before the
+            one action, at the client's request. */}
+        <TechStrip tech={dict.techStrip} />
         <Contact
           contact={dict.contact}
           whatsappHref={waHref}
