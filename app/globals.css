@@ -1546,10 +1546,18 @@ body {
      nothing needs a transform and nothing fights the finger.
      ---------------------------------------------------------- */
 
-  .sym-track {
+  /* The region is the scroller; the list inside it lays the symptoms
+     side by side, one track width each, so the list keeps its items. */
+  .sym-list {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sym-track {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain;

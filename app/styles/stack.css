@@ -7,6 +7,10 @@
    ============================================================ */
 
 @layer components {
+  /* clip, not hidden: nothing in here can widen the page, and the sticky
+     picture still sticks to the viewport rather than to this box. */
+  .stack { overflow-x: clip; }
+
   .stack__layout {
     display: grid;
     gap: 2.5rem;
@@ -230,9 +234,13 @@
       0 0 34px rgb(108 188 214 / 0.5);
   }
 
+  /* A mark's name, under it, only while it is the one being pointed at.
+     Out of the layout the rest of the time: forty nowrap labels round
+     the outer ring would otherwise reach past a phone's edge. */
   .orbit__label {
     position: absolute;
     top: calc(100% + 0.4rem);
+    display: none;
     padding: 0.1875rem 0.5625rem;
     border-radius: var(--radius-pill);
     border: 1px solid rgb(255 255 255 / 0.16);
@@ -242,13 +250,23 @@
     font-size: 0.6875rem;
     font-weight: 600;
     white-space: nowrap;
-    opacity: 0;
-    translate: 0 -4px;
-    transition: opacity 0.2s var(--ease-out), translate 0.35s var(--ease-spring);
     pointer-events: none;
+    transition: opacity 0.2s var(--ease-out), translate 0.35s var(--ease-spring);
   }
 
-  .orbit__node[data-hot="true"] .orbit__label { opacity: 1; translate: 0 0; }
+  .orbit__node[data-hot="true"] .orbit__label {
+    display: block;
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* Where it comes from when it appears. */
+  @starting-style {
+    .orbit__node[data-hot="true"] .orbit__label {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
 
   /* ----------------------------------------------------------
      THE LISTS
