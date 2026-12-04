@@ -63,7 +63,8 @@
   ],
   "statement": {
     "label": "What we actually do",
-    "body": "Most ERP problems are not software problems. They are a configuration, a business process, a security role, a piece of master data or an integration, and telling those apart is the work. We sit in the analyst seat: reproducing the reported issue, isolating the root cause, writing the functional and technical specification, and staying with the developers and the vendor until the fix ships."
+    "body": "Most ERP problems are not software problems. They are a [configuration], a [business process], a [security role], a piece of [master data] or an [integration], and telling those apart is the work. We sit in the analyst seat: reproducing the reported issue, isolating the root cause, writing the functional and technical specification, and staying with the developers and the vendor until the fix ships.",
+    "causes": "The five usual causes"
   },
   "services": {
     "label": "Services",
