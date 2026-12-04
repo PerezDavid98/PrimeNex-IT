@@ -15,6 +15,7 @@ import { About } from "@/components/about";
 import { Contact } from "@/components/contact";
 import { SiteFooter } from "@/components/site-footer";
 import { ChannelDock } from "@/components/ui/channels";
+import { TechField } from "@/components/ui/tech-field";
 
 export default async function Home({
   params,
@@ -30,6 +31,10 @@ export default async function Home({
 
   return (
     <>
+      {/* The live field behind everything. First in the document so it is
+          painted first; fixed, so it takes no space. */}
+      <TechField />
+
       <SiteHeader
         locale={locale}
         nav={dict.nav}
