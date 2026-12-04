@@ -9,7 +9,7 @@ import { test, expect } from "@playwright/test";
 test("all four practices are on the page, not hidden behind a control", async ({ page }) => {
   await page.goto("/en");
 
-  await expect(page.locator('[role="tab"]')).toHaveCount(0);
+  await expect(page.locator('#services [role="tab"]')).toHaveCount(0);
 
   const practices = page.locator("#services article");
   await expect(practices).toHaveCount(4);
@@ -22,42 +22,47 @@ test("all four practices are on the page, not hidden behind a control", async ({
   }
 });
 
-test("the technology register lists every group from the CV", async ({ page }) => {
+test("the technology section lists every group from the CV", async ({ page }) => {
   await page.goto("/en");
 
-  await expect(page.locator(".reg")).toHaveCount(5);
+  await expect(page.locator(".stack-group")).toHaveCount(5);
 
-  // All forty-three entries the CV declares are present somewhere in it.
-  const text = await page.locator(".reg").allInnerTexts();
+  // All forty-three entries the CV declares are present as text.
+  const text = (await page.locator(".stack__groups").allInnerTexts()).join(" ");
   for (const item of ["Dynamics 365", "Salesforce", "Oracle NetSuite", "HubSpot", "Alegra",
                       "WooCommerce", "X++", "Apex", "Power BI", "Docker", "Jenkins"]) {
-    expect(text.join(" ")).toContain(item);
+    expect(text).toContain(item);
   }
 });
 
-test("the technology register is cells carrying marks, not a list of names", async ({
+test("every technology carries its real mark, and the sphere sits over a plain list", async ({
   page,
 }) => {
   await page.goto("/en");
 
-  const cells = page.locator(".reg__cell");
-  expect(await cells.count()).toBeGreaterThanOrEqual(40);
+  const chips = page.locator(".stack-group .chip");
+  expect(await chips.count()).toBeGreaterThanOrEqual(40);
+  expect(await page.locator(".stack-group .chip .chip__mark img").count()).toBe(await chips.count());
 
-  // Every cell carries a mark — a vendor's where that mark is public domain,
-  // its group's hexagon where it is not. A cell with an empty mark slot would
-  // be the ragged half-logo wall this treatment exists to avoid.
-  const withMark = await page.locator(".reg__cell .reg__mark svg").count();
-  expect(withMark).toBe(await cells.count());
-
-  // The marks that ARE reproduced are symbols. .NET, PHP and WooCommerce are
-  // wordmarks, so they deliberately carry the group hexagon instead: a
-  // five-pixel smudge spelling the word printed beside it helps nobody.
-  const marked = ["HubSpot", "TypeScript", "Python", "MySQL", "Docker", "Jenkins"];
-  for (const name of marked) {
-    await expect(
-      page.locator(`.reg__cell:has-text("${name}") .reg__mark svg path`).first(),
-    ).toHaveCount(1);
+  // The platforms carry the vendors' own marks, not stand-in glyphs.
+  for (const name of ["Dynamics 365", "Business Central", "Salesforce", "Oracle NetSuite",
+                      "HubSpot", "Power Apps", "Power BI", "Docker"]) {
+    await expect(page.locator(`.chip[data-kind="logo"]:has-text("${name}")`).first()).toBeVisible();
   }
+
+  // Every mark file actually loads.
+  const broken = await page.evaluate(async () => {
+    const imgs = [...document.querySelectorAll<HTMLImageElement>(".stack img")];
+    imgs.forEach((img) => (img.loading = "eager"));
+    await Promise.all(imgs.map((img) => img.decode().catch(() => undefined)));
+    return imgs.filter((img) => !img.naturalWidth).map((img) => img.getAttribute("src"));
+  });
+  expect(broken).toEqual([]);
+
+  // The sphere is decoration: hidden from assistive technology, while the
+  // names it pictures stay in the page as text.
+  await expect(page.locator(".orbit")).toHaveAttribute("aria-hidden", "true");
+  expect(await page.locator(".orbit__node").count()).toBeGreaterThanOrEqual(20);
 });
 
 test("the symptom line rotates, and can be driven and paused by hand", async ({
@@ -136,18 +141,52 @@ test("none of the generated-page tells are present", async ({ page }) => {
   expect(animated).toBe(1);
 });
 
-test("the objectives disclosure reports its state", async ({ page }) => {
+test("the objectives open in place and report their state", async ({ page }) => {
   await page.goto("/en");
 
-  const buttons = page.locator("#about button[aria-expanded]");
-  await expect(buttons.first()).toHaveAttribute("aria-expanded", "true");
+  const tabs = page.locator("#about [role=tab]");
+  await expect(tabs).toHaveCount(5);
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#about [role=tabpanel][data-on=true]")).toHaveCount(1);
 
-  await buttons.nth(2).click();
-  await expect(buttons.nth(2)).toHaveAttribute("aria-expanded", "true");
-  await expect(buttons.first()).toHaveAttribute("aria-expanded", "false");
+  // No plus sign and no disclosure control: nothing reads as "add another".
+  await expect(page.locator("#about [aria-expanded]")).toHaveCount(0);
 
-  const id = await buttons.nth(2).getAttribute("aria-controls");
-  await expect(page.locator(`#${id}`)).toHaveAttribute("data-open", "true");
+  // A tap or click opens one, which is how touch reaches them. Retried until
+  // the page has hydrated: a tap that lands before React does is not a bug.
+  await expect(async () => {
+    await tabs.nth(2).click();
+    await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+  }).toPass();
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "false");
+  const id = await tabs.nth(2).getAttribute("aria-controls");
+  await expect(page.locator(`#${id}`)).toHaveAttribute("data-on", "true");
+
+  // The arrow keys walk the list and open as they go.
+  await tabs.nth(2).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(3)).toBeFocused();
+});
+
+test("resting the pointer on an objective opens it, and the panel never moves", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "hover is a pointer affordance; touch opens by tap");
+  await page.goto("/en");
+
+  const stage = page.locator("#about .obj-stage");
+  await stage.scrollIntoViewIfNeeded();
+  const before = await stage.boundingBox();
+
+  const tabs = page.locator("#about [role=tab]");
+  await tabs.nth(4).hover();
+  await expect(tabs.nth(4)).toHaveAttribute("aria-selected", "true");
+
+  const after = await stage.boundingBox();
+  expect(Math.round(after!.height)).toBe(Math.round(before!.height));
+  expect(Math.round(after!.y)).toBe(Math.round(before!.y));
 });
 
 /**

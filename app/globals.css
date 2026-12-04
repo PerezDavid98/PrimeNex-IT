@@ -86,6 +86,9 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Overshoots by a few percent and settles: the curve of something with
+     a little mass, used wherever a surface grows toward the pointer. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 :root {
@@ -324,7 +327,23 @@ body {
      ---------------------------------------------------------- */
 
   .rule-head {
-    border-top: 1.5px solid var(--color-ink);
+    position: relative;
+    border-top: 1px solid var(--color-rule-strong);
+  }
+
+  /* The heavy rule used to be the whole line in ink, which on graphite is
+     a near-white wire at 15:1 opening every section, louder than the
+     headings it introduces. Now the line is a hairline and only its first
+     few centimetres are lit, which is where the eye enters anyway. */
+  .rule-head::before {
+    content: "";
+    position: absolute;
+    top: -1.5px;
+    left: 0;
+    width: 3.5rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-accent);
   }
 
   .rule-entry {
@@ -350,20 +369,52 @@ body {
     letter-spacing: -0.005em;
     cursor: pointer;
     transition: background 0.18s var(--ease-out), color 0.18s var(--ease-out),
-      border-color 0.18s var(--ease-out);
+      border-color 0.18s var(--ease-out), transform 0.45s var(--ease-spring),
+      box-shadow 0.3s var(--ease-out), scale 0.12s var(--ease-out);
   }
+
+  /* A press answers the finger. Without it a tap on glass feels like a tap
+     on a picture of glass: the native flash is switched off site-wide. */
+  .btn:active,
+  .wa-cta:active,
+  .channel:active { scale: 0.97; }
 
   /* White on the deep accent, which is the button the client approved in
      the hero. It cannot be made brighter without losing the white: at
      #3a8aa6 white is already down to 3.9:1. So it lifts on hover rather
      than brightening past what the type can survive. */
   .btn-solid {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     background: var(--color-accent-deep);
     border-color: var(--color-accent-deep);
     color: #ffffff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
   }
 
-  .btn-solid:hover { background: var(--color-accent-lift); border-color: var(--color-accent-lift); }
+  /* A band of light crosses the button once as the pointer arrives: the
+     same highlight the glass carries, caught moving. Between the ground
+     and the type, so the label never washes out. */
+  .btn-solid::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.26) 50%, transparent 70%);
+    translate: -110% 0;
+    transition: translate 0.75s var(--ease-out);
+    pointer-events: none;
+  }
+
+  .btn-solid:hover {
+    background: var(--color-accent-lift);
+    border-color: var(--color-accent-lift);
+    transform: scale(1.05);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24), 0 0 0 5px rgb(108 188 214 / 0.16);
+  }
+
+  .btn-solid:hover::after { translate: 110% 0; }
   .btn-solid:active { background: var(--color-accent-press); border-color: var(--color-accent-press); }
 
   .btn-quiet {
@@ -372,8 +423,6 @@ body {
     color: var(--color-ink);
   }
 
-  .btn-quiet:hover { border-color: var(--color-ink); }
-
   /* The outline button as it reads on the dark band. */
   .btn-onNight {
     background: transparent;
@@ -381,9 +430,22 @@ body {
     color: var(--color-ink);
   }
 
-  .btn-onNight:hover {
-    border-color: var(--color-ink);
-    background: rgb(255 255 255 / 0.08);
+  /* Hovered, it becomes the same pane of glass as the nav pill: lit top
+     edge, a little accent light pooled at the bottom, and it grows. */
+  .btn-onNight:hover,
+  .btn-quiet:hover {
+    border-color: rgb(255 255 255 / 0.5);
+    background:
+      radial-gradient(120% 90% at 50% 120%, rgb(108 188 214 / 0.26), transparent 60%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.05));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28);
+    backdrop-filter: blur(12px) saturate(160%);
+    transform: scale(1.05);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-onNight:hover,
+    .btn-quiet:hover { transform: none; }
   }
 
   /* Links are underlined, because that is what a link is. */
@@ -618,8 +680,129 @@ body {
 
   .header-link:hover { opacity: 1; }
 
-  .site-header .lang__trigger { color: currentColor; }
-  .site-header .lang__trigger:hover { color: currentColor; opacity: 0.85; }
+  /* ----------------------------------------------------------
+     NAV. One pane of glass travels under the links. It springs
+     up under the first link the pointer reaches, slides with the
+     pointer from link to link, and sinks away when the pointer
+     leaves the nav. The link under it grows a little toward the
+     reader. The pane is a real blur of what is behind the header,
+     edged with the same lit top line as every other glass surface.
+     ---------------------------------------------------------- */
+
+  .nav {
+    position: relative;
+    isolation: isolate;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-ink);
+    opacity: 0.78;
+    transition: opacity 0.2s var(--ease-out);
+  }
+
+  .nav-link__label {
+    display: inline-block;
+    transition: transform 0.5s var(--ease-spring);
+  }
+
+  .nav-link:hover,
+  .nav-link:focus-visible,
+  .nav-link[aria-current="location"] { opacity: 1; }
+
+  .nav-link:hover .nav-link__label,
+  .nav-link:focus-visible .nav-link__label { transform: scale(1.08); }
+
+  .nav-link:focus-visible { outline-offset: 3px; }
+
+  /* The section being read: a lit point under its name. */
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0.3125rem;
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    translate: -50% 0;
+    scale: 0;
+    transition: scale 0.45s var(--ease-spring);
+  }
+
+  .nav-link[aria-current="location"]::after { scale: 1; }
+
+  .nav-pill {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 0;
+    width: var(--pill-w, 0px);
+    height: 2.875rem;
+    translate: var(--pill-x, 0px) -50%;
+    scale: 0.6;
+    opacity: 0;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background:
+      radial-gradient(120% 90% at 50% 120%, rgb(108 188 214 / 0.28), transparent 60%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.06));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+    backdrop-filter: blur(12px) saturate(170%);
+    pointer-events: none;
+    transition:
+      translate var(--pill-travel, 0.5s) var(--ease-spring),
+      width var(--pill-travel, 0.5s) var(--ease-spring),
+      scale 0.45s var(--ease-spring),
+      opacity 0.22s var(--ease-out);
+  }
+
+  .nav[data-pill="on"] .nav-pill { opacity: 1; scale: 1.08; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-pill { transition: opacity 0.15s linear; scale: 1; }
+    .nav[data-pill="on"] .nav-pill { scale: 1; }
+    .nav-link__label { transition: none; }
+    .nav-link:hover .nav-link__label,
+    .nav-link:focus-visible .nav-link__label { transform: none; }
+  }
+
+  /* The language trigger is the same glass, so the header has one
+     material: it grows under the pointer exactly as the links do. */
+  .site-header .lang__trigger {
+    color: currentColor;
+    border: 1px solid transparent;
+    transition:
+      background-color 0.2s var(--ease-out),
+      border-color 0.2s var(--ease-out),
+      transform 0.5s var(--ease-spring);
+  }
+
+  .site-header .lang__trigger:hover,
+  .site-header .lang[open] .lang__trigger {
+    color: currentColor;
+    background:
+      radial-gradient(120% 90% at 50% 120%, rgb(108 188 214 / 0.24), transparent 60%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.06));
+    border-color: rgb(255 255 255 / 0.18);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+    transform: scale(1.06);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header .lang__trigger:hover,
+    .site-header .lang[open] .lang__trigger { transform: none; }
+    .btn-solid:hover { transform: none; }
+    .btn-solid::after { display: none; }
+  }
 
   /* ----------------------------------------------------------
      LANGUAGE. A disclosure of real links, dressed as a small
@@ -810,10 +993,11 @@ body {
     color: #ffffff;
     transition:
       background-color 0.22s var(--ease-out),
-      transform 0.22s var(--ease-out);
+      transform 0.45s var(--ease-spring),
+      scale 0.12s var(--ease-out);
   }
 
-  .channel:hover { background: #0b6c37; transform: translateY(-2px); }
+  .channel:hover { background: #0f8445; transform: translateY(-2px) scale(1.04); }
   .channel:active { transform: translateY(0); }
 
   .channel__label {
@@ -882,14 +1066,15 @@ body {
     text-wrap: balance;
     transition:
       background-color 0.22s var(--ease-out),
-      transform 0.22s var(--ease-out);
+      transform 0.45s var(--ease-spring),
+      scale 0.12s var(--ease-out);
   }
 
   @media (min-width: 640px) {
     .wa-cta { display: inline-flex; width: auto; }
   }
 
-  .wa-cta:hover { background: #0b6c37; transform: translateY(-2px); }
+  .wa-cta:hover { background: #0f8445; transform: translateY(-2px) scale(1.03); }
   .wa-cta:active { transform: translateY(0) scale(0.995); }
 
   .wa-cta__glyph {
@@ -950,135 +1135,263 @@ body {
   }
 
   /* ----------------------------------------------------------
-     OBJECTIVES. The row is the control.
+     ABOUT. Mission and vision are two panes of the same glass the
+     header is made of, and the objectives are a vertical tab list
+     that opens under the pointer.
 
-     The old one was a banded stripe with a small plus floating at
-     the far right: a target nobody could see and a state nobody
-     could read. This one answers at three distances.
-       - Far: the open row carries an accent bar down its left
-         edge, a shape, so it survives greyscale.
-       - Near: the ground wipes in under the pointer, from the
-         left, the same gesture as the language menu and the
-         register, so it is one vocabulary rather than three.
-       - On the control: the plus turns a quarter and becomes a
-         minus. That one is the affordance. It tells you these
-         open before you have read a word of them.
+     The objectives used to be an accordion with a plus at the end
+     of each row, and the client read the plus as "add one more to
+     the list". So there is no sign at all now: resting the pointer
+     on an objective opens it, one pane of glass slides under the
+     one that is open, and its text arrives in the panel beside the
+     list. All five panels are stacked in one grid cell, so the
+     panel is as tall as the longest and nothing ever moves when
+     the objective changes (hover-driven layout shifts count
+     against CLS; a crossfade in a fixed frame does not).
      ---------------------------------------------------------- */
 
-  .obj { position: relative; }
-
-  .obj + .obj { border-top: 1px solid var(--color-rule); }
-
-  .obj::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.875rem;
-    bottom: 0.875rem;
-    width: 3px;
-    border-radius: var(--radius-pill);
-    background: var(--color-accent);
-    transform: scaleY(0);
-    transform-origin: center;
-    transition: transform 0.32s var(--ease-out);
-  }
-
-  .obj[data-open="true"]::before { transform: scaleY(1); }
-
-  .obj__row {
+  .about-card {
     position: relative;
     isolation: isolate;
+    overflow: hidden;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: 1.5rem;
+    border: 1px solid rgb(255 255 255 / 0.09);
+    background:
+      radial-gradient(130% 120% at 0% 0%, rgb(108 188 214 / 0.1), transparent 55%),
+      linear-gradient(170deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015) 60%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+    transition: transform 0.55s var(--ease-spring), border-color 0.3s var(--ease-out);
+  }
+
+  .about-card:hover {
+    transform: translateY(-3px) scale(1.012);
+    border-color: rgb(108 188 214 / 0.28);
+  }
+
+  .obj-tabs {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .obj-sel {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--sel-h, 3.75rem);
+    translate: 0 var(--sel-y, 0px);
+    border-radius: 1.125rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background:
+      radial-gradient(90% 160% at 0% 50%, rgb(108 188 214 / 0.24), transparent 60%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.04));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+    backdrop-filter: blur(10px) saturate(150%);
+    transition:
+      translate 0.6s var(--ease-spring),
+      height 0.45s var(--ease-out);
+  }
+
+  /* The lit edge of the open objective: a shape as well as a colour. */
+  .obj-sel::before {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    top: 50%;
+    width: 3px;
+    height: min(1.75rem, 50%);
+    translate: 0 -50%;
+    border-radius: 3px;
+    background: var(--color-accent);
+    box-shadow: 0 0 14px rgb(108 188 214 / 0.65);
+  }
+
+  .obj-tab {
     display: flex;
     align-items: center;
     gap: 1rem;
     width: 100%;
-    min-height: 3.5rem;
-    padding: 1rem 1rem 1rem 1.25rem;
+    min-height: 3.75rem;
+    padding: 0.875rem 1.25rem 0.875rem 1.625rem;
+    border-radius: 1.125rem;
     text-align: left;
+    color: var(--color-ink-soft);
     cursor: pointer;
-    transition: padding-left 0.28s var(--ease-out);
+    transition: color 0.25s var(--ease-out);
   }
 
-  .obj__row::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--color-band);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.3s var(--ease-out);
-  }
+  .obj-tab:hover,
+  .obj-tab[aria-selected="true"] { color: var(--color-ink); }
 
-  .obj__row:hover::before,
-  .obj[data-open="true"] .obj__row::before { transform: scaleX(1); }
+  .obj-tab:focus-visible { outline-offset: -2px; }
 
-  .obj__n {
+  .obj-tab__n {
     flex-shrink: 0;
     width: 1.25rem;
     font-size: 0.9375rem;
     font-weight: 600;
     color: var(--color-ink-mid);
-    transition: color 0.2s var(--ease-out);
+    transition: color 0.25s var(--ease-out);
   }
 
-  .obj__title {
-    flex: 1;
-    transition: color 0.2s var(--ease-out);
+  .obj-tab[aria-selected="true"] .obj-tab__n { color: var(--color-accent); }
+
+  .obj-tab__title {
+    display: inline-block;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    transform-origin: left center;
+    transition: transform 0.55s var(--ease-spring);
   }
 
-  .obj__row:hover .obj__n,
-  .obj[data-open="true"] .obj__n { color: var(--color-accent); }
+  .obj-tab[aria-selected="true"] .obj-tab__title { transform: scale(1.045); }
 
-  /* Two strokes that cross. The vertical one lies down on open, so
-     the plus becomes a minus by rotating rather than by swapping a
-     character — which would flash, and tells you nothing. */
-  .obj__sign {
+  /* The panel: one pane of glass whose contents change, rather than five
+     panes crossfading over each other and doubling the glass mid-way. */
+  .obj-stage {
     position: relative;
-    flex-shrink: 0;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--color-rule-strong);
-    transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.75rem;
+    min-height: 100%;
+    padding: clamp(1.5rem, 3.2vw, 2.5rem);
+    border-radius: 1.75rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background:
+      radial-gradient(120% 100% at 100% 0%, rgb(108 188 214 / 0.13), transparent 55%),
+      linear-gradient(165deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02) 65%),
+      rgb(37 40 45 / 0.55);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+    backdrop-filter: blur(16px) saturate(140%);
   }
 
-  .obj__sign i {
+  /* Light that follows the pointer across the glass. */
+  .obj-stage::after {
+    content: "";
     position: absolute;
-    inset: 50% auto auto 50%;
-    width: 0.625rem;
-    height: 1.5px;
-    translate: -50% -50%;
-    border-radius: var(--radius-pill);
-    background: var(--color-ink-soft);
-    transition: transform 0.32s var(--ease-out), background-color 0.2s var(--ease-out);
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(28rem circle at var(--gx, 70%) var(--gy, 0%), rgb(255 255 255 / 0.08), transparent 45%);
   }
 
-  .obj__sign i + i { transform: rotate(90deg); }
+  .obj-panels { display: grid; }
 
-  .obj__row:hover .obj__sign { border-color: var(--color-accent); }
-  .obj__row:hover .obj__sign i { background: var(--color-accent); }
-
-  .obj[data-open="true"] .obj__sign {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
+  .obj-panel {
+    grid-area: 1 / 1;
+    position: relative;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.875rem) scale(0.985);
+    transition:
+      opacity 0.28s var(--ease-out),
+      transform 0.5s var(--ease-out),
+      visibility 0s linear 0.28s;
   }
 
-  .obj[data-open="true"] .obj__sign i { background: var(--color-paper); }
-  .obj[data-open="true"] .obj__sign i + i { transform: rotate(0deg); }
+  .obj-panel[data-on="true"] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.4s var(--ease-out) 0.05s,
+      transform 0.65s var(--ease-spring) 0.02s,
+      visibility 0s;
+  }
 
-  .obj__body {
-    padding: 0.25rem 1rem 1.5rem 3.5rem;
+  /* The figure, drawn as an outline at the scale of a poster and set
+     behind the text, where it drifts against the pointer. */
+  .obj-panel__num {
+    position: absolute;
+    z-index: -1;
+    right: -0.04em;
+    top: -0.32em;
+    font-size: clamp(8rem, 17vw, 13.5rem);
+    font-weight: 700;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(108 188 214 / 0.26);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (max-width: 639px) {
+    .obj-panel__num { font-size: 5.75rem; top: -0.36em; -webkit-text-stroke-color: rgb(108 188 214 / 0.2); }
+  }
+
+  .obj-panel__count {
     font-size: 0.9375rem;
-    line-height: 1.7;
-    color: var(--color-ink-soft);
-    max-width: 52rem;
+    font-weight: 600;
+    color: var(--color-ink-mid);
+  }
+
+  .obj-panel__title {
+    margin-top: 1.5rem;
+    max-width: 22ch;
+  }
+
+  .obj-panel__body {
+    margin-top: 1rem;
+    max-width: 52ch;
+  }
+
+  .obj-rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    gap: 0.375rem;
+  }
+
+  .obj-rail span {
+    height: 3px;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.12);
+    transition: background-color 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+  }
+
+  .obj-rail span[data-on="true"] {
+    background: var(--color-accent);
+    box-shadow: 0 0 12px rgb(108 188 214 / 0.55);
+  }
+
+  /* Depth: the panel leans toward the pointer and the numeral moves
+     against it. Only for a mouse, only when motion is welcome. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .obj-stage {
+      transform: perspective(1400px) rotateX(calc(var(--py, 0) * -2.5deg)) rotateY(calc(var(--px, 0) * 3.5deg));
+      transition: transform 0.5s var(--ease-out);
+    }
+
+    .obj-panel__num {
+      translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -12px);
+      transition: translate 0.4s var(--ease-out);
+    }
+
+    .obj-panel__title,
+    .obj-panel__body {
+      translate: calc(var(--px, 0) * 4px) calc(var(--py, 0) * 3px);
+      transition: translate 0.4s var(--ease-out);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .obj::before,
-    .obj__row::before,
-    .obj__sign i { transition: none; }
+    .obj-sel,
+    .obj-tab__title,
+    .obj-panel,
+    .obj-panel[data-on="true"],
+    .about-card { transition: none; }
+    .obj-tab[aria-selected="true"] .obj-tab__title { transform: none; }
+    .obj-panel { transform: none; }
+    .about-card:hover { transform: none; }
   }
 
   /* ----------------------------------------------------------

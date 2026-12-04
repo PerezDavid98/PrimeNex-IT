@@ -44,11 +44,20 @@ for (const locale of LOCALES) {
       const vw = window.innerWidth;
       // A wide table inside its own horizontal-scroll container is the
       // intended behaviour, not a defect: the row scrolls, the page does not.
-      // Only elements that are not contained by such a scroller count.
+      // Likewise anything inside a box that clips it (the orbit's rings spin
+      // inside a circle that cuts them off): what lies past that box is never
+      // painted, so the box itself is the thing to judge. Only elements not
+      // contained by such a scroller or clipper count. The body's own
+      // overflow-x does not count, or nothing would.
       const scrolls = (el: Element) => {
-        for (let node: Element | null = el; node; node = node.parentElement) {
+        for (
+          let node: Element | null = el;
+          node && node !== document.body && node !== document.documentElement;
+          node = node.parentElement
+        ) {
           const overflowX = getComputedStyle(node).overflowX;
           if (overflowX === "auto" || overflowX === "scroll") return true;
+          if (node !== el && (overflowX === "hidden" || overflowX === "clip")) return true;
         }
         return false;
       };
