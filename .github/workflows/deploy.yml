@@ -54,9 +54,21 @@ jobs:
           [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || unset CLOUDFLARE_ACCOUNT_ID
           npx wrangler deploy
 
+      # Whichever host publishes the push (Cloudflare above, or Vercel, which
+      # builds main on its own), the IndexNow engines hear about it. They check
+      # the key file on the live site, so this waits until the site serves it.
       - name: Tell search engines what changed (IndexNow)
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: node scripts/indexnow.mjs
+        run: |
+          key=$(ls public | grep -E '^[0-9a-f]{32}\.txt$' | head -n 1)
+          [ -n "$key" ] || { echo "No IndexNow key file in public/, skipped"; exit 0; }
+          for i in $(seq 1 18); do
+            if curl -fsS --max-time 10 "https://www.primenexit.net/$key" | grep -q "${key%.txt}"; then
+              node scripts/indexnow.mjs || echo "::warning title=IndexNow::The request did not go through; the engines will still crawl on their own."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning title=IndexNow skipped::https://www.primenexit.net/$key is not being served, so the engines could not check the key."
 
       - name: Publishing is not set up yet
         if: env.CLOUDFLARE_API_TOKEN == ''
