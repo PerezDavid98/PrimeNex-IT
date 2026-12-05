@@ -50,4 +50,4 @@ if (!markDone || markDone.mtimeMs < logoTime) {
   made++;
 }
 
-console.log(`images: ${made} made, ${files.length * WIDTHS.length - made} up to date`);
+console.log(`images: ${made} made, ${files.length * WIDTHS.length + 1 - made} up to date`);
