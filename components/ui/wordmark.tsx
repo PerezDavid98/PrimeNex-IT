@@ -27,6 +27,7 @@ export function Wordmark({
       <span className={`relative block shrink-0 overflow-hidden ${mark.window}`}>
         <Image
           src="/logo.png"
+          unoptimized
           alt=""
           width={943}
           height={392}

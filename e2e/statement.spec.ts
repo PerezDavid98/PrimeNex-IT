@@ -333,6 +333,6 @@ test("the pictures wait for the reader, load at the size they are shown, and say
     await expect(image).toHaveAttribute("loading", "lazy");
     await expect(image).toHaveAttribute("alt", "");
     await expect(image).toHaveAttribute("sizes", "(min-width: 1024px) 36rem, 100vw");
-    await expect(image).toHaveAttribute("srcset", /\/_next\/image\?url=/);
+    await expect(image).toHaveAttribute("srcset", /\/img\/w\/[\w-]+-\d+\.webp \d+w/);
   }
 });

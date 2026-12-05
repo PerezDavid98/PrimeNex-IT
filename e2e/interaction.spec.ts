@@ -222,8 +222,11 @@ test("contact is one WhatsApp action, with no form left behind", async ({ page }
 });
 
 test("the contact endpoint is gone with the form", async ({ request }) => {
-  const response = await request.post("/api/contact", { data: { name: "x" } });
-  expect(response.status()).toBe(404);
+  // A static host refuses a POST outright (405) rather than looking for a
+  // route; either way, nothing accepts the form.
+  const post = await request.post("/api/contact", { data: { name: "x" } });
+  expect([404, 405]).toContain(post.status());
+  expect((await request.get("/api/contact")).status()).toBe(404);
 });
 
 test("the mobile drawer traps nothing and hides from the tab order when shut", async ({

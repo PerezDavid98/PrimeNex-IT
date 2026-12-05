@@ -28,7 +28,10 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npm run build && npx next start -p ${PORT}`,
+        // The deployed artifact, run the way Cloudflare runs it: the static
+        // export served by Wrangler's local runtime, with the root Worker.
+        command: `npm run build && npx wrangler dev --port ${PORT} --log-level warn`,
+        env: { WRANGLER_SEND_METRICS: "false" },
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 240_000,

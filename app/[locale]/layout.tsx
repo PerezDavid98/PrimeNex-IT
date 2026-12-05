@@ -41,6 +41,13 @@ export async function generateMetadata({
 
   const dict = getDictionary(locale);
   const url = localeUrl(locale);
+  const card = {
+    url: `/${locale}/og.png`,
+    width: 1200,
+    height: 630,
+    type: "image/png",
+    alt: dict.meta.title,
+  };
 
   return {
     metadataBase: new URL(site.url),
@@ -54,12 +61,15 @@ export async function generateMetadata({
       siteName: site.name,
       title: dict.meta.title,
       description: dict.meta.ogDescription,
+      images: [card],
     },
     twitter: {
       card: "summary_large_image",
       title: dict.meta.title,
       description: dict.meta.ogDescription,
+      images: [card],
     },
+    icons: { icon: [{ url: "/mark.png", type: "image/png", sizes: "64x64" }] },
     alternates: {
       canonical: url,
       languages: alternateLanguages(),

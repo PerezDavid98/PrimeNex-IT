@@ -3,38 +3,27 @@ import { isLocale, localeCodes, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { site } from "@/lib/content";
 
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+const size = { width: 1200, height: 630 };
+
+/* A file of its own, at /<locale>/og.png, rather than the opengraph-image
+   convention: the site is a static export, and a static host types what it
+   serves by extension. Crawlers that are strict about Content-Type (Facebook's
+   is) reject an image served without one. */
+export const dynamic = "force-static";
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return localeCodes.map((locale) => ({ locale }));
-}
-
-export async function generateImageMetadata({
-  params,
-}: {
-  params: { locale: string };
-}) {
-  const locale = isLocale(params.locale) ? params.locale : "en";
-  return [
-    {
-      id: locale,
-      size,
-      contentType,
-      alt: getDictionary(locale).meta.title,
-    },
-  ];
 }
 
 /**
  * Share card, generated rather than drawn, so it always carries the headline in
  * the language of the page that was shared.
  */
-export default async function OpengraphImage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ locale: string }> },
+) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "en";
   const dict = getDictionary(locale);

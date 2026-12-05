@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>PrimeNex IT</title>
+    <link rel="alternate" hreflang="en" href="https://www.primenexit.net/en" />
+    <link rel="alternate" hreflang="es" href="https://www.primenexit.net/es" />
+    <link rel="alternate" hreflang="de" href="https://www.primenexit.net/de" />
+    <link rel="alternate" hreflang="fr" href="https://www.primenexit.net/fr" />
+    <link rel="alternate" hreflang="pt" href="https://www.primenexit.net/pt" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://www.primenexit.net/zh" />
+    <link rel="alternate" hreflang="x-default" href="https://www.primenexit.net/en" />
+    <!-- On Cloudflare the Worker answers "/" with a redirect and this file is
+         never sent. It is the fallback for any other static host: the same
+         choice, made in the browser (the saved choice first, then the
+         browser's languages). -->
+    <script>
+      (function () {
+        var codes = ["en", "es", "de", "fr", "pt", "zh"];
+        var saved = document.cookie.match(/(?:^|;\s*)pnx_locale=([^;]+)/);
+        var pick = saved && codes.indexOf(saved[1]) > -1 ? saved[1] : null;
+        var langs = navigator.languages || [navigator.language || ""];
+        for (var i = 0; i < langs.length && !pick; i++) {
+          var tag = String(langs[i]).toLowerCase();
+          while (tag && !pick) {
+            if (codes.indexOf(tag) > -1) pick = tag;
+            var cut = tag.lastIndexOf("-");
+            tag = cut > -1 ? tag.slice(0, cut) : "";
+          }
+        }
+        location.replace("/" + (pick || "en") + location.search);
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <a href="/en">English</a> · <a href="/es">Español</a> · <a href="/de">Deutsch</a> ·
+      <a href="/fr">Français</a> · <a href="/pt">Português</a> · <a href="/zh">中文</a>
+    </noscript>
+  </body>
+</html>

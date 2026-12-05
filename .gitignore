@@ -50,3 +50,9 @@ CLAUDE.md
 /playwright-report
 /blob-report
 /playwright/.cache
+
+# cloudflare
+/.wrangler/
+
+# photo widths, made by scripts/optimize-images.mjs at build time
+/public/img/w/

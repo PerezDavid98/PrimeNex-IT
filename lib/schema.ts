@@ -30,7 +30,7 @@ export function buildSchema(locale: Locale) {
           width: 943,
           height: 392,
         },
-        image: `${url}/opengraph-image`,
+        image: `${url}/og.png`,
         email: site.email,
         telephone: site.phone,
         description: dict.about.mission,

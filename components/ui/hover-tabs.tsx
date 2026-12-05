@@ -105,6 +105,8 @@ export function HoverTabs({
     else if (event.key === "End") next = total - 1;
     if (next < 0) return;
     event.preventDefault();
+    /* A hover still waiting to open its row would undo the key. */
+    window.clearTimeout(intent.current);
     setActive(next);
     tabs.current[next]?.focus();
   };
@@ -163,7 +165,10 @@ export function HoverTabs({
               tabIndex={isActive ? 0 : -1}
               onPointerEnter={onEnter(i)}
               onPointerLeave={onLeave}
-              onClick={() => setActive(i)}
+              onClick={() => {
+                window.clearTimeout(intent.current);
+                setActive(i);
+              }}
               onKeyDown={(event) => onKeyDown(event, i)}
               className="obj-tab"
             >

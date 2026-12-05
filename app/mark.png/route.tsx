@@ -1,7 +1,10 @@
 import { ImageResponse } from "next/og";
 
-export const size = { width: 64, height: 64 };
-export const contentType = "image/png";
+const size = { width: 64, height: 64 };
+
+/* Served as /mark.png, not through the icon convention, so the static
+   export writes a file a static host knows is a PNG. */
+export const dynamic = "force-static";
 
 /**
  * The mark, reduced to what survives at 16px.
@@ -11,7 +14,7 @@ export const contentType = "image/png";
  * sampled from the logo itself, with the void at its centre — recognisably the
  * same mark, legible in a browser tab.
  */
-export default function Icon() {
+export function GET() {
   const hexagon = "polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)";
 
   return new ImageResponse(

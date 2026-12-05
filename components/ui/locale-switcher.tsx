@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { locales, type Locale } from "@/lib/i18n/config";
-import { LOCALE_COOKIE } from "@/proxy";
+import { LOCALE_COOKIE } from "@/lib/i18n/negotiate";
 
 /**
  * Language switcher.
