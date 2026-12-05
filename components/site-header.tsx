@@ -141,91 +141,94 @@ export function SiteHeader({
   }, [open]);
 
   return (
-    <header
-      /* Dark over the dark hero, paper once past it — otherwise a white bar
-         sits on top of a near-black band and reads as a mistake. */
-      data-solid={scrolled}
-      className="site-header glass-edge fixed inset-x-0 top-0 z-50 transition-colors duration-300"
-    >
-      <div className="shell flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
-        <a href={`/${locale}`} aria-label={a11y.home} className="flex min-h-11 shrink-0 items-center">
-          <Wordmark onNight={!scrolled} />
-        </a>
-
-        <nav
-          ref={navRef}
-          aria-label={a11y.mainNav}
-          data-pill="off"
-          className="nav hidden lg:flex"
-          onPointerLeave={restPill}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) restPill();
-          }}
-        >
-          <span aria-hidden className="nav-pill" />
-          {items.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              aria-current={current === item.id ? "location" : undefined}
-              onPointerEnter={(event) => movePill(event.currentTarget)}
-              onFocus={(event) => movePill(event.currentTarget)}
-              className="nav-link"
-            >
-              <span className="nav-link__label">{item.label}</span>
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <LocaleSwitcher
-            active={locale}
-            label={a11y.language}
-            changeLabel={a11y.changeLanguage}
-          />
-
-          <a href="#contact" className="btn btn-solid hidden lg:inline-flex">
-            {cta.startProject}
+    <>
+      <header
+        /* Dark over the dark hero, paper once past it — otherwise a white bar
+           sits on top of a near-black band and reads as a mistake. */
+        data-solid={scrolled}
+        className="site-header glass-edge fixed inset-x-0 top-0 z-50 transition-colors duration-300"
+      >
+        <div className="shell flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
+          <a href={`/${locale}`} aria-label={a11y.home} className="flex min-h-11 shrink-0 items-center">
+            <Wordmark onNight={!scrolled} />
           </a>
 
-          <button
-            type="button"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? a11y.closeMenu : a11y.openMenu}
-            className="header-link flex min-h-11 min-w-11 items-center justify-end gap-2 lg:hidden"
+          <nav
+            ref={navRef}
+            aria-label={a11y.mainNav}
+            data-pill="off"
+            className="nav hidden lg:flex"
+            onPointerLeave={restPill}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) restPill();
+            }}
           >
-            {/* On a phone the links live in the drawer, so the button itself
-                says where the reader is: the section's name with a lit point,
-                and "Menu" only above the first section. */}
-            <span key={open ? "open" : (current ?? "menu")} className="where hidden min-[380px]:inline-flex">
-              {!open && current ? <span aria-hidden className="where__dot" /> : null}
-              {open ? a11y.close : current ? nav[current] : a11y.menu}
-            </span>
-            <span aria-hidden className="relative block h-2.5 w-4">
-              <span
-                className={`absolute left-0 block h-px w-4 bg-current transition-all duration-200 ${
-                  open ? "top-1 rotate-45" : "top-0"
-                }`}
-              />
-              <span
-                className={`absolute left-0 block h-px w-4 bg-current transition-all duration-200 ${
-                  open ? "top-1 -rotate-45" : "top-2.5"
-                }`}
-              />
-            </span>
-          </button>
+            <span aria-hidden className="nav-pill" />
+            {items.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                aria-current={current === item.id ? "location" : undefined}
+                onPointerEnter={(event) => movePill(event.currentTarget)}
+                onFocus={(event) => movePill(event.currentTarget)}
+                className="nav-link"
+              >
+                <span className="nav-link__label">{item.label}</span>
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <LocaleSwitcher
+              active={locale}
+              label={a11y.language}
+              changeLabel={a11y.changeLanguage}
+            />
+
+            <a href="#contact" className="btn btn-solid hidden lg:inline-flex">
+              {cta.startProject}
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setOpen((value) => !value)}
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              aria-label={open ? a11y.closeMenu : a11y.openMenu}
+              className="header-link flex min-h-11 min-w-11 items-center justify-end gap-2 lg:hidden"
+            >
+              {/* On a phone the links live in the drawer, so the button itself
+                  says where the reader is: the section's name with a lit point,
+                  and "Menu" only above the first section. */}
+              <span key={open ? "open" : (current ?? "menu")} className="where hidden min-[380px]:inline-flex">
+                {!open && current ? <span aria-hidden className="where__dot" /> : null}
+                {open ? a11y.close : current ? nav[current] : a11y.menu}
+              </span>
+              <span aria-hidden className="relative block h-2.5 w-4">
+                <span
+                  className={`absolute left-0 block h-px w-4 bg-current transition-all duration-200 ${
+                    open ? "top-1 rotate-45" : "top-0"
+                  }`}
+                />
+                <span
+                  className={`absolute left-0 block h-px w-4 bg-current transition-all duration-200 ${
+                    open ? "top-1 -rotate-45" : "top-2.5"
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
       <div
         id="mobile-nav"
         data-open={open}
         aria-hidden={!open}
-        /* text-ink explicitly: the drawer lives inside the header, and the
-           header is white-on-transparent over the hero, so without this the
-           links inherit white and vanish on their own pale background. */
+        /* Beside the header, not inside it: the header's backdrop-filter
+           makes it the containing block for anything fixed within it, which
+           held this panel to the header's own height, 1px tall once inset.
+           text-ink explicitly, so the links never take the header's colour. */
         className="drawer fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-rule bg-paper/85 text-ink md:top-[4.5rem] lg:hidden"
       >
         <nav aria-label={a11y.mobileNav} className="shell flex flex-col py-4">
@@ -261,6 +264,6 @@ export function SiteHeader({
           </p>
         </nav>
       </div>
-    </header>
+    </>
   );
 }

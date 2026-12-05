@@ -243,6 +243,22 @@ test("the mobile drawer traps nothing and hides from the tab order when shut", a
   await expect(drawer).toHaveAttribute("data-open", "true");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
+  // Open, it covers the screen under the header, and its links are what a
+  // finger lands on. (It once sat inside the header, whose backdrop-filter
+  // held it to 1px tall: every attribute said open, and nothing showed.)
+  await expect(drawer).toHaveCSS("opacity", "1");
+  const box = (await drawer.boundingBox())!;
+  expect(box.height).toBeGreaterThan(page.viewportSize()!.height / 2);
+  const onTop = await drawer
+    .locator("nav a")
+    .first()
+    .evaluate((link) => {
+      const r = link.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return hit?.closest("a") === link;
+    });
+  expect(onTop).toBe(true);
+
   await toggle.click();
   await expect(drawer).toHaveAttribute("aria-hidden", "true");
   // Links inside a closed drawer must not be reachable by Tab.
