@@ -17,7 +17,7 @@
     "run_worker_first": ["/"]
   },
   // The site's two names, as Workers Custom Domains: Cloudflare keeps their
-  // DNS records and certificates. The Worker sends the bare one on to www.
+  // DNS records and certificates. "/" on the bare one is sent on to www.
   "routes": [
     { "pattern": "www.primenexit.net", "custom_domain": true },
     { "pattern": "primenexit.net", "custom_domain": true }
