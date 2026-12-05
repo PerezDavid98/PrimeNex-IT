@@ -8,6 +8,15 @@
   initial-value: 0;
 }
 
+/* How much more of the field shows under a finger on a touch screen (see
+   UNDER A FINGER). Registered so it can be eased; where it cannot be, it
+   simply snaps, and var() falls back to 0 when it is unset. */
+@property --touch-lift {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 @layer components {
   /* ----------------------------------------------------------
      THE FIELD. One fixed canvas under everything: z-index -1
@@ -38,7 +47,7 @@
        it at well under half: a link a pixel wide should glint behind
        a paragraph, not scratch through it. On a narrow one the column
        is everything. */
-    mask-image: linear-gradient(
+    --field-mask: linear-gradient(
       90deg,
       #000 0%,
       rgb(0 0 0 / 0.62) max(0%, calc(50% - 40rem)),
@@ -47,6 +56,7 @@
       rgb(0 0 0 / 0.66) min(100%, calc(50% + 40rem)),
       #000 100%
     );
+    mask-image: var(--field-mask);
   }
 
   .tech-field[data-state] {
@@ -66,7 +76,7 @@
      column, and the edges only a little brighter. */
   @media (min-width: 768px) and (max-width: 1199px) {
     .tech-field {
-      mask-image: linear-gradient(
+      --field-mask: linear-gradient(
         90deg,
         rgb(0 0 0 / 0.56) 0%,
         rgb(0 0 0 / 0.34) 14%,
@@ -81,13 +91,47 @@
      stay gentle. */
   @media (max-width: 767px) {
     .tech-field {
-      mask-image: linear-gradient(
+      --field-mask: linear-gradient(
         90deg,
         rgb(0 0 0 / 0.5) 0%,
         rgb(0 0 0 / 0.32) 18%,
         rgb(0 0 0 / 0.32) 82%,
         rgb(0 0 0 / 0.5) 100%
       );
+    }
+  }
+
+  /* ----------------------------------------------------------
+     UNDER A FINGER. A touch screen has no pointer to follow, so
+     the network gathers round the finger while it is on the
+     glass, scrolling included (tech-field.tsx). Held back to a
+     third behind the text, that would hardly show; so where the
+     finger is, more of the field comes through, and eases back
+     when it lifts. It is under the reader's thumb, never behind
+     the line they are reading.
+
+     Phones and tablets only: a wide touch screen has the hero's
+     own second layer (below), and that one is not repeated here.
+     ---------------------------------------------------------- */
+  @media (hover: none) and (max-width: 1199px) and (prefers-reduced-motion: no-preference) {
+    .tech-field {
+      mask-image:
+        var(--field-mask),
+        radial-gradient(
+          circle 11rem at var(--fx, 50%) var(--fy, 50%),
+          rgb(0 0 0 / var(--touch-lift, 0)),
+          transparent
+        );
+      transition:
+        opacity 1.8s var(--ease-out),
+        --touch-lift 0.6s var(--ease-out);
+    }
+
+    .tech-field[data-touch="true"] {
+      --touch-lift: 0.6;
+      transition:
+        opacity 1.8s var(--ease-out),
+        --touch-lift 0.18s var(--ease-out);
     }
   }
 

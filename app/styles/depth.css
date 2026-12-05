@@ -80,10 +80,13 @@
     .d3[data-press="true"] { --press: 1; }
 
     /* A press goes down fast and comes back on the spring: the
-       transition that runs is the one on the state being entered. */
+       transition that runs is the one on the state being entered.
+       It dips toward where the finger landed (tilt.tsx writes the
+       angles on the way down), which only a touch screen ever sets. */
     .d3[data-press="true"] .d3__body,
     .d3[data-press="true"].d3__body {
-      transition-duration: 0.14s, 0.14s, 0.7s;
+      transform: perspective(var(--d3-p)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition-duration: 0.14s, 0.14s, 0.18s;
       transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out);
     }
   }

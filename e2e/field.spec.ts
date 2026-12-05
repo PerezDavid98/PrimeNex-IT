@@ -377,6 +377,58 @@ test("a tap on the page sends a wave", async ({ page, isMobile }) => {
   await expect(canvas).toHaveAttribute("data-ripples", "1");
 });
 
+/**
+ * Puts a finger on the screen, or moves it, or lifts it. Touch events, as the
+ * field listens to: a pointer is cancelled by the browser once a gesture
+ * turns into a scroll, and the finger is meant to be followed through one.
+ */
+async function finger(page: Page, type: "touchstart" | "touchmove" | "touchend", x = 0, y = 0) {
+  return page.evaluate(
+    ([kind, cx, cy]) => {
+      if (typeof Touch !== "function") return false;
+      const target = document.elementFromPoint(cx as number, cy as number) ?? document.body;
+      const touch = new Touch({ identifier: 1, target, clientX: cx as number, clientY: cy as number });
+      const touches = kind === "touchend" ? [] : [touch];
+      target.dispatchEvent(
+        new TouchEvent(kind as string, { bubbles: true, touches, targetTouches: touches, changedTouches: [touch] }),
+      );
+      return true;
+    },
+    [type, x, y] as const,
+  );
+}
+
+test("a finger on the screen gathers the network round it, and lets it go when it lifts", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "a finger is a touch screen's");
+  await page.goto("/es");
+  await fieldReady(page, "live");
+  const canvas = page.locator(FIELD);
+  const { width, height } = page.viewportSize()!;
+  test.skip(!(await finger(page, "touchend")), "this engine cannot make a touch event");
+
+  // Nodes drift, so the finger tries a few places until some are within reach,
+  // moving a little each time as it would at the start of a scroll.
+  let attempt = 0;
+  await expect(async () => {
+    const x = width * (0.3 + (attempt % 3) * 0.2);
+    const y = height * (0.35 + (attempt++ % 4) * 0.12);
+    await finger(page, "touchstart", x, y);
+    for (let i = 1; i <= 4; i++) await finger(page, "touchmove", x, y - i * 6);
+    await expect(canvas).toHaveAttribute("data-touch", "true", { timeout: 1500 });
+    await expect(canvas).toHaveAttribute("data-near", "true", { timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+
+  // More of the field shows where the finger is, and only there.
+  expect(await canvas.evaluate((el) => getComputedStyle(el).maskImage)).toContain("radial-gradient");
+
+  await finger(page, "touchend");
+  await expect(canvas).not.toHaveAttribute("data-touch", /.*/);
+  await expect(canvas).toHaveAttribute("data-near", "false", { timeout: 5000 });
+});
+
 test("a still field does not answer the pointer or a click", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/es");

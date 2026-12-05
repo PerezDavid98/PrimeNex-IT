@@ -17,9 +17,10 @@ import { createElement, useEffect, useRef, type HTMLAttributes, type ReactNode }
  *
  * Three ways in, one answer each:
  *   - a fine pointer that can hover gets the tilt and the glare;
- *   - a finger gets a press: the surface gives under it and lights where it
- *     was touched, and nothing tilts, because a tilt nobody is steering is
- *     just the page wobbling;
+ *   - a finger gets a press: the surface gives under it, dips toward the
+ *     spot it landed on, and lights there. It does not follow the finger
+ *     afterwards: a moving finger is a scroll, and a tilt nobody is steering
+ *     is just the page wobbling;
  *   - a reader who asked for reduced motion gets neither. The stylesheet
  *     still answers hover and focus with light, which does not move.
  *
@@ -56,7 +57,7 @@ export function Tilt({ children, className = "", max = 8, as = "div", ...rest }:
       detach?.();
       detach = null;
       if (still.matches) return;
-      detach = fine.matches ? follow(node, max) : press(node);
+      detach = fine.matches ? follow(node, max) : press(node, max);
     };
 
     sync();
@@ -162,16 +163,21 @@ function follow(node: HTMLElement, max: number) {
 }
 
 /**
- * A finger: the surface gives under it and lights where it was touched.
+ * A finger: the surface gives under it, dips toward where it landed, as a
+ * pane held at its centre would, and lights there.
  *
  * Held back a beat, because every scroll starts with a finger landing on
  * something, and a card that flinches at the start of each scroll is noise.
  * The browser cancels the pointer once it decides the gesture is a scroll,
  * so a scroll never shows the press at all. A quick tap, which lifts before
- * the beat is up, still gets the press for a moment so it is seen.
+ * the beat is up, still gets the press for long enough to be seen.
+ *
+ * The dip is the tilt's own numbers at a little over half its reach, set
+ * once on the way down: the stylesheet reads them only while pressed.
  */
-function press(node: HTMLElement) {
+function press(node: HTMLElement, max: number) {
   let timer = 0;
+  const reach = max * 0.6;
 
   const release = () => {
     window.clearTimeout(timer);
@@ -180,8 +186,17 @@ function press(node: HTMLElement) {
 
   const down = (event: PointerEvent) => {
     const rect = node.getBoundingClientRect();
-    node.style.setProperty("--gx", `${Math.round(event.clientX - rect.left)}px`);
-    node.style.setProperty("--gy", `${Math.round(event.clientY - rect.top)}px`);
+    const lx = event.clientX - rect.left;
+    const ly = event.clientY - rect.top;
+    const style = node.style;
+    style.setProperty("--gx", `${Math.round(lx)}px`);
+    style.setProperty("--gy", `${Math.round(ly)}px`);
+    if (reach && rect.width && rect.height) {
+      const px = Math.min(1, Math.max(0, lx / rect.width)) - 0.5;
+      const py = Math.min(1, Math.max(0, ly / rect.height)) - 0.5;
+      style.setProperty("--rx", `${(-py * 2 * reach).toFixed(2)}deg`);
+      style.setProperty("--ry", `${(px * 2 * reach).toFixed(2)}deg`);
+    }
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       node.dataset.press = "true";
@@ -191,7 +206,7 @@ function press(node: HTMLElement) {
   const up = () => {
     window.clearTimeout(timer);
     node.dataset.press = "true";
-    timer = window.setTimeout(release, 170);
+    timer = window.setTimeout(release, 240);
   };
 
   node.addEventListener("pointerdown", down, { passive: true });
@@ -200,6 +215,8 @@ function press(node: HTMLElement) {
 
   return () => {
     release();
+    node.style.removeProperty("--rx");
+    node.style.removeProperty("--ry");
     node.removeEventListener("pointerdown", down);
     node.removeEventListener("pointerup", up);
     node.removeEventListener("pointercancel", release);

@@ -7,7 +7,8 @@ import en from "../lib/i18n/en.json";
  * not how it looks:
  *   - a mouse turns a card to face it, lifts it, and lets it go;
  *   - the keyboard lifts and lights whichever card holds focus;
- *   - a finger never gets a tilt;
+ *   - a finger gets a press that dips toward where it landed, and nothing
+ *     that follows it;
  *   - a reader who asked for reduced motion gets light, and nothing moves;
  *   - none of it moves anything else on the page.
  */
@@ -101,13 +102,34 @@ test("keyboard focus lifts and lights the card that holds it", async ({ page, br
   expect(await style(body, "transform")).toBe("none");
 });
 
-test("a touchscreen gets light and a press, never a tilt", async ({ page }) => {
+test("a touchscreen gets light and a press that dips toward the finger, never a tilt that follows it", async ({
+  page,
+}) => {
   await page.goto("/en");
   await ready(page);
   test.skip(await hasFinePointer(page), "this device has a pointer that can hover");
 
   expect(await page.locator(".d3").count()).toBeGreaterThanOrEqual(10);
   await expect(page.locator("[data-tilt]")).toHaveCount(0);
+
+  // A tap near the top right corner: the card lights and goes in toward it,
+  // top edge and right edge away, and comes back when the finger has gone.
+  const card = page.locator(".oc").first();
+  await centre(card);
+  const box = (await card.boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width - 12, box.y + 12);
+  const pressed = await card.evaluate((el) => ({
+    press: (el as HTMLElement).dataset.press,
+    rx: parseFloat((el as HTMLElement).style.getPropertyValue("--rx")),
+    ry: parseFloat((el as HTMLElement).style.getPropertyValue("--ry")),
+    transform: getComputedStyle(el).transform,
+  }));
+  expect(pressed.press).toBe("true");
+  expect(pressed.rx).toBeGreaterThan(0);
+  expect(pressed.ry).toBeGreaterThan(0);
+  expect(pressed.transform).not.toBe("none");
+  await expect(card).not.toHaveAttribute("data-press", /.*/);
+  await expect.poll(() => style(card, "transform")).toBe("none");
 
   // Nothing is held as a layer for a tilt that cannot happen.
   const promoted = await page.evaluate(

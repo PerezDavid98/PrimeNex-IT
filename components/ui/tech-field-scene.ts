@@ -29,7 +29,9 @@
  *
  *   - The pointer is a system of its own. Nodes within reach of it lean in,
  *     brighten and link to it, and the links between them run warm, so the
- *     network gathers round wherever the reader is looking.
+ *     network gathers round wherever the reader is looking. On a touch
+ *     screen the finger is that pointer for as long as it is on the glass,
+ *     scrolling included, and lets go when it lifts.
  *   - A click or a tap on the page (not on a control) sends a hexagonal wave
  *     out across the screen. Every node it passes lights, hubs ring, and data
  *     leaves the nodes it lights, so the network carries the touch onward.
@@ -676,9 +678,14 @@ export class TechField {
   }
 
   setPointer(x: number, y: number, active: boolean, px = -1, py = -1) {
-    if (!this.fine) return;
-    this.aimX = active ? clamp(x, -1, 1) : 0;
-    this.aimY = active ? clamp(y, -1, 1) : 0;
+    // A finger gathers the network as a mouse does, but only a fine pointer
+    // swings the camera: the volume is seeded for the narrower swing a touch
+    // screen gets, and a camera that lurches to wherever a scroll began is
+    // the page wobbling, not answering.
+    if (this.fine) {
+      this.aimX = active ? clamp(x, -1, 1) : 0;
+      this.aimY = active ? clamp(y, -1, 1) : 0;
+    }
     if (active && px >= 0 && py >= 0) {
       // Back after being away, it appears where it is rather than sliding in
       // from wherever it left.

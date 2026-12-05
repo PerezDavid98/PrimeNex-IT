@@ -22,7 +22,8 @@ import type { FieldEvent, FieldMessage, FieldView } from "./tech-field-scene";
  * It answers the reader, too, without ever being in the way: the canvas
  * takes no pointer events, so the page underneath keeps every click. The
  * page's own events are listened to, passively, and passed on: where a fine
- * pointer is (the network gathers round it), a click or a tap that lands on
+ * pointer is, or a finger while it touches the screen (the network gathers
+ * round either), a click or a tap that lands on
  * the page rather than on a control (a wave goes out from it), and the
  * scroll. Pointer and scroll are passed on at most once a frame, whatever
  * rate the mouse reports at.
@@ -204,7 +205,22 @@ function start(
       send(scroll);
       markHero();
     }
-    if (pointer) send(pointer);
+    if (pointer) {
+      send(pointer);
+      if (!fine && pointer.type === "pointer" && pointer.active) lightUnder(pointer.px, pointer.py);
+    }
+  };
+
+  /* On a touch screen the field is held well back behind the text, so a
+     network gathering at a third of its strength would barely be seen. Where
+     the finger is, the stylesheet lets more of it through (field.css): it is
+     under the reader's thumb, so it never sits behind what they are reading.
+     One style write a frame while touching, none otherwise. */
+  const lightUnder = (x = -1, y = -1) => {
+    if (x < 0 || y < 0) return;
+    canvas.style.setProperty("--fx", `${Math.round(x)}px`);
+    canvas.style.setProperty("--fy", `${Math.round(y)}px`);
+    if (canvas.dataset.touch !== "true") canvas.dataset.touch = "true";
   };
 
   /* While the hero still fills the screen, its right-hand side has no text on
@@ -238,10 +254,36 @@ function start(
       py: event.clientY,
     });
   };
-  const onPointerOut = (event: PointerEvent) => {
-    if (event.relatedTarget) return;
+  const letGo = () => {
     delete queued.pointer;
     send({ type: "pointer", x: 0, y: 0, active: false });
+    delete canvas.dataset.touch;
+  };
+  const onPointerOut = (event: PointerEvent) => {
+    if (event.relatedTarget) return;
+    letGo();
+  };
+
+  /* A finger has no hover, so the network gathers round it while it is on
+     the glass. Touch events rather than pointer events: the browser cancels
+     the pointer the moment the gesture becomes a scroll, and the scroll is
+     most of the time a reader spends touching this page. Passive, so they
+     never hold the scroll up; a second finger is a pinch, and lets go. */
+  const onTouch = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (!touch || event.touches.length > 1) return letGo();
+    if (!isLive()) return;
+    queue("pointer", {
+      type: "pointer",
+      x: 0,
+      y: 0,
+      active: true,
+      px: touch.clientX,
+      py: touch.clientY,
+    });
+  };
+  const onTouchEnd = (event: TouchEvent) => {
+    if (event.touches.length === 0) letGo();
   };
 
   /* A wave from wherever the page is touched, unless it was a control: those
@@ -292,6 +334,11 @@ function start(
   if (fine) {
     window.addEventListener("pointermove", onPointer, { passive: true });
     document.addEventListener("pointerout", onPointerOut, { passive: true });
+  } else {
+    document.addEventListener("touchstart", onTouch, { passive: true });
+    document.addEventListener("touchmove", onTouch, { passive: true });
+    document.addEventListener("touchend", onTouchEnd, { passive: true });
+    document.addEventListener("touchcancel", onTouchEnd, { passive: true });
   }
   document.addEventListener("pointerdown", onDown, { passive: true });
   document.addEventListener("pointerup", onUp, { passive: true });
@@ -304,7 +351,12 @@ function start(
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("pointermove", onPointer);
     document.removeEventListener("pointerout", onPointerOut);
+    document.removeEventListener("touchstart", onTouch);
+    document.removeEventListener("touchmove", onTouch);
+    document.removeEventListener("touchend", onTouchEnd);
+    document.removeEventListener("touchcancel", onTouchEnd);
     document.removeEventListener("pointerdown", onDown);
+    delete canvas.dataset.touch;
     document.removeEventListener("pointerup", onUp);
     document.removeEventListener("pointercancel", onCancel);
     if (flushFrame) window.cancelAnimationFrame(flushFrame);
