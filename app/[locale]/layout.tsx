@@ -56,7 +56,8 @@ export async function generateMetadata({
     authors: [{ name: site.name, url: site.url }],
     openGraph: {
       type: "website",
-      locale: localeMeta(locale).htmlLang,
+      locale: localeMeta(locale).og,
+      alternateLocale: localeCodes.filter((code) => code !== locale).map((code) => localeMeta(code).og),
       url,
       siteName: site.name,
       title: dict.meta.title,

@@ -282,3 +282,55 @@ test("the floating channel is WhatsApp alone, and points somewhere real", async 
     page.locator('a[href="https://www.linkedin.com/company/primenex-it"]'),
   ).not.toHaveCount(0);
 });
+
+test("the figures count up from zero every time they come into view", async ({ page }) => {
+  await page.goto("/es");
+  await page.evaluate(() => (document.documentElement.style.scrollBehavior = "auto"));
+  const figures = page.locator(".oc-stat__value");
+  await expect(figures).toHaveCount(8);
+
+  const arrive = () =>
+    figures.first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200));
+
+  await arrive();
+  await expect(figures.nth(1)).toHaveText("40+");
+  // Gone from the screen, it waits at zero; back on it, it counts again.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(figures.nth(1)).toHaveText("0+");
+  await arrive();
+  await expect(figures.nth(1)).toHaveText("40+");
+  // On a small phone the last row is still below the fold: it counts when
+  // it gets there, not before.
+  await figures.last().scrollIntoViewIfNeeded();
+  await expect(figures.last()).toHaveText("1");
+});
+
+test("the real figures are in the page itself, for crawlers and without script", async ({ request }) => {
+  const html = await (await request.get("/es")).text();
+  for (const figure of [">4<", ">40+<", ">7<"]) expect(html).toContain(figure);
+});
+
+test("under the orbit, the lit area's tools are named in text a phone can read", async ({ page }) => {
+  await page.goto("/es");
+  await page.locator(".orbit").scrollIntoViewIfNeeded();
+  const lit = page.locator('.stack__names-group[data-on="true"]');
+  await expect(lit).toHaveCount(1);
+  const first = lit.locator(".stack__name").first();
+  await expect(first).toBeVisible();
+  const size = await first.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(size).toBeGreaterThanOrEqual(13);
+});
+
+test("search engines and AI crawlers find what they read", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Allow: /");
+  expect(robots).toContain("Sitemap: https://www.primenexit.net/sitemap.xml");
+
+  const llms = await request.get("/llms.txt");
+  expect(llms.status()).toBe(200);
+  expect(llms.headers()["content-type"]).toContain("text/plain");
+  expect(await llms.text()).toContain("# PrimeNex IT");
+
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap.match(/<loc>/g)).toHaveLength(6);
+});

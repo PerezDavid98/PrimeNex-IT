@@ -1,6 +1,6 @@
-import { site } from "./content";
+import { site, whatsappHref } from "./content";
 import { getDictionary } from "./i18n/dictionaries";
-import { localeMeta, type Locale } from "./i18n/config";
+import { localeCodes, localeMeta, type Locale } from "./i18n/config";
 import { localeUrl } from "./i18n/seo";
 
 /**
@@ -33,6 +33,15 @@ export function buildSchema(locale: Locale) {
         image: `${url}/og.png`,
         email: site.email,
         telephone: site.phone,
+        /* WhatsApp is the way in: the same number, with the link a search
+           engine can offer as the contact action. */
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "sales",
+          telephone: site.phone,
+          email: site.email,
+          url: whatsappHref(dict.whatsapp.prefill),
+        },
         description: dict.about.mission,
         slogan: dict.meta.tagline,
         sameAs: [site.linkedin],
@@ -47,7 +56,14 @@ export function buildSchema(locale: Locale) {
           { "@type": "Place", name: "Latin America" },
           { "@type": "Country", name: "United States" },
         ],
-        knowsAbout: dict.capabilities.items.flatMap((item) => item.includes),
+        /* Every platform, language and practice the page names, once each. */
+        knowsAbout: [
+          ...new Set([
+            ...dict.services.groups.map((group) => group.tab),
+            ...dict.techStrip.groups.flatMap((group) => group.items),
+            ...dict.capabilities.items.flatMap((item) => item.includes),
+          ]),
+        ],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: dict.services.label,
@@ -71,7 +87,8 @@ export function buildSchema(locale: Locale) {
         "@id": siteId,
         url: site.url,
         name: site.name,
-        inLanguage: localeMeta(locale).htmlLang,
+        /* The site as a whole is in all six; each page says its own below. */
+        inLanguage: localeCodes.map((code) => localeMeta(code).htmlLang),
         publisher: { "@id": orgId },
       },
       {
@@ -83,6 +100,12 @@ export function buildSchema(locale: Locale) {
         about: { "@id": orgId },
         inLanguage: localeMeta(locale).htmlLang,
         description: dict.meta.description,
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: `${url}/og.png`,
+          width: 1200,
+          height: 630,
+        },
       },
     ],
   };
