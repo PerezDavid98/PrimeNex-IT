@@ -70,7 +70,16 @@ export async function generateMetadata({
       description: dict.meta.ogDescription,
       images: [card],
     },
-    icons: { icon: [{ url: "/mark.png", type: "image/png", sizes: "64x64" }] },
+    // The real mark, made from the logo by scripts/make-icons.mjs: the .ico
+    // carries 16, 32 and 48 for tabs and for Google, which asks for a
+    // multiple of 48; iOS takes its own, on the page's ground.
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+        { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      ],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
     alternates: {
       canonical: url,
       languages: alternateLanguages(),

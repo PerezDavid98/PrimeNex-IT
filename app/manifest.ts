@@ -13,8 +13,14 @@ export default function manifest(): MetadataRoute.Manifest {
     description: getDictionary(defaultLocale).meta.ogDescription,
     start_url: `/${defaultLocale}`,
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
-    icons: [{ src: "/mark.png", sizes: "64x64", type: "image/png" }],
+    // The page's own ground (layout.tsx's themeColor), so an installed copy
+    // opens dark like the site rather than on a white flash.
+    background_color: "#141518",
+    theme_color: "#141518",
+    icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
   };
 }

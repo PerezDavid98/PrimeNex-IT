@@ -64,16 +64,25 @@ export function LocaleSwitcher({
 
   return (
     <details ref={ref} className="lang">
-      <summary className="lang__trigger" aria-label={`${label}: ${current.label}. ${changeLabel}`}>
+      <summary className="lang__trigger">
         {/* Named in its own language wherever there is room for it, and by its
             code where there is not — "Português" is nine characters and pushes
             the header off a 320px screen. The full endonym is always in the
             open list and always in the accessible name.
 
             Never a flag: flags are countries, and no flag stands for a
-            language — Spanish is not Spain, and 中文 is not one country. */}
+            language — Spanish is not Spain, and 中文 is not one country.
+
+            Its name is built from what it shows, not laid over it: someone
+            steering by voice says the word on the button, so where the code
+            is what shows, the code is in the name too. */}
+        <span className="sr-only">{label}: </span>
         <span className="hidden min-[480px]:inline">{current.label}</span>
-        <span className="min-[480px]:hidden">{current.code.toUpperCase()}</span>
+        <span className="min-[480px]:hidden">
+          {current.code.toUpperCase()}
+          <span className="sr-only"> {current.label}</span>
+        </span>
+        <span className="sr-only">. {changeLabel}</span>
         <ChevronGlyph />
       </summary>
 

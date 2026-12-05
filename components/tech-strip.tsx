@@ -422,7 +422,7 @@ function Orbit({
       </svg>
       <span aria-hidden className="orbit__core">
         <span className="orbit__core-mark">
-          <Image src="/logo.png" unoptimized alt="" width={943} height={392} className="h-12 w-auto max-w-none" />
+          <Image src="/img/w/logo-mark.webp" unoptimized alt="" width={140} height={144} className="h-12 w-auto max-w-none" />
         </span>
       </span>
       {/* The names are the content: every one is in the list as text, read

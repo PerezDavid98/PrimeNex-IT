@@ -1,0 +1,63 @@
+# Every push to main builds the site and publishes it on Cloudflare, the way
+# Vercel used to: no one has to run anything by hand.
+#
+# It needs one repository secret, set once in GitHub under Settings >
+# Secrets and variables > Actions:
+#   CLOUDFLARE_API_TOKEN   a Cloudflare token made from the "Edit Cloudflare
+#                          Workers" template, limited to this account and to
+#                          the primenexit.net zone (Workers Routes: Edit).
+# and, optionally, CLOUDFLARE_ACCOUNT_ID, which saves Wrangler looking it up.
+#
+# Until the token is there, the site is still built on every push (so a
+# broken build shows up here), and the publish step says what is missing.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One publish at a time, in order: a later push never lands under an earlier one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish to Cloudflare
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || unset CLOUDFLARE_ACCOUNT_ID
+          npx wrangler deploy
+
+      - name: Tell search engines what changed (IndexNow)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: node scripts/indexnow.mjs
+
+      - name: Publishing is not set up yet
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::warning title=Not published::The build passed, but CLOUDFLARE_API_TOKEN is not set in Settings > Secrets and variables > Actions, so nothing was published."
