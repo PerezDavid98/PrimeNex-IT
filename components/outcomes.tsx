@@ -19,18 +19,34 @@ import { CountUp } from "./ui/count-up";
  * decoration and are hidden from assistive technology, and they hold still
  * for a reader who asked for reduced motion.
  */
-export function Outcomes({ outcomes }: { outcomes: Dictionary["outcomes"] }) {
+type Counted = keyof Dictionary["outcomes"]["counted"];
+
+export function Outcomes({
+  outcomes,
+  counts,
+}: {
+  outcomes: Dictionary["outcomes"];
+  /** Figures counted from what the page itself lists (service lines,
+      capabilities, the companies under "who we work with", the
+      certification), so they can never drift from it. */
+  counts: Record<Counted, number>;
+}) {
+  const counted = (Object.keys(outcomes.counted) as Counted[])
+    .filter((key) => counts[key] > 0)
+    .map((key) => ({ value: String(counts[key]), label: outcomes.counted[key] }));
+  const stats = [...outcomes.stats, ...counted];
+
   return (
     <section data-nav="services" className="bg-band py-16 md:py-24">
       <div className="shell">
         <h2 className="t-h2 max-w-[24ch]">{outcomes.title}</h2>
 
-        {/* The figures first: four numbers the reader can take in at a
-            glance, each counting up as it arrives. */}
+        {/* The figures first: numbers the reader can take in at a glance,
+            each counting up from zero every time it comes into view. */}
         <ul className="oc-stats mt-10 md:mt-12">
-          {outcomes.stats.map((stat) => (
+          {stats.map((stat, i) => (
             <li key={stat.label} className="oc-stat">
-              <CountUp value={stat.value} className="oc-stat__value t-fig" />
+              <CountUp value={stat.value} delay={(i % 4) * 90} className="oc-stat__value t-fig" />
               <span className="oc-stat__label">{stat.label}</span>
             </li>
           ))}

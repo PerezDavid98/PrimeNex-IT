@@ -50,7 +50,7 @@ export function Hero({
 
       <PointerLight className="lit absolute inset-0" />
 
-      <div className="shell relative z-10 pt-28 pb-16 md:pt-36 md:pb-20">
+      <div className="shell relative z-10 pt-28 pb-8 md:pt-36 md:pb-20">
         <div /* Lighter padding on a phone: the panel's own inset was taking 56px
               off the headline's measure and pushing four of the six languages
               to a fifth line. */

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "PrimeNex IT | Dynamics 365、Salesforce 与 ERP 咨询",
-    "description": "来自哥斯达黎加卡塔戈的 ERP 与 CRM 咨询服务。Microsoft Dynamics 365（F&O、Business Central、Customer Engagement）、Salesforce Service Cloud、Oracle NetSuite，以及运行于其上的财务与供应链流程。",
+    "description": "来自哥斯达黎加卡塔戈的 ERP 与 CRM 咨询：为财务和供应链提供 Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成。",
     "ogDescription": "Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成，具备真正的财务与供应链流程深度。近岸交付，源自哥斯达黎加。",
     "tagline": "面向财务与供应链的 ERP 与 CRM 咨询"
   },
@@ -421,7 +421,13 @@
         "value": "1",
         "label": "位负责人，端到端"
       }
-    ]
+    ],
+    "counted": {
+      "services": "项核心服务",
+      "capabilities": "项技术能力",
+      "companies": "家合作企业",
+      "certifications": "项微软认证"
+    }
   },
   "partners": {
     "title": "我们与谁合作",

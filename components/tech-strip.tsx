@@ -527,6 +527,28 @@ export function TechStrip({ tech }: { tech: Dictionary["techStrip"] }) {
               </span>
             ) : null}
           </p>
+          {/* The lit area's names, readable: on a phone the marks are too
+              small to tell apart. Every area is stacked in one cell, so the
+              box keeps the tallest area's height and nothing below it moves
+              as the areas turn. Hidden from assistive technology: the
+              orbit's own list already carries every name. */}
+          <div aria-hidden className="stack__names">
+            {tech.groups.map((g, k) => (
+              <ul
+                key={g.label}
+                data-on={(focusGroup ?? 0) === k ? "true" : undefined}
+                className="stack__names-group"
+              >
+                {g.items.map((item, i) => (
+                  <li key={item} className="stack__name" style={{ "--i": i } as CSSProperties}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={logoFor(item).src} alt="" width={18} height={18} loading="lazy" decoding="async" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
         </div>
       </div>
     </section>

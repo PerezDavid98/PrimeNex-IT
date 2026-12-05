@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "PrimeNex IT | Consultoria em Dynamics 365, Salesforce e ERP",
-    "description": "Consultoria ERP e CRM de Cartago, Costa Rica. Microsoft Dynamics 365 (F&O, Business Central, Customer Engagement), Salesforce Service Cloud, Oracle NetSuite e os processos de finanças e cadeia de suprimentos que rodam sobre eles.",
+    "description": "Consultoria ERP e CRM em Cartago, Costa Rica: implementação, suporte e integração de Dynamics 365, Salesforce e NetSuite para finanças e cadeia de suprimentos.",
     "ogDescription": "Implementação, suporte e integração de Dynamics 365, Salesforce e NetSuite, com profundidade real em processos de finanças e cadeia de suprimentos. Nearshore da Costa Rica.",
     "tagline": "Consultoria ERP e CRM para finanças e cadeia de suprimentos"
   },
@@ -421,7 +421,13 @@
         "value": "1",
         "label": "responsável de ponta a ponta"
       }
-    ]
+    ],
+    "counted": {
+      "services": "linhas de serviço",
+      "capabilities": "capacidades técnicas",
+      "companies": "empresas com que trabalhamos",
+      "certifications": "certificação Microsoft"
+    }
   },
   "partners": {
     "title": "Com quem trabalhamos",

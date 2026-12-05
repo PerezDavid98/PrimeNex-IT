@@ -11,12 +11,12 @@
  * reaches readers in the mainland, Singapore and Malaysia alike.
  */
 export const locales = [
-  { code: "en", label: "English", htmlLang: "en", hreflang: "en", dir: "ltr" },
-  { code: "es", label: "Español", htmlLang: "es", hreflang: "es", dir: "ltr" },
-  { code: "de", label: "Deutsch", htmlLang: "de", hreflang: "de", dir: "ltr" },
-  { code: "fr", label: "Français", htmlLang: "fr", hreflang: "fr", dir: "ltr" },
-  { code: "pt", label: "Português", htmlLang: "pt-BR", hreflang: "pt", dir: "ltr" },
-  { code: "zh", label: "中文", htmlLang: "zh-Hans", hreflang: "zh-Hans", dir: "ltr" },
+  { code: "en", label: "English", htmlLang: "en", hreflang: "en", og: "en_US", dir: "ltr" },
+  { code: "es", label: "Español", htmlLang: "es", hreflang: "es", og: "es_LA", dir: "ltr" },
+  { code: "de", label: "Deutsch", htmlLang: "de", hreflang: "de", og: "de_DE", dir: "ltr" },
+  { code: "fr", label: "Français", htmlLang: "fr", hreflang: "fr", og: "fr_FR", dir: "ltr" },
+  { code: "pt", label: "Português", htmlLang: "pt-BR", hreflang: "pt", og: "pt_BR", dir: "ltr" },
+  { code: "zh", label: "中文", htmlLang: "zh-Hans", hreflang: "zh-Hans", og: "zh_CN", dir: "ltr" },
 ] as const;
 
 export type Locale = (typeof locales)[number]["code"];

@@ -130,6 +130,33 @@
     .stmt .stmt__text { font-size: 1.0625rem; line-height: 1.45; }
   }
 
+  /* Upright phone: as the stories. The pin is the screen under the
+     header and the frame takes what the sentence leaves, capped. */
+  @media (prefers-reduced-motion: no-preference) and (orientation: portrait) and (max-width: 1023px) {
+    .stmt__pin {
+      height: calc(100svh - var(--pin-top));
+      /* Clear of the WhatsApp button, which floats over the corner. */
+      padding-bottom: 5rem;
+    }
+
+    .stmt__grid {
+      grid-template-rows: minmax(11.5rem, 28rem) auto auto;
+      height: 100%;
+      /* safe: when the words alone overflow a small screen, they keep
+         their top in view rather than spilling over both edges. */
+      align-content: start;
+      align-content: safe center;
+    }
+
+    /* Two classes: the base height further down would win otherwise. */
+    .stmt__stage .stmt__tilt { height: 100%; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (orientation: portrait) and (min-width: 768px) and (max-width: 1023px) {
+    .stmt__grid { grid-template-rows: minmax(14rem, 34rem) auto auto; }
+  }
+
+
   /* ----------------------------------------------------------
      THE SENTENCE
      ---------------------------------------------------------- */

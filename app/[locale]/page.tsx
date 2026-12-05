@@ -48,7 +48,15 @@ export default async function Home({
         <Partners partners={dict.partners} />
         <Statement statement={dict.statement} />
         <Services services={dict.services} />
-        <Outcomes outcomes={dict.outcomes} />
+        <Outcomes
+          outcomes={dict.outcomes}
+          counts={{
+            services: dict.services.groups.length,
+            capabilities: dict.capabilities.items.length,
+            companies: dict.partners.companies.length,
+            certifications: dict.partners.certName ? 1 : 0,
+          }}
+        />
         <Capabilities capabilities={dict.capabilities} />
         <About about={dict.about} />
         {/* Every platform and tool, last: the close of the page before the

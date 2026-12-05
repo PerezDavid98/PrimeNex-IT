@@ -378,8 +378,9 @@
 
   .oc-grid > * { height: 100%; }
 
-  /* THE FIGURES. Four numbers in one band of glass, divided by
-     hairlines, each a large lit figure over a short label. */
+  /* THE FIGURES. Eight numbers in one band of glass, divided by
+     hairlines, each a large lit figure over a short label: two to a
+     row on a phone, four on a wide screen. */
   .oc-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -413,9 +414,10 @@
   .oc-stat:nth-child(odd) { border-left: 0; }
 
   @media (min-width: 900px) {
-    .oc-stat { border-top: 0; padding: 1.75rem 1.75rem 2rem; }
+    .oc-stat { padding: 1.75rem 1.75rem 2rem; }
+    .oc-stat:nth-child(-n + 4) { border-top: 0; }
     .oc-stat:nth-child(odd) { border-left: 1px solid rgb(255 255 255 / 0.08); }
-    .oc-stat:first-child { border-left: 0; }
+    .oc-stat:nth-child(4n + 1) { border-left: 0; }
   }
 
   .oc-stat__value {

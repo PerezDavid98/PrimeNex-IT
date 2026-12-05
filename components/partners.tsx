@@ -24,7 +24,7 @@ import { Tilt } from "./ui/tilt";
  */
 export function Partners({ partners }: { partners: Dictionary["partners"] }) {
   return (
-    <section className="night relative py-16 md:py-20">
+    <section className="night relative pt-10 pb-16 md:py-20">
       <div className="shell">
         <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1fr_22rem] lg:items-center">
           <div>

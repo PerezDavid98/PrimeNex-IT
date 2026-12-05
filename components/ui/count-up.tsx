@@ -3,14 +3,25 @@
 import { useEffect, useRef } from "react";
 
 /**
- * A figure that counts up to itself the first time it comes into view.
+ * A figure that counts up to itself every time it comes into view.
  *
  * The server sends the final figure, so it is right without script and for
- * every crawler. On the client, a figure still below the fold is set to zero
- * before it can be seen and counts up when it arrives; one already on screen
- * is left alone. Reduced motion: the figure, still.
+ * every crawler. On the client the figure waits at zero, counts up once a
+ * third of it is on screen, and goes back to zero only once it has left the
+ * screen entirely, so scrolling back past it counts it again and a figure
+ * that is on screen never changes under the reader. Reduced motion: the
+ * figure, still.
  */
-export function CountUp({ value, className = "" }: { value: string; className?: string }) {
+export function CountUp({
+  value,
+  delay = 0,
+  className = "",
+}: {
+  value: string;
+  /** ms before this figure starts, to stagger a row. */
+  delay?: number;
+  className?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -18,36 +29,63 @@ export function CountUp({ value, className = "" }: { value: string; className?: 
     const match = /^(\D*)(\d+)(.*)$/.exec(value);
     if (!el || !match) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const box = el.getBoundingClientRect();
-    if (box.top < window.innerHeight && box.bottom > 0) return;
 
     const [, before, digits, after] = match;
     const target = Number(digits);
-    el.textContent = `${before}0${after}`;
+    const show = (n: number) => {
+      el.textContent = `${before}${n}${after}`;
+    };
+
     let raf = 0;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
+    let timer = 0;
+    let counted = false;
+
+    const stop = () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      raf = 0;
+      timer = 0;
+    };
+
+    const count = () => {
+      stop();
+      show(0);
+      timer = window.setTimeout(() => {
         const start = performance.now();
         const duration = 1100 + Math.min(900, target * 12);
         const frame = (now: number) => {
           const p = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = `${before}${Math.round(target * eased)}${after}`;
-          if (p < 1) raf = window.requestAnimationFrame(frame);
+          show(Math.round(target * (1 - Math.pow(1 - p, 3))));
+          raf = p < 1 ? window.requestAnimationFrame(frame) : 0;
         };
         raf = window.requestAnimationFrame(frame);
+      }, delay);
+    };
+
+    show(0);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.35) {
+          if (!counted) {
+            counted = true;
+            count();
+          }
+        } else if (!entry.isIntersecting) {
+          counted = false;
+          stop();
+          show(0);
+        }
       },
-      { threshold: 0.6 },
+      { threshold: [0, 0.35] },
     );
     observer.observe(el);
+
     return () => {
       observer.disconnect();
-      if (raf) window.cancelAnimationFrame(raf);
+      stop();
       el.textContent = value;
     };
-  }, [value]);
+  }, [value, delay]);
 
   return (
     <span ref={ref} className={className}>
