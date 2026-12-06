@@ -390,7 +390,16 @@ async function finger(page: Page, type: "touchstart" | "touchmove" | "touchend",
     ([kind, cx, cy]) => {
       if (typeof Touch !== "function") return false;
       const target = document.elementFromPoint(cx as number, cy as number) ?? document.body;
-      const touch = new Touch({ identifier: 1, target, clientX: cx as number, clientY: cy as number });
+      /* WebKit carries Touch as a function and then refuses to construct
+         one: there a touch comes from document.createTouch or from the
+         device itself, never from the page. Which is what this guard was
+         always for, so it catches that too. */
+      let touch: Touch;
+      try {
+        touch = new Touch({ identifier: 1, target, clientX: cx as number, clientY: cy as number });
+      } catch {
+        return false;
+      }
       const touches = kind === "touchend" ? [] : [touch];
       target.dispatchEvent(
         new TouchEvent(kind as string, { bubbles: true, touches, targetTouches: touches, changedTouches: [touch] }),
