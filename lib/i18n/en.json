@@ -460,8 +460,7 @@
       "phone": "Phone",
       "linkedin": "LinkedIn"
     },
-    "whatsappCta": "Message us on WhatsApp",
-    "whatsappNote": "One tap and you're talking to the engineer. No forms, no tickets."
+    "whatsappCta": "Message us on WhatsApp"
   },
   "footer": {
     "readyLabel": "Let's talk about your project",

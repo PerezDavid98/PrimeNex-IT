@@ -460,8 +460,7 @@
       "phone": "电话",
       "linkedin": "LinkedIn"
     },
-    "whatsappCta": "用 WhatsApp 联系我们",
-    "whatsappNote": "轻点一下，直接与工程师对话。无需表单，无需工单。"
+    "whatsappCta": "用 WhatsApp 联系我们"
   },
   "footer": {
     "readyLabel": "聊聊您的项目",

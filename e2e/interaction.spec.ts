@@ -227,21 +227,35 @@ test("resting the pointer on an objective opens it, and the panel never moves", 
 
   /* The page scrolls smoothly, so the box has to be read once the scroll
      has finished: asking for it mid-glide reports the stage a pixel from
-     where it comes to rest, and the hover below then looks like a shift. */
+     where it comes to rest, and the hover below then looks like a shift.
+
+     Read from the page rather than through boundingBox(), which answers
+     null whenever the harness decides an element is not visible yet and
+     leaves nothing to compare, and read in the page's own coordinates:
+     hovering the fifth tab scrolls it into reach, and a position measured
+     from the top of the window would count that scroll as the panel
+     moving. The question is whether it moves on the page. */
   const stage = page.locator("#about .obj-stage");
   await stage.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
   );
-  const before = await stage.boundingBox();
+  const box = () =>
+    stage.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { height: Math.round(rect.height), y: Math.round(rect.y + window.scrollY) };
+    });
+  /* And measured once there is something to measure: under six device
+     projects at once the panel can still be laying itself out when the
+     first read lands, and nought equals nought however the hover goes. */
+  await expect.poll(async () => (await box()).height).toBeGreaterThan(0);
+  const before = await box();
 
   const tabs = page.locator("#about [role=tab]");
   await tabs.nth(4).hover();
   await expect(tabs.nth(4)).toHaveAttribute("aria-selected", "true");
 
-  const after = await stage.boundingBox();
-  expect(Math.round(after!.height)).toBe(Math.round(before!.height));
-  expect(Math.round(after!.y)).toBe(Math.round(before!.y));
+  expect(await box()).toEqual(before);
 });
 
 /**

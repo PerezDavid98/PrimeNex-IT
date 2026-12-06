@@ -107,3 +107,30 @@ test("the footer leads to the four pages, not to four anchors", async ({ page })
   }
   await expect(page.locator('footer a[href^="#"]')).toHaveCount(0);
 });
+
+test("the WhatsApp button is one line in every language, and says it alone", async ({ page }) => {
+  for (const locale of localeCodes) {
+    await page.goto(pathFor("contact", locale));
+    await page.evaluate(() => document.fonts.ready);
+
+    // As tall as one line of itself, which is what one line means. Asked
+    // of the box rather than of the line count, because WebKit hands back
+    // no line boxes at all for a flex item.
+    const label = page.locator(".wa-cta__label");
+    const lines = await label.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.3;
+      return el.getBoundingClientRect().height / line;
+    });
+    expect(lines, `${locale}: the label broke across lines`).toBeLessThan(1.5);
+
+    // And it is one line because it fits, not because the end was cut off.
+    const fits = await page
+      .locator(".wa-cta")
+      .evaluate((el) => el.scrollWidth <= Math.ceil(el.clientWidth) + 1);
+    expect(fits, `${locale}: the label overflows the button`).toBe(true);
+
+    // Nothing under it explaining what a green WhatsApp button does.
+    await expect(page.locator(".wa-cta").locator("xpath=../following-sibling::p")).toHaveCount(0);
+  }
+});

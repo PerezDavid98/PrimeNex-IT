@@ -66,7 +66,7 @@ export function Contact({
                 <span className="wa-cta__glyph">
                   <WhatsAppGlyph className="h-[1.0625rem] w-[1.0625rem]" />
                 </span>
-                {contact.whatsappCta}
+                <span className="wa-cta__label">{contact.whatsappCta}</span>
                 {/* The typing indicator, which only runs while the pointer is on
                     the bubble. Decoration, and marked as such: a screen reader
                     announcing three dots would be announcing nothing. */}
@@ -77,7 +77,6 @@ export function Contact({
                 </span>
               </a>
             </div>
-            <p className="t-body mt-5">{contact.whatsappNote}</p>
           </div>
 
           {/* Everything else, as a card of entries. */}
