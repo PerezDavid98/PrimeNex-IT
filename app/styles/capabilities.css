@@ -441,6 +441,12 @@
     .cap__deck {
       position: relative;
       display: flex;
+      /* Each card is its own height. Stretched, the shortest area, which
+         has three tools in it, was a bordered box with eight centimetres of
+         nothing under them. The track still stands as tall as the tallest
+         card, so the dots under it do not move as you swipe: the spare room
+         is outside the card now, where it reads as air. */
+      align-items: start;
       gap: 0.75rem;
       margin-top: clamp(1.25rem, 4vw, 1.75rem);
       margin-inline: calc(-1 * var(--gutter));
