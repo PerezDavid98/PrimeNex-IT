@@ -134,3 +134,36 @@ test("the WhatsApp button is one line in every language, and says it alone", asy
     await expect(page.locator(".wa-cta").locator("xpath=../following-sibling::p")).toHaveCount(0);
   }
 });
+
+test("the share card is stamped, so a new card is a new address", async ({ page, request }) => {
+  // WhatsApp and the rest keep the first copy they fetched and offer no way
+  // to clear it. The stamp is the card's own contents, so a redrawn card
+  // arrives at an address none of them has seen.
+  const stamps = new Set<string>();
+
+  for (const locale of localeCodes) {
+    await page.goto(pathFor("home", locale));
+    const card = await page
+      .locator('meta[property="og:image"]')
+      .getAttribute("content");
+
+    expect(card, `${locale}: no card`).toMatch(
+      new RegExp(`^https://www\\.primenexit\\.net/${locale}/og\\.png\\?v=[a-z0-9]{6}$`),
+    );
+    stamps.add(card!.split("=")[1]);
+
+    // Every page of a locale points at the same card, or the stamp means
+    // nothing.
+    await page.goto(pathFor("contact", locale));
+    expect(await page.locator('meta[property="og:image"]').getAttribute("content")).toBe(card);
+
+    // And the address answers with the card itself.
+    const image = await request.get(card!.replace("https://www.primenexit.net", ""));
+    expect(image.status(), `${locale}: the card did not answer`).toBe(200);
+    expect(image.headers()["content-type"]).toContain("image/png");
+  }
+
+  // Six languages, six cards, six stamps: a shared stamp would mean one
+  // language's card quietly replacing another's in a cache.
+  expect(stamps.size).toBe(localeCodes.length);
+});

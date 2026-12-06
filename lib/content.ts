@@ -33,3 +33,38 @@ export function whatsappHref(prefill: string): string {
 /** Section indices, shared by the nav, the headings and the service tabs. */
 export const SECTION_IDS = ["services", "capabilities", "about", "contact"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
+
+/**
+ * The share card's address, with a stamp on it.
+ *
+ * WhatsApp, LinkedIn and the rest keep a copy of whatever they fetched the
+ * first time somebody sent the link, and none of them offers a way to clear
+ * it. So when the card is redrawn, the old one goes on being shown for as
+ * long as that copy lives, and the only thing that reliably reaches a reader
+ * is a URL the service has never seen.
+ *
+ * The stamp is the card's own contents, folded into six characters: it
+ * changes when the card changes and not when anything else does, so a
+ * redeploy that touches nothing here keeps the copy that is already out
+ * there. OG_DESIGN is for when the drawing changes but the words do not.
+ */
+const OG_DESIGN = "2";
+
+function stamp(...parts: string[]): string {
+  /* FNV-1a. Not a security hash: a short, stable fingerprint of the words
+     the card prints, and it has to agree between the build and the page. */
+  let h = 0x811c9dc5;
+  for (const char of parts.join("\u0000")) {
+    h ^= char.codePointAt(0)!;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36).padStart(6, "0").slice(-6);
+}
+
+export function ogImageUrl(
+  locale: string,
+  card: { headline: string; kicker: string; tagline: string; practices: readonly string[] },
+): string {
+  const rev = stamp(OG_DESIGN, card.headline, card.kicker, card.tagline, ...card.practices);
+  return `/${locale}/og.png?v=${rev}`;
+}

@@ -4,7 +4,7 @@ import { isLocale, localeCodes, localeMeta, type Locale } from "@/lib/i18n/confi
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { alternateLanguages, pageUrl } from "@/lib/i18n/seo";
 import { PAGE_KEYS, pageOfSlug, pathFor, slugFor } from "@/lib/routes";
-import { site, whatsappHref } from "@/lib/content";
+import { ogImageUrl, site, whatsappHref } from "@/lib/content";
 import { buildPageSchema } from "@/lib/schema";
 import { Services } from "@/components/services";
 import { Outcomes } from "@/components/outcomes";
@@ -48,7 +48,12 @@ export async function generateMetadata({
   const { title, description } = dict.meta.pages[key];
   const url = pageUrl(key, locale);
   const card = {
-    url: `/${locale}/og.png`,
+    url: ogImageUrl(locale, {
+      headline: dict.hero.headline,
+      kicker: dict.hero.kicker,
+      tagline: dict.meta.tagline,
+      practices: dict.practiceIndex,
+    }),
     width: 1200,
     height: 630,
     type: "image/png",
