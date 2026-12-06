@@ -36,12 +36,14 @@ export function buildSiteSchema(locale: Locale) {
         },
         image: `${url}/og.png`,
         telephone: site.phone,
+        email: site.email,
         /* WhatsApp is the way in: the same number, with the link a search
            engine can offer as the contact action. */
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "sales",
           telephone: site.phone,
+          email: site.email,
           url: whatsappHref(dict.whatsapp.prefill),
         },
         description: dict.about.mission,

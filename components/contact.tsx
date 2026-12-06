@@ -30,16 +30,20 @@ export function Contact({
   whatsappLabel: string;
   lead?: boolean;
 }) {
-  /* Two rows, and both of them reach a person.
+  /* Three rows, and every one of them reaches a person.
 
-     No email: the company has no mailbox of its own yet, and a dead address
-     on a contact card costs more than a missing one. No office row either.
-     A city on a contact card invites the reader to weigh the company by
-     where it sits, and the work is remote in any case; the address stays in
-     the structured data, which is where a search engine wants it and where
-     a visitor never looks. */
+     The mailbox is real now: info@primenexit.net is routed to a mailbox
+     that is read, so the row is back. It was off the card while the company
+     had no address of its own, because a contact row that bounces costs
+     more than a missing one.
+
+     No office row, though. A city on a contact card invites the reader to
+     weigh the company by where it sits, and the work is remote in any case;
+     the address stays in the structured data, which is where a search
+     engine wants it and where a visitor never looks. */
   const rows = [
     { label: contact.rows.phone, value: site.phone, href: `tel:${site.phoneHref}` },
+    { label: contact.rows.email, value: site.email, href: `mailto:${site.email}` },
     { label: contact.rows.linkedin, value: "primenex-it", href: site.linkedin, external: true },
   ];
 

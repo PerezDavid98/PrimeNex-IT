@@ -86,6 +86,14 @@ export function SiteFooter({
               </li>
               <li>
                 <a
+                  href={`mailto:${site.email}`}
+                  className="link-night inline-flex min-h-11 min-w-11 items-center [overflow-wrap:anywhere]"
+                >
+                  {site.email}
+                </a>
+              </li>
+              <li>
+                <a
                   href={site.linkedin}
                   target="_blank"
                   rel="noreferrer"

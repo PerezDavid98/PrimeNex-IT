@@ -274,11 +274,36 @@ test("contact is one WhatsApp action, with no form left behind", async ({ page }
   await expect(cta).toHaveCount(1);
   await expect(cta).toContainText("WhatsApp");
 
-  // Phone and LinkedIn remain reachable as direct links. There is no email
-  // row: the company has no business mailbox yet, and a link to one that
-  // bounces costs more than the row was worth.
-  await expect(page.locator('#contact a[href^="mailto:"]')).toHaveCount(0);
+  // Phone, email and LinkedIn remain reachable as direct links. One
+  // address, and the one that is actually routed to a mailbox: a second
+  // spelling of it is a second thing to keep alive.
   await expect(page.locator('#contact a[href^="tel:"]')).toHaveCount(1);
+  const mail = page.locator('#contact a[href^="mailto:"]');
+  await expect(mail).toHaveCount(1);
+  await expect(mail).toHaveAttribute("href", "mailto:info@primenexit.net");
+  await expect(mail).toHaveText("info@primenexit.net");
+});
+
+test("the address is one address, wherever the site gives it", async ({ page, request }) => {
+  // The card, the footer and the structured data all read it from the same
+  // constant, so this fails the moment one of them is edited by hand.
+  await page.goto(CONTACT);
+  await expect(page.locator('footer a[href="mailto:info@primenexit.net"]')).toHaveCount(1);
+
+  // A page carries more than one block of structured data: the site's own,
+  // written once by the layout, and the page's. The company is in the first.
+  const org = await page.evaluate(() => {
+    const blocks = [...document.querySelectorAll('script[type="application/ld+json"]')]
+      .flatMap((el) => {
+        const parsed = JSON.parse(el.textContent ?? "{}");
+        return parsed["@graph"] ?? [parsed];
+      });
+    return blocks.find((node) => [node["@type"]].flat().includes("Organization"));
+  });
+  expect(org.email).toBe("info@primenexit.net");
+  expect(org.contactPoint.email).toBe("info@primenexit.net");
+
+  expect(await (await request.get("/llms.txt")).text()).toContain("info@primenexit.net");
 });
 
 test("the contact endpoint is gone with the form", async ({ request }) => {

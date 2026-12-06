@@ -11,6 +11,7 @@ export const site = {
   location: "Cartago, Costa Rica",
   phone: "+506 6485-7076",
   phoneHref: "+50664857076",
+  email: "info@primenexit.net",
   linkedin: "https://www.linkedin.com/company/primenex-it",
   instagram: "https://www.instagram.com",
   facebook: "https://www.facebook.com",

@@ -35,6 +35,7 @@ export function GET() {
     "## Contact",
     `- WhatsApp: ${whatsappHref(en.whatsapp.prefill)}`,
     `- Phone: ${site.phone}`,
+    `- Email: ${site.email}`,
     `- LinkedIn: ${site.linkedin}`,
     `- Location: ${site.location}`,
     "",

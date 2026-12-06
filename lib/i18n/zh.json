@@ -476,6 +476,7 @@
     "rows": {
       "whatsapp": "WhatsApp",
       "phone": "电话",
+      "email": "邮箱",
       "linkedin": "LinkedIn"
     },
     "whatsappCta": "用 WhatsApp 联系我们"

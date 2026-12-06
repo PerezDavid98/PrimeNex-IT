@@ -476,6 +476,7 @@
     "rows": {
       "whatsapp": "WhatsApp",
       "phone": "Phone",
+      "email": "Email",
       "linkedin": "LinkedIn"
     },
     "whatsappCta": "Message us on WhatsApp"
