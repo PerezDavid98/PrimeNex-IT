@@ -31,7 +31,6 @@ export function buildSchema(locale: Locale) {
           height: 392,
         },
         image: `${url}/og.png`,
-        email: site.email,
         telephone: site.phone,
         /* WhatsApp is the way in: the same number, with the link a search
            engine can offer as the contact action. */
@@ -39,7 +38,6 @@ export function buildSchema(locale: Locale) {
           "@type": "ContactPoint",
           contactType: "sales",
           telephone: site.phone,
-          email: site.email,
           url: whatsappHref(dict.whatsapp.prefill),
         },
         description: dict.about.mission,

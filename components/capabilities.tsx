@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { STACK_LOGOS } from "@/lib/stack-logos";
 
@@ -14,11 +14,19 @@ import { STACK_LOGOS } from "@/lib/stack-logos";
  * about whether anyone here can write an Azure Function, and the list of
  * named tools says it outright.
  *
- * All seven panels are in the document; the closed ones are `hidden`, which
- * keeps every tool in the HTML for a crawler and out of the accessibility
- * tree for a screen reader. It is a real vertical tab list: the arrow keys
- * walk it, Home and End jump, and the open tab is the only one in the tab
- * order.
+ * All seven panels are in the document at every width, so every tool reaches
+ * a crawler. On a wide screen the closed ones are taken out by CSS, which also
+ * takes them out of the accessibility tree, and the column beside them is a
+ * real vertical tab list: the arrow keys walk it, Home and End jump, and the
+ * open tab is the only one in the tab order.
+ *
+ * On a phone the same markup is a deck. Seven named areas in a column, each
+ * one opening a panel somewhere below it, asked the reader to hold the link
+ * between the thing they pressed and the thing that changed; the two were
+ * rarely on the screen together, so pressing an area looked like it did
+ * nothing. The panels become cards you swipe through instead, one at a time,
+ * each carrying the name of its own area, with dots under them for where you
+ * are. Nothing to connect, because there is only ever one thing to read.
  */
 
 /** The areas with a mark of their own. The rest are drawn, by position,
@@ -42,10 +50,68 @@ export function Capabilities({
   const total = items.length;
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const deck = useRef<HTMLDivElement | null>(null);
+  /* Set while the deck is being scrolled by a press on a dot, so the scroll
+     it produces does not read back as the reader having swiped. */
+  const driving = useRef(0);
 
   const open = useCallback((i: number) => {
     setActive(i);
     tabs.current[i]?.focus();
+  }, []);
+
+  /** A press on a dot brings its card over, on a phone. */
+  const show = useCallback((i: number) => {
+    setActive(i);
+    const node = deck.current;
+    const slide = node?.children[i] as HTMLElement | undefined;
+    if (!node || !slide || node.scrollWidth <= node.clientWidth) return;
+    window.clearTimeout(driving.current);
+    driving.current = window.setTimeout(() => {
+      driving.current = 0;
+    }, 600);
+    /* Offsets are measured from the deck's padding box, and the track is
+       padded to the page gutter, so the first card's own offset is what has
+       to come off the target. */
+    const first = node.firstElementChild as HTMLElement;
+    node.scrollTo({ left: slide.offsetLeft - first.offsetLeft, behavior: "smooth" });
+  }, []);
+
+  /* A swipe moves the dots. The card nearest the middle of the deck is the
+     one being read, which is true whichever way the finger went and however
+     far short of a full card it stopped. */
+  useEffect(() => {
+    const node = deck.current;
+    if (!node) return;
+
+    let frame = 0;
+    const onScroll = () => {
+      if (driving.current) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (node.scrollWidth <= node.clientWidth) return;
+        const rect = node.getBoundingClientRect();
+        const middle = rect.left + rect.width / 2;
+        let nearest = 0;
+        let best = Infinity;
+        for (const [i, slide] of [...node.children].entries()) {
+          const box = slide.getBoundingClientRect();
+          const gap = Math.abs(box.left + box.width / 2 - middle);
+          if (gap < best) {
+            best = gap;
+            nearest = i;
+          }
+        }
+        setActive(nearest);
+      });
+    };
+
+    node.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(driving.current);
+      node.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -90,7 +156,7 @@ export function Capabilities({
                   ref={(node) => {
                     tabs.current[i] = node;
                   }}
-                  onClick={() => setActive(i)}
+                  onClick={() => show(i)}
                   className="cap__tab"
                 >
                   <AreaMark index={i} />
@@ -105,45 +171,47 @@ export function Capabilities({
             <h2 className="t-h2 cap__title">{capabilities.title}</h2>
             <p className="cap__lede">{capabilities.lede}</p>
 
-            {items.map((item, i) => (
-              <div
-                key={item.title}
-                role="tabpanel"
-                id={`capabilities-panel-${i}`}
-                aria-labelledby={`capabilities-tab-${i}`}
-                hidden={i !== active}
-                className="cap__panel"
-              >
-                <h3 className="cap__area">
-                  {item.title}
-                  <span className="cap__area-caption">{item.caption}</span>
-                </h3>
+            <div className="cap__deck" ref={deck}>
+              {items.map((item, i) => (
+                <div
+                  key={item.title}
+                  role="tabpanel"
+                  id={`capabilities-panel-${i}`}
+                  aria-labelledby={`capabilities-tab-${i}`}
+                  data-open={i === active}
+                  className="cap__panel"
+                >
+                  <h3 className="cap__area">
+                    {item.title}
+                    <span className="cap__area-caption">{item.caption}</span>
+                  </h3>
 
-                {item.groups.map((group) => (
-                  <div key={group.label} className="cap__group">
-                    <p className="cap__group-label">{group.label}</p>
-                    <ul className="cap__chips">
-                      {group.items.map((name) => (
-                        <li key={name} className="cap__chip">
-                          {STACK_LOGOS[name] ? (
-                            <Image
-                              src={STACK_LOGOS[name].src}
-                              alt=""
-                              width={20}
-                              height={20}
-                              className="cap__chip-mark"
-                            />
-                          ) : (
-                            <span aria-hidden className="cap__chip-dot" />
-                          )}
-                          {name}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            ))}
+                  {item.groups.map((group) => (
+                    <div key={group.label} className="cap__group">
+                      <p className="cap__group-label">{group.label}</p>
+                      <ul className="cap__chips">
+                        {group.items.map((name) => (
+                          <li key={name} className="cap__chip">
+                            {STACK_LOGOS[name] ? (
+                              <Image
+                                src={STACK_LOGOS[name].src}
+                                alt=""
+                                width={20}
+                                height={20}
+                                className="cap__chip-mark"
+                              />
+                            ) : (
+                              <span aria-hidden className="cap__chip-dot" />
+                            )}
+                            {name}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
 
           <aside className="cap__aside">

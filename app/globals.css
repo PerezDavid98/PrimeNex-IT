@@ -3,6 +3,7 @@
 @import "./styles/hero.css";
 @import "./styles/services.css";
 @import "./styles/capabilities.css";
+@import "./styles/symptoms.css";
 @import "./styles/stack.css";
 @import "./styles/depth.css";
 
@@ -1602,97 +1603,6 @@ body {
   }
 
   .reg__cell:hover .reg__name { color: var(--color-ink); }
-
-  /* ----------------------------------------------------------
-     SYMPTOMS. A scroll track, because a swipe is the gesture
-     people already make at anything shaped like this, and the
-     browser does it on the compositor without asking.
-
-     scroll-snap holds the line where the reader left it, so
-     nothing needs a transform and nothing fights the finger.
-     ---------------------------------------------------------- */
-
-  /* The region is the scroller; the list inside it lays the symptoms
-     side by side, one track width each, so the list keeps its items. */
-  .sym-list {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 100%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .sym-track {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    /* The focus ring belongs around the track, not inset into the
-       first line of type. */
-    border-radius: 0.25rem;
-  }
-
-  .sym-track::-webkit-scrollbar { display: none; }
-
-  .sym-slide {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-    min-width: 0;
-    /* The track keeps the height of its tallest line, so nothing
-       below it moves between symptoms. */
-    align-self: start;
-  }
-
-  .sym-rail {
-    position: relative;
-    display: flex;
-    margin-top: 1.5rem;
-    isolation: isolate;
-  }
-
-  /* The rule itself: one hairline across the whole control. */
-  .sym-rail::before {
-    content: "";
-    position: absolute;
-    inset: 50% 0 auto;
-    height: 2px;
-    translate: 0 -50%;
-    background: var(--color-rule);
-    border-radius: var(--radius-pill);
-  }
-
-  .sym-rail[data-night="true"]::before { background: rgb(255 255 255 / 0.18); }
-
-  /* The segment that slides. Its offset comes from the scroll
-     position as a fraction, not from the index, so a half-finished
-     swipe moves it half a step — which is the whole reason this is
-     a scroll track and not a slideshow. */
-  .sym-rail__thumb {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    z-index: 1;
-    width: calc(100% / var(--n));
-    height: 2px;
-    translate: calc(var(--p, 0) * (var(--n) - 1) * 100%) -50%;
-    background: var(--color-accent);
-    border-radius: var(--radius-pill);
-    pointer-events: none;
-  }
-
-  .sym-rail[data-night="true"] .sym-rail__thumb { background: var(--color-paper); }
-
-  /* 44px of target each, invisible, sitting over the rule. */
-  .sym-rail__stop {
-    position: relative;
-    z-index: 2;
-    flex: 1 1 0;
-    min-height: 2.75rem;
-    cursor: pointer;
-    border-radius: 0.25rem;
-  }
 
   /* ----------------------------------------------------------
      SKELETON. For the one real wait: a locale route change.

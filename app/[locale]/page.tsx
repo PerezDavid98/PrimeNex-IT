@@ -39,7 +39,6 @@ export default async function Home({
         cta={dict.cta}
         a11y={dict.a11y}
         phone={site.phone}
-        email={site.email}
       />
 
       <main id="main">

@@ -1,0 +1,71 @@
+@layer components {
+  /* ----------------------------------------------------------
+     "Does any of this sound familiar?"
+
+     Six lines, and all six on the screen.
+
+     This was a scroll track that showed one line at a time and
+     advanced on a five-second timer, with a rule under it and a
+     segment that slid along to say how far through you were. Six
+     sentences, five of them hidden, and a progress bar to prove
+     there were more. Recognition is the whole job of this section,
+     and nobody recognises what is not on the screen: a reader who
+     does not see their own problem in the first line waits, or,
+     far more likely, scrolls past.
+
+     What is here instead is a ledger. Hairlines, one sentence per
+     row, two columns where there is room for two. No marks before
+     the lines: the rules already say where each one begins, and a
+     dash in front of every sentence is the look this section was
+     trying to get away from.
+
+     No timer, no track, no controls, and no JavaScript at all: the
+     section is server-rendered text and two borders.
+     ---------------------------------------------------------- */
+
+  .sym {
+    padding-block: clamp(3.5rem, 7vw, 5rem);
+  }
+
+  .sym__label {
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-rule-strong);
+    color: var(--color-ink-soft);
+  }
+
+  .sym__list {
+    margin: clamp(1.5rem, 3vw, 2rem) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .sym__row {
+    min-width: 0;
+    padding-block: clamp(0.9375rem, 1.7vw, 1.25rem);
+    border-bottom: 1px solid var(--color-rule);
+    font-size: clamp(1rem, 1.35vw, 1.125rem);
+    line-height: 1.45;
+    color: var(--color-ink);
+    text-wrap: pretty;
+  }
+
+  /* Two columns once there is room for two short measures side by
+     side. The six rows fill column by row, so the second column is
+     every even row, and the hairline between the columns is that
+     column's left edge rather than a rule drawn down the middle of
+     nothing. */
+  @media (min-width: 48rem) {
+    .sym__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2rem, 4.5vw, 4rem);
+    }
+
+    .sym__row:nth-child(even) {
+      padding-left: clamp(2rem, 4.5vw, 4rem);
+      margin-left: calc(-1 * clamp(2rem, 4.5vw, 4rem));
+      border-left: 1px solid var(--color-rule);
+    }
+  }
+}

@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "PrimeNex IT | Beratung für Dynamics 365, Salesforce und ERP",
-    "description": "ERP- und CRM-Beratung aus Cartago, Costa Rica: Einführung, Support und Integration von Dynamics 365, Salesforce und NetSuite für Finanzen und Lieferkette.",
-    "ogDescription": "Einführung, Betreuung und Integration von Dynamics 365, Salesforce und NetSuite, mit echter Prozesstiefe in Finanzwesen und Lieferkette. Nearshore aus Costa Rica.",
+    "description": "ERP- und CRM-Beratung: Einführung, Support und Integration von Dynamics 365, Salesforce und NetSuite für Finanzen und Lieferkette.",
+    "ogDescription": "Einführung, Betreuung und Integration von Dynamics 365, Salesforce und NetSuite, mit echter Prozesstiefe in Finanzwesen und Lieferkette.",
     "tagline": "ERP- und CRM-Beratung für Finanzwesen und Lieferkette"
   },
   "a11y": {
@@ -80,24 +80,6 @@
     "Salesforce",
     "ERP und Lieferkette",
     "Daten und Integration"
-  ],
-  "facts": [
-    {
-      "label": "Dynamics 365",
-      "value": "4 Einführungen"
-    },
-    {
-      "label": "ERP",
-      "value": "NetSuite, durchgängig"
-    },
-    {
-      "label": "Salesforce",
-      "value": "Service Cloud, geliefert"
-    },
-    {
-      "label": "Standort",
-      "value": "Cartago, Costa Rica"
-    }
   ],
   "services": {
     "label": "Leistungen",
@@ -476,9 +458,7 @@
     "lede": "Beschreiben Sie das Problem. Es antwortet ein Ingenieur.",
     "rows": {
       "whatsapp": "WhatsApp",
-      "email": "E-Mail",
       "phone": "Telefon",
-      "office": "Büro",
       "linkedin": "LinkedIn"
     },
     "whatsappCta": "Schreiben Sie uns auf WhatsApp",
@@ -487,7 +467,7 @@
   "footer": {
     "readyLabel": "Bereit, wenn Sie es sind",
     "readyLine": "Projekt starten",
-    "blurb": "ERP- und CRM-Beratung aus Cartago, Costa Rica. Dynamics 365, Salesforce und NetSuite.",
+    "blurb": "ERP- und CRM-Beratung. Dynamics 365, Salesforce und NetSuite.",
     "servicesLabel": "Leistungen",
     "companyLabel": "Unternehmen",
     "contactLabel": "Kontakt",

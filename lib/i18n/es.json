@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "PrimeNex IT | Consultoría en Dynamics 365, Salesforce y ERP",
-    "description": "Consultoría ERP y CRM en Cartago, Costa Rica: implementación, soporte e integración de Dynamics 365, Salesforce y NetSuite para finanzas y cadena de suministro.",
-    "ogDescription": "Implementación, soporte e integración de Dynamics 365, Salesforce y NetSuite, con profundidad real en procesos de finanzas y cadena de suministro. Nearshore desde Costa Rica.",
+    "description": "Consultoría ERP y CRM: implementación, soporte e integración de Dynamics 365, Salesforce y NetSuite para finanzas y cadena de suministro.",
+    "ogDescription": "Implementación, soporte e integración de Dynamics 365, Salesforce y NetSuite, con profundidad real en procesos de finanzas y cadena de suministro.",
     "tagline": "Consultoría ERP y CRM para finanzas y cadena de suministro"
   },
   "a11y": {
@@ -80,24 +80,6 @@
     "Salesforce",
     "ERP y cadena de suministro",
     "Datos e integraciones"
-  ],
-  "facts": [
-    {
-      "label": "Dynamics 365",
-      "value": "4 implementaciones"
-    },
-    {
-      "label": "ERP",
-      "value": "NetSuite, de punta a punta"
-    },
-    {
-      "label": "Salesforce",
-      "value": "Service Cloud, entregado"
-    },
-    {
-      "label": "Con sede en",
-      "value": "Cartago, Costa Rica"
-    }
   ],
   "services": {
     "label": "Servicios",
@@ -476,9 +458,7 @@
     "lede": "Describa el problema. Le responde un ingeniero.",
     "rows": {
       "whatsapp": "WhatsApp",
-      "email": "Correo",
       "phone": "Teléfono",
-      "office": "Oficina",
       "linkedin": "LinkedIn"
     },
     "whatsappCta": "Escríbanos por WhatsApp",
@@ -487,7 +467,7 @@
   "footer": {
     "readyLabel": "Cuando guste, empezamos",
     "readyLine": "Iniciar proyecto",
-    "blurb": "Consultoría ERP y CRM desde Cartago, Costa Rica. Dynamics 365, Salesforce y NetSuite.",
+    "blurb": "Consultoría ERP y CRM. Dynamics 365, Salesforce y NetSuite.",
     "servicesLabel": "Servicios",
     "companyLabel": "Empresa",
     "contactLabel": "Contacto",

@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "PrimeNex IT | Dynamics 365、Salesforce 与 ERP 咨询",
-    "description": "来自哥斯达黎加卡塔戈的 ERP 与 CRM 咨询：为财务和供应链提供 Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成。",
-    "ogDescription": "Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成，具备真正的财务与供应链流程深度。近岸交付，源自哥斯达黎加。",
+    "description": "ERP 与 CRM 咨询：为财务和供应链提供 Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成。",
+    "ogDescription": "Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成，具备真正的财务与供应链流程深度。",
     "tagline": "面向财务与供应链的 ERP 与 CRM 咨询"
   },
   "a11y": {
@@ -80,24 +80,6 @@
     "Salesforce",
     "ERP 与供应链",
     "数据与集成"
-  ],
-  "facts": [
-    {
-      "label": "Dynamics 365",
-      "value": "4 次实施"
-    },
-    {
-      "label": "ERP",
-      "value": "NetSuite，端到端"
-    },
-    {
-      "label": "Salesforce",
-      "value": "Service Cloud，已交付"
-    },
-    {
-      "label": "所在地",
-      "value": "哥斯达黎加卡塔戈"
-    }
   ],
   "services": {
     "label": "服务",
@@ -476,9 +458,7 @@
     "lede": "描述问题，由工程师亲自回复。",
     "rows": {
       "whatsapp": "WhatsApp",
-      "email": "邮箱",
       "phone": "电话",
-      "office": "办公地址",
       "linkedin": "LinkedIn"
     },
     "whatsappCta": "用 WhatsApp 联系我们",
@@ -487,7 +467,7 @@
   "footer": {
     "readyLabel": "随时可以开始",
     "readyLine": "启动项目",
-    "blurb": "来自哥斯达黎加卡塔戈的 ERP 与 CRM 咨询。Dynamics 365、Salesforce 与 NetSuite。",
+    "blurb": "ERP 与 CRM 咨询。Dynamics 365、Salesforce 与 NetSuite。",
     "servicesLabel": "服务",
     "companyLabel": "公司",
     "contactLabel": "联系",

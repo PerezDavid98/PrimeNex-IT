@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "PrimeNex IT | Consultoria em Dynamics 365, Salesforce e ERP",
-    "description": "Consultoria ERP e CRM em Cartago, Costa Rica: implementação, suporte e integração de Dynamics 365, Salesforce e NetSuite para finanças e cadeia de suprimentos.",
-    "ogDescription": "Implementação, suporte e integração de Dynamics 365, Salesforce e NetSuite, com profundidade real em processos de finanças e cadeia de suprimentos. Nearshore da Costa Rica.",
+    "description": "Consultoria ERP e CRM: implementação, suporte e integração de Dynamics 365, Salesforce e NetSuite para finanças e cadeia de suprimentos.",
+    "ogDescription": "Implementação, suporte e integração de Dynamics 365, Salesforce e NetSuite, com profundidade real em processos de finanças e cadeia de suprimentos.",
     "tagline": "Consultoria ERP e CRM para finanças e cadeia de suprimentos"
   },
   "a11y": {
@@ -80,24 +80,6 @@
     "Salesforce",
     "ERP e cadeia de suprimentos",
     "Dados e integrações"
-  ],
-  "facts": [
-    {
-      "label": "Dynamics 365",
-      "value": "4 implementações"
-    },
-    {
-      "label": "ERP",
-      "value": "NetSuite, ponta a ponta"
-    },
-    {
-      "label": "Salesforce",
-      "value": "Service Cloud, entregue"
-    },
-    {
-      "label": "Sede em",
-      "value": "Cartago, Costa Rica"
-    }
   ],
   "services": {
     "label": "Serviços",
@@ -476,9 +458,7 @@
     "lede": "Descreva o problema. Quem responde é um engenheiro.",
     "rows": {
       "whatsapp": "WhatsApp",
-      "email": "E-mail",
       "phone": "Telefone",
-      "office": "Escritório",
       "linkedin": "LinkedIn"
     },
     "whatsappCta": "Fale com a gente no WhatsApp",
@@ -487,7 +467,7 @@
   "footer": {
     "readyLabel": "Quando quiser, começamos",
     "readyLine": "Iniciar projeto",
-    "blurb": "Consultoria ERP e CRM de Cartago, Costa Rica. Dynamics 365, Salesforce e NetSuite.",
+    "blurb": "Consultoria ERP e CRM. Dynamics 365, Salesforce e NetSuite.",
     "servicesLabel": "Serviços",
     "companyLabel": "Empresa",
     "contactLabel": "Contato",

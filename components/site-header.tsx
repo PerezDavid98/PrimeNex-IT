@@ -13,14 +13,12 @@ export function SiteHeader({
   cta,
   a11y,
   phone,
-  email,
 }: {
   locale: Locale;
   nav: Dictionary["nav"];
   cta: Dictionary["cta"];
   a11y: Dictionary["a11y"];
   phone: string;
-  email: string;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -252,14 +250,8 @@ export function SiteHeader({
             {cta.startProject}
           </a>
           <p className="t-body mt-8 text-[0.9375rem]">
-            {site.location}
-            <br />
             <a href={`tel:${site.phoneHref}`} tabIndex={open ? undefined : -1} className="inline-flex min-h-11 items-center">
               {phone}
-            </a>
-            <br />
-            <a href={`mailto:${email}`} tabIndex={open ? undefined : -1} className="inline-flex min-h-11 items-center">
-              {email}
             </a>
           </p>
         </nav>

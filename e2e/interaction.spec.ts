@@ -87,51 +87,40 @@ test("every technology carries its real mark, and the orbit can be heard", async
   await expect(page.locator(".orbit__nodes")).toHaveAttribute("aria-label", /\S/);
 });
 
-test("the symptom line rotates, and can be driven and paused by hand", async ({
+test("the symptoms are six lines on the screen, with nothing to operate", async ({
   page,
 }) => {
   await page.goto("/en");
   await page.waitForLoadState("networkidle");
 
-  // All six are in the DOM at once, so a screen reader gets the whole list and
-  // the rotation is only a visual affordance.
-  const lines = page.locator("section:has(button[aria-current]) ul li");
-  await expect(lines).toHaveCount(6);
+  // All six at once, in order. This was a rotation on a five second timer, so
+  // five of the six sat behind a wait and a reader whose problem was the last
+  // line had to stay half a minute to find it there.
+  const rows = page.locator(".sym__row");
+  await expect(rows).toHaveText(en.symptoms.items);
 
-  const dots = page.locator("button[aria-current]");
-  await expect(dots).toHaveCount(1);
+  // Nothing to press and nothing to wait for: no dots, no progress rail, no
+  // client bundle. The section is text and two borders, rendered on the
+  // server, so it is finished when it arrives.
+  await expect(page.locator(".sym button")).toHaveCount(0);
 
-  const controls = page.locator("section:has(button[aria-label]) button[aria-label]");
-  expect(await controls.count()).toBeGreaterThanOrEqual(6);
-
-  // Hover first: that is what pauses it, and it is what a real pointer does on
-  // the way to a dot. Without it the timer can advance between the click and
-  // the assertion, which is the test flapping rather than the site failing.
-  await controls.first().hover();
-  await controls.nth(3).click();
-  await expect(controls.nth(3)).toHaveAttribute("aria-current", "true");
-
-  // Every symptom names a problem, so every dot carries it as its label.
-  const label = await controls.nth(3).getAttribute("aria-label");
-  expect(label && label.length).toBeGreaterThan(20);
+  const opaque = await page.evaluate(
+    () =>
+      [...document.querySelectorAll(".sym__row")].filter(
+        (el) => getComputedStyle(el).opacity === "1",
+      ).length,
+  );
+  expect(opaque).toBe(6);
 });
 
-test("under reduced motion the symptoms are a list, not a rotation", async ({ page }) => {
+test("under reduced motion the symptoms are unchanged", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   await page.waitForLoadState("networkidle");
 
-  // No controls at all: there is nothing rotating to control.
-  await expect(page.locator("button[aria-current]")).toHaveCount(0);
-
-  // And all six are visible rather than stacked at opacity zero.
-  const visible = await page.evaluate(
-    () =>
-      [...document.querySelectorAll("section li")].filter(
-        (el) => getComputedStyle(el).opacity === "1" && el.textContent?.includes("."),
-      ).length,
-  );
-  expect(visible).toBeGreaterThanOrEqual(6);
+  // There is no motion left in this section to reduce, so the reduced-motion
+  // reader gets exactly the same six lines as everybody else.
+  await expect(page.locator(".sym__row")).toHaveText(en.symptoms.items);
 });
 
 test("the outcomes section states results, not modules", async ({ page }) => {
@@ -253,8 +242,10 @@ test("contact is one WhatsApp action, with no form left behind", async ({ page }
   await expect(cta).toHaveCount(1);
   await expect(cta).toContainText("WhatsApp");
 
-  // Email, phone and LinkedIn remain reachable as direct links.
-  await expect(page.locator('#contact a[href^="mailto:"]')).toHaveCount(1);
+  // Phone and LinkedIn remain reachable as direct links. There is no email
+  // row: the company has no business mailbox yet, and a link to one that
+  // bounces costs more than the row was worth.
+  await expect(page.locator('#contact a[href^="mailto:"]')).toHaveCount(0);
   await expect(page.locator('#contact a[href^="tel:"]')).toHaveCount(1);
 });
 

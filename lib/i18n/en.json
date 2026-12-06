@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "PrimeNex IT | Dynamics 365, Salesforce and ERP consulting",
-    "description": "ERP and CRM consulting from Cartago, Costa Rica: Dynamics 365, Salesforce and NetSuite implementation, support and integration for finance and supply chain.",
-    "ogDescription": "Dynamics 365, Salesforce and NetSuite implementation, support and integration, with real finance and supply chain process depth. Nearshore from Costa Rica.",
+    "description": "ERP and CRM consulting: Dynamics 365, Salesforce and NetSuite implementation, support and integration for finance and supply chain.",
+    "ogDescription": "Dynamics 365, Salesforce and NetSuite implementation, support and integration, with real finance and supply chain process depth.",
     "tagline": "ERP and CRM consulting for finance and supply chain"
   },
   "a11y": {
@@ -80,24 +80,6 @@
     "Salesforce",
     "ERP & supply chain",
     "Data & integrations"
-  ],
-  "facts": [
-    {
-      "label": "Dynamics 365",
-      "value": "4 implementations"
-    },
-    {
-      "label": "ERP",
-      "value": "NetSuite, end to end"
-    },
-    {
-      "label": "Salesforce",
-      "value": "Service Cloud, delivered"
-    },
-    {
-      "label": "Based in",
-      "value": "Cartago, Costa Rica"
-    }
   ],
   "services": {
     "label": "Services",
@@ -476,9 +458,7 @@
     "lede": "Describe the problem. An engineer replies.",
     "rows": {
       "whatsapp": "WhatsApp",
-      "email": "Email",
       "phone": "Phone",
-      "office": "Office",
       "linkedin": "LinkedIn"
     },
     "whatsappCta": "Message us on WhatsApp",
@@ -487,7 +467,7 @@
   "footer": {
     "readyLabel": "Ready when you are",
     "readyLine": "Start a project",
-    "blurb": "ERP and CRM consulting from Cartago, Costa Rica. Dynamics 365, Salesforce and NetSuite.",
+    "blurb": "ERP and CRM consulting. Dynamics 365, Salesforce and NetSuite.",
     "servicesLabel": "Services",
     "companyLabel": "Company",
     "contactLabel": "Contact",

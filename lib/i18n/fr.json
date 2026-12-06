@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "PrimeNex IT | Conseil Dynamics 365, Salesforce et ERP",
-    "description": "Conseil ERP et CRM depuis le Costa Rica : mise en œuvre, support et intégration de Dynamics 365, Salesforce et NetSuite pour la finance et la supply chain.",
-    "ogDescription": "Mise en œuvre, support et intégration de Dynamics 365, Salesforce et NetSuite, avec une vraie profondeur sur les processus finance et chaîne d’approvisionnement. Nearshore depuis le Costa Rica.",
+    "description": "Conseil ERP et CRM : mise en œuvre, support et intégration de Dynamics 365, Salesforce et NetSuite pour la finance et la supply chain.",
+    "ogDescription": "Mise en œuvre, support et intégration de Dynamics 365, Salesforce et NetSuite, avec une vraie profondeur sur les processus finance et chaîne d’approvisionnement.",
     "tagline": "Conseil ERP et CRM pour la finance et la chaîne d’approvisionnement"
   },
   "a11y": {
@@ -80,24 +80,6 @@
     "Salesforce",
     "ERP et approvisionnement",
     "Données et intégration"
-  ],
-  "facts": [
-    {
-      "label": "Dynamics 365",
-      "value": "4 mises en œuvre"
-    },
-    {
-      "label": "ERP",
-      "value": "NetSuite, de bout en bout"
-    },
-    {
-      "label": "Salesforce",
-      "value": "Service Cloud, livré"
-    },
-    {
-      "label": "Basés à",
-      "value": "Cartago, Costa Rica"
-    }
   ],
   "services": {
     "label": "Services",
@@ -476,9 +458,7 @@
     "lede": "Décrivez le problème. Un ingénieur vous répond.",
     "rows": {
       "whatsapp": "WhatsApp",
-      "email": "E-mail",
       "phone": "Téléphone",
-      "office": "Bureau",
       "linkedin": "LinkedIn"
     },
     "whatsappCta": "Écrivez-nous sur WhatsApp",
@@ -487,7 +467,7 @@
   "footer": {
     "readyLabel": "Quand vous voulez",
     "readyLine": "Lancer un projet",
-    "blurb": "Conseil ERP et CRM depuis Cartago, Costa Rica. Dynamics 365, Salesforce et NetSuite.",
+    "blurb": "Conseil ERP et CRM. Dynamics 365, Salesforce et NetSuite.",
     "servicesLabel": "Services",
     "companyLabel": "Entreprise",
     "contactLabel": "Contact",

@@ -163,15 +163,22 @@
     max-width: 44ch;
   }
 
-  .cap__panel[hidden] {
-    display: none;
+  /* A closed panel is taken out by CSS, not by the hidden attribute, because
+     below 1024px nothing is closed: the deck holds all seven and the reader
+     swipes between them. The attribute would have won either way, since the
+     base layer backs it with display:none !important. */
+  @media (min-width: 1024px) {
+    .cap__panel[data-open="false"] {
+      display: none;
+    }
   }
 
   /* The tools of the area you just opened rise into place, so the change of
      panel is something you see happen rather than something you have to
-     notice afterwards. */
-  @media (prefers-reduced-motion: no-preference) {
-    .cap__panel:not([hidden]) {
+     notice afterwards. On a phone the swipe is the movement, so nothing is
+     animated on top of it. */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .cap__panel[data-open="true"] {
       animation: cap-open 0.28s var(--ease-out) both;
     }
   }
@@ -335,56 +342,167 @@
 
   /* ------------------------------------------------------------ phones */
 
+  /* A deck, not a directory.
+
+     This was seven named areas in a column and one panel underneath them.
+     On a wide screen that works, because the column and the panel are side
+     by side and the link between them is in plain sight. On a phone they
+     were never on the screen together: you pressed "Capa técnica" near the
+     top and the thing that answered was a screen and a half below, so the
+     press looked like it had done nothing at all.
+
+     Here each area is a card of its own, carrying its own name, and the
+     cards are a track you swipe. Under them, dots: how many there are and
+     which one you are on. There is nothing left to connect, because there
+     is only ever one card to read. */
+
   @media (max-width: 1023px) {
-    /* The areas become a list you walk down and open, not a strip of seven
-       chips that scrolls sideways off the screen. The open one's tools are
-       in the panel directly below the list. */
+    /* align-items: start on the grid means shrink-to-fit once this is a
+       column flex container, and a shrink-to-fit parent leaves the deck's
+       width undefined. The cards are sized as a percentage of that width,
+       so the pair resolves to max-content and seven cards lay themselves
+       out side by side across four screens. Stretch gives the deck a width
+       to be a percentage of. */
+    .cap__grid {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .cap__main,
+    .cap__side,
+    .cap__aside {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* The cards first, the dots under them, the summary last. */
+    .cap__main { order: 1; }
+    .cap__side { order: 2; }
+    .cap__aside { order: 3; }
+
     .cap__side {
-      padding: 0.625rem;
+      border: 0;
+      background: none;
+      padding: 0;
     }
 
+    /* The cards name their own area now, so a heading over the dots would
+       be labelling a row of dots. The list keeps its aria-label. */
+    .cap__side-label {
+      display: none;
+    }
+
+    .cap__list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.125rem;
+    }
+
+    /* The dot is 8px and the button around it is 44, which is the part a
+       thumb has to find. */
     .cap__tab {
-      min-height: 3.25rem;
-      border-bottom: 1px solid rgb(255 255 255 / 0.07);
-      border-radius: 0;
+      display: grid;
+      grid-template-columns: none;
+      place-items: center;
+      width: 2.25rem;
+      min-height: 2.75rem;
+      padding: 0;
+      border-radius: 0.5rem;
+      background: transparent;
     }
 
-    .cap__list > .cap__tab:last-child {
-      border-bottom: 0;
+    .cap__tab:active {
+      background: transparent;
+      scale: 1;
     }
 
-    .cap__chevron {
-      display: block;
+    .cap__tab::before {
+      content: "";
+      position: static;
+      inset: auto;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 999px;
+      background: var(--color-rule-strong);
+      transition: width 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
     }
 
     .cap__tab[aria-selected="true"] {
-      border-radius: 0.625rem;
+      background: transparent;
     }
 
-    .cap__tab[aria-selected="true"] .cap__chevron {
-      color: var(--color-accent);
-      rotate: 90deg;
+    .cap__tab[aria-selected="true"]::before {
+      position: static;
+      inset: auto;
+      width: 1.5rem;
+      height: 0.5rem;
+      border-radius: 999px;
+      background: var(--color-accent);
+    }
+
+    .cap__tab:active::before {
+      scale: 0.9;
+    }
+
+    /* The name is the card's heading now; on the dot it is what a screen
+       reader reads out, so it stays in the document and leaves the page. */
+    .cap__tab-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .cap__mark,
+    .cap__chevron {
+      display: none;
+    }
+
+    /* The track runs to both edges of the screen, so the card that is coming
+       is visible at the edge and the gesture is obvious before anyone has
+       tried it. */
+    .cap__deck {
+      position: relative;
+      display: flex;
+      gap: 0.75rem;
+      margin-top: clamp(1.25rem, 4vw, 1.75rem);
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline-start: var(--gutter);
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cap__deck::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cap__panel {
+      flex: 0 0 calc(100% - 2.25rem);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      min-width: 0;
+      padding: 0.25rem 1.125rem 1.375rem;
+      border: 1px solid rgb(255 255 255 / 0.1);
+      border-radius: 1.25rem;
+      background: rgb(255 255 255 / 0.03);
+    }
+
+    .cap__area {
+      margin-top: 1.125rem;
     }
 
     .cap__title {
       font-size: clamp(1.5rem, 6vw, 2rem);
-    }
-  }
-
-  /* A big phone has room for the areas two across. */
-  @media (min-width: 26.875rem) and (max-width: 1023px) {
-    .cap__list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .cap__tab {
-      border-bottom: 0;
-      border-radius: 0.625rem;
-      background: rgb(255 255 255 / 0.03);
-    }
-
-    .cap__list > .cap__tab:last-child {
-      grid-column: 1 / -1;
     }
   }
 }

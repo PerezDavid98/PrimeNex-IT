@@ -31,11 +31,13 @@ export function SiteFooter({
         </div>
 
         <div className="grid gap-x-10 gap-y-9 border-t border-white/15 py-12 sm:grid-cols-2 lg:grid-cols-4">
+          {/* The wordmark stands alone here. The address used to sit under
+              it, and an address is the one line on a footer that tells a
+              reader how small a company is before they have read a word of
+              what it does. It is still in the structured data, where a
+              search engine reads it and a visitor does not. */}
           <div>
             <Wordmark size="md" onNight />
-            <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink/65">
-              {site.location}
-            </p>
           </div>
 
           <nav aria-label={footer.servicesLabel}>
@@ -70,11 +72,6 @@ export function SiteFooter({
               <li>
                 <a href={`tel:${site.phoneHref}`} className="link-night inline-flex min-h-11 min-w-11 items-center">
                   {site.phone}
-                </a>
-              </li>
-              <li>
-                <a href={`mailto:${site.email}`} className="link-night inline-flex min-h-11 min-w-11 items-center break-all">
-                  {site.email}
                 </a>
               </li>
               <li>

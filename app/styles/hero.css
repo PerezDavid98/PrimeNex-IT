@@ -36,9 +36,17 @@
     position: relative;
     z-index: 1;
     display: grid;
+    /* Explicit, because an implicit row track is sized from the max-content
+       of what is in it, and what is in it below 1024px is a track of five
+       cards. One screen wide, and the deck scrolls inside it. */
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(2.5rem, 5vw, 4rem);
     padding-block: clamp(6.5rem, 12vw, 9rem) clamp(3rem, 7vw, 5.5rem);
     align-items: center;
+  }
+
+  .hero__panel {
+    min-width: 0;
   }
 
   @media (min-width: 1024px) {
@@ -296,9 +304,12 @@
     color: var(--color-accent);
   }
 
-  /* What we actually go and look at there. Hidden on the closed ones, which
-     keeps the sentence in the HTML and out of the accessibility tree. */
-  .hero__detail[hidden] {
+  /* What we actually go and look at there. Taken out on the closed ones,
+     which keeps the sentence in the HTML and out of the accessibility tree.
+     By attribute and not by `hidden`, because on a phone none of them is
+     closed and `hidden` is backed by display:none !important in the base
+     layer, which no rule in this one can answer. */
+  .hero__detail[data-open="false"] {
     display: none;
   }
 
@@ -314,10 +325,16 @@
     color: var(--color-ink-soft);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .hero__detail:not([hidden]) {
+  /* Only where opening is a thing that happens. On a phone the five are all
+     open and the swipe is the movement. */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .hero__detail[data-open="true"] {
       animation: hero-open 0.26s var(--ease-out) both;
     }
+  }
+
+  .hero__dots {
+    display: none;
   }
 
   @keyframes hero-open {
@@ -401,5 +418,116 @@
     .hero__icon svg { width: 1.375rem; height: 1.375rem; }
     .hero__row-title { font-size: 1rem; }
     .hero__row-body { font-size: 0.875rem; }
+
+    /* ------------------------------------------------- the causes, as a deck
+
+       Five cards side by side in a track that snaps, instead of five headings
+       with one sentence opening under whichever was last pressed. The card
+       that is coming shows at the edge, so the gesture needs no explaining,
+       and every card carries its whole answer: nothing opens, nothing closes,
+       nothing moves except what the finger moves. */
+
+    .hero__list {
+      display: flex;
+      gap: 0.625rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .hero__list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hero__row {
+      flex: 0 0 calc(100% - 2.25rem);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      min-width: 0;
+    }
+
+    /* Every card is open, so none of them is the chosen one. */
+    .hero__row[data-on="true"]::before {
+      display: none;
+    }
+
+    .hero__row[data-on="true"] {
+      border-color: rgb(108 188 214 / 0.34);
+      background: rgb(108 188 214 / 0.07);
+    }
+
+    /* Beats .hero__detail[data-open="false"] on specificity, so the deck is
+       laid out right in the first frame, before any script has run. */
+    .hero__row .hero__detail[data-open] {
+      display: block;
+    }
+
+    .hero__chevron {
+      display: none;
+    }
+
+    .hero__row-btn {
+      cursor: default;
+      min-height: 0;
+    }
+
+    .hero__row-btn:active {
+      background: transparent;
+    }
+
+    .hero__dots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.125rem;
+      margin-top: 0.5rem;
+    }
+
+    /* 8px of dot inside 44px of button, which is the part a thumb has to
+       find. */
+    .hero__dot {
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      min-height: 2.75rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0.5rem;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .hero__dot::before {
+      content: "";
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 999px;
+      background: var(--color-rule-strong);
+      transition: width 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
+    }
+
+    .hero__dot[aria-current="true"]::before {
+      width: 1.5rem;
+      background: var(--color-accent);
+    }
+
+    .hero__dot:active::before {
+      scale: 0.9;
+    }
+
+    /* The name is on the card; on the dot it is what a screen reader reads
+       out, so it stays in the document and leaves the page. */
+    .hero__dot-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 }

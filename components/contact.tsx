@@ -28,11 +28,17 @@ export function Contact({
   whatsappHref: string;
   whatsappLabel: string;
 }) {
+  /* Two rows, and both of them reach a person.
+
+     No email: the company has no mailbox of its own yet, and a dead address
+     on a contact card costs more than a missing one. No office row either.
+     A city on a contact card invites the reader to weigh the company by
+     where it sits, and the work is remote in any case; the address stays in
+     the structured data, which is where a search engine wants it and where
+     a visitor never looks. */
   const rows = [
-    { label: contact.rows.email, value: site.email, href: `mailto:${site.email}` },
     { label: contact.rows.phone, value: site.phone, href: `tel:${site.phoneHref}` },
     { label: contact.rows.linkedin, value: "primenex-it", href: site.linkedin, external: true },
-    { label: contact.rows.office, value: site.location },
   ];
 
   return (
