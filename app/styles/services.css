@@ -101,14 +101,11 @@
     min-width: 0;
   }
 
+  /* Geometry comes from .i; this is the size it is drawn at here, its
+     colour, and the half turn it makes when the practice opens. */
   .sv__chevron {
     width: 1.25rem;
     height: 1.25rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
     color: var(--color-ink-mid);
     transition: rotate 0.22s var(--ease-out), color 0.2s var(--ease-out);
   }
@@ -408,21 +405,6 @@
     gap: 0.625rem;
   }
 
-  .sv__cta-arrow {
-    width: 1.125rem;
-    height: 1.125rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: translate 0.25s var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .sv__cta:hover .sv__cta-arrow { translate: 0.2rem 0; }
-  }
-
   /* ---------------------------------------------------------- the stage */
 
   .sv__stage {
@@ -487,14 +469,13 @@
     height: 1.25rem;
   }
 
+  /* The same forward arrow as every button carries, drawn in the accent
+     and set between the three stops of the route. */
   .sv__flow-arrow {
     width: 1.25rem;
     height: 1.25rem;
-    fill: none;
     stroke: var(--color-accent);
     stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
     opacity: 0.75;
   }
 

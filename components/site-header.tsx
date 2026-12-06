@@ -6,6 +6,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { Wordmark } from "./ui/wordmark";
 import { LocaleSwitcher } from "./ui/locale-switcher";
+import { Cta } from "./ui/cta";
 
 export function SiteHeader({
   locale,
@@ -183,9 +184,10 @@ export function SiteHeader({
               changeLabel={a11y.changeLanguage}
             />
 
-            <a href="#contact" className="btn btn-solid hidden lg:inline-flex">
-              {cta.startProject}
-            </a>
+            {/* The one action, at full length. Below 1280 the bar has no room for
+                it on one line, and the same button is in the drawer, in the
+                hero, and at the foot of the page. */}
+            <Cta label={cta.startProject} className="hidden xl:inline-flex" />
 
             <button
               type="button"
@@ -241,14 +243,12 @@ export function SiteHeader({
               <span className="t-h3">{item.label}</span>
             </a>
           ))}
-          <a
-            href="#contact"
+          <Cta
+            label={cta.startProject}
             onClick={() => setOpen(false)}
             tabIndex={open ? undefined : -1}
-            className="btn btn-solid mt-6"
-          >
-            {cta.startProject}
-          </a>
+            className="mt-6"
+          />
           <p className="t-body mt-8 text-[0.9375rem]">
             <a href={`tel:${site.phoneHref}`} tabIndex={open ? undefined : -1} className="inline-flex min-h-11 items-center">
               {phone}

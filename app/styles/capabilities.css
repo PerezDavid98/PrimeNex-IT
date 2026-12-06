@@ -111,18 +111,6 @@
     background: var(--color-accent);
   }
 
-  .cap__chevron {
-    display: none;
-    width: 1.125rem;
-    height: 1.125rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    color: var(--color-ink-mid);
-  }
-
   .cap__mark {
     flex: none;
     width: 1.375rem;
@@ -325,21 +313,6 @@
     text-align: center;
   }
 
-  .cap__cta-arrow {
-    width: 1rem;
-    height: 1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: translate 0.25s var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .cap__cta:hover .cap__cta-arrow { translate: 0.125rem -0.125rem; }
-  }
-
   /* ------------------------------------------------------------ phones */
 
   /* A deck, not a directory.
@@ -459,8 +432,7 @@
       white-space: nowrap;
     }
 
-    .cap__mark,
-    .cap__chevron {
+    .cap__mark {
       display: none;
     }
 

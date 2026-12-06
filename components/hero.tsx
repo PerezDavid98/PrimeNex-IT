@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { HeroPanel } from "./hero-panel";
+import { Cta } from "./ui/cta";
 
 /**
  * The first screen, read as a diagnosis rather than a brochure.
@@ -60,10 +61,7 @@ export function Hero({ hero }: { hero: Dictionary["hero"] }) {
           <p className="t-lede hero__lede">{hero.lede}</p>
 
           <div className="hero__actions">
-            <a href="#contact" className="btn btn-solid hero__cta">
-              {hero.cta}
-              <Arrow />
-            </a>
+            <Cta label={hero.cta} className="hero__cta" />
           </div>
 
           {/* The route, as a sequence: three stops on one rule. Marked up as
@@ -88,10 +86,3 @@ export function Hero({ hero }: { hero: Dictionary["hero"] }) {
   );
 }
 
-function Arrow() {
-  return (
-    <svg aria-hidden focusable="false" viewBox="0 0 24 24" className="hero__cta-arrow">
-      <path d="M5 12h13M13 6l6 6-6 6" />
-    </svg>
-  );
-}

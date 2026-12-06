@@ -1,0 +1,62 @@
+@layer components {
+  /* ============================================================
+     ICONS
+
+     One mark, one meaning, in every corner of the site.
+
+       .i-arrow   goes on with this page. Every button that takes
+                  the reader to the next step carries this one and
+                  no other.
+       .i-out     leaves the site. External links only.
+       .i-down    opens or closes something in place.
+       .i-next    moves along a list.
+
+     Before this there were five arrows in four files, and the
+     same button, the one that says "let us talk about your
+     project", carried a plain arrow in the hero and a diagonal
+     one further down the page. A reader does not read that as
+     two styles; they read it as two different buttons, and then
+     they stop trusting that any two things that look alike do
+     the same thing.
+
+     Everything is drawn on one 24px grid with one stroke weight,
+     so two marks beside each other read as one family. This
+     sheet is imported before the section stylesheets, so a
+     section can still change a mark's size or colour where it
+     has to; what it must not change is which mark it uses.
+     ============================================================ */
+
+  .i {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .i--sm {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .i--lg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* The arrow leans into the press, the diagonal lifts away. Pointers
+     only: on a phone the movement would land after the tap has already
+     taken the reader somewhere else. */
+  .btn .i-arrow,
+  .btn .i-out {
+    transition: translate 0.25s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover .i-arrow { translate: 0.2rem 0; }
+    .btn:hover .i-out { translate: 0.125rem -0.125rem; }
+  }
+}

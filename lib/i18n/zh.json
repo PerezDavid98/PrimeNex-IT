@@ -29,7 +29,7 @@
     "contact": "联系"
   },
   "cta": {
-    "startProject": "启动项目",
+    "startProject": "聊聊您的项目",
     "services": "服务"
   },
   "hero": {
@@ -465,7 +465,7 @@
     "whatsappNote": "轻点一下，直接与工程师对话。无需表单，无需工单。"
   },
   "footer": {
-    "readyLabel": "随时可以开始",
+    "readyLabel": "聊聊您的项目",
     "readyLine": "启动项目",
     "blurb": "ERP 与 CRM 咨询。Dynamics 365、Salesforce 与 NetSuite。",
     "servicesLabel": "服务",

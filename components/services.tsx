@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { ArrowRight, ChevronDown } from "./ui/icons";
 
 /**
  * The four practices, as four tabs.
@@ -250,7 +251,7 @@ export function Services({ services }: { services: Dictionary["services"] }) {
               >
                 <Mark index={i} />
                 <span className="sv__tab-label">{group.tab}</span>
-                <Chevron />
+                <ChevronDown className="sv__chevron" />
               </button>
 
               <div
@@ -283,7 +284,7 @@ export function Services({ services }: { services: Dictionary["services"] }) {
               <div className="sv__actions">
                 <a href="#capabilities" className="btn btn-solid sv__cta">
                   {services.explore.replace("{name}", group.tab)}
-                  <OpenArrow />
+                  <ArrowRight />
                 </a>
               </div>
             </article>
@@ -301,14 +302,14 @@ export function Services({ services }: { services: Dictionary["services"] }) {
                   ))}
                 </ul>
 
-                <FlowArrow />
+                <ArrowRight className="sv__flow-arrow" />
 
                 <div className="sv__hub">
                   <Mark index={i} />
                   <span>{group.flow.hub}</span>
                 </div>
 
-                <FlowArrow />
+                <ArrowRight className="sv__flow-arrow" />
 
                 <ul className="sv__flow-col">
                   {group.flow.out.map((node) => (
@@ -391,26 +392,5 @@ function Check() {
   );
 }
 
-function Chevron() {
-  return (
-    <svg aria-hidden focusable="false" viewBox="0 0 24 24" className="sv__chevron">
-      <path d="m7 10 5 5 5-5" />
-    </svg>
-  );
-}
 
-function FlowArrow() {
-  return (
-    <svg aria-hidden focusable="false" viewBox="0 0 24 24" className="sv__flow-arrow">
-      <path d="M4 12h14M13 7l5 5-5 5" />
-    </svg>
-  );
-}
 
-function OpenArrow() {
-  return (
-    <svg aria-hidden focusable="false" viewBox="0 0 24 24" className="sv__cta-arrow">
-      <path d="M8 16 16 8M9.5 8H16v6.5" />
-    </svg>
-  );
-}

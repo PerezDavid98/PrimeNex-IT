@@ -29,7 +29,7 @@
     "contact": "Kontakt"
   },
   "cta": {
-    "startProject": "Projekt starten",
+    "startProject": "Sprechen wir über Ihr Projekt",
     "services": "Leistungen"
   },
   "hero": {
@@ -465,7 +465,7 @@
     "whatsappNote": "Ein Tippen, und Sie sprechen mit dem Ingenieur. Kein Formular, kein Ticket."
   },
   "footer": {
-    "readyLabel": "Bereit, wenn Sie es sind",
+    "readyLabel": "Sprechen wir über Ihr Projekt",
     "readyLine": "Projekt starten",
     "blurb": "ERP- und CRM-Beratung. Dynamics 365, Salesforce und NetSuite.",
     "servicesLabel": "Leistungen",

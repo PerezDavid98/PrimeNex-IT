@@ -2,6 +2,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { SECTION_IDS, site } from "@/lib/content";
 import { Wordmark } from "./ui/wordmark";
+import { Cta } from "./ui/cta";
 
 export function SiteFooter({
   locale,
@@ -25,9 +26,7 @@ export function SiteFooter({
         <div className="max-w-[40rem] py-14 md:py-20">
           <p className="t-h2">{footer.readyLine}</p>
           <p className="t-body mt-5">{footer.blurb}</p>
-          <a href="#contact" className="btn btn-solid mt-7">
-            {footer.readyLabel}
-          </a>
+          <Cta label={footer.readyLabel} className="mt-7" />
         </div>
 
         <div className="grid gap-x-10 gap-y-9 border-t border-white/15 py-12 sm:grid-cols-2 lg:grid-cols-4">

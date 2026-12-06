@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { ChevronDown } from "./ui/icons";
 import { PointerLight } from "./ui/pointer-light";
 
 /**
@@ -145,7 +146,7 @@ export function HeroPanel({ panel }: { panel: Dictionary["hero"]["panel"] }) {
                   className="hero__row-btn"
                 >
                   {head}
-                  <Chevron />
+                  <ChevronDown className="hero__chevron" />
                 </button>
               )}
 
@@ -181,13 +182,6 @@ export function HeroPanel({ panel }: { panel: Dictionary["hero"]["panel"] }) {
   );
 }
 
-function Chevron() {
-  return (
-    <svg aria-hidden focusable="false" viewBox="0 0 24 24" className="hero__chevron">
-      <path d="m7 10 5 5 5-5" />
-    </svg>
-  );
-}
 
 /**
  * One mark per cause, drawn on the same 24px grid with the same stroke, so

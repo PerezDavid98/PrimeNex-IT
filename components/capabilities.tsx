@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { STACK_LOGOS } from "@/lib/stack-logos";
+import { Cta } from "./ui/cta";
 
 /**
  * Capabilities, as a catalogue you can open.
@@ -161,7 +162,6 @@ export function Capabilities({
                 >
                   <AreaMark index={i} />
                   <span className="cap__tab-label">{item.title}</span>
-                  <Chevron />
                 </button>
               ))}
             </div>
@@ -228,10 +228,7 @@ export function Capabilities({
               ))}
             </ol>
 
-            <a href="#contact" className="btn btn-solid cap__cta">
-              {capabilities.cta}
-              <OpenArrow />
-            </a>
+            <Cta label={capabilities.cta} className="cap__cta" />
           </aside>
         </div>
       </div>
@@ -346,20 +343,4 @@ function FlowMark({ index }: { index: number }) {
   );
 }
 
-/** Only drawn on a phone, where the areas are a list you open rather than a
-    column standing beside the panel. */
-function Chevron() {
-  return (
-    <svg aria-hidden focusable="false" viewBox="0 0 24 24" className="cap__chevron">
-      <path d="m10 7 5 5-5 5" />
-    </svg>
-  );
-}
 
-function OpenArrow() {
-  return (
-    <svg aria-hidden focusable="false" viewBox="0 0 24 24" className="cap__cta-arrow">
-      <path d="M8 16 16 8M9.5 8H16v6.5" />
-    </svg>
-  );
-}

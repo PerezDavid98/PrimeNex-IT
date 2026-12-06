@@ -96,21 +96,6 @@
     gap: 0.625rem;
   }
 
-  .hero__cta-arrow {
-    width: 1.125rem;
-    height: 1.125rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: translate 0.25s var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .hero__cta:hover .hero__cta-arrow { translate: 0.2rem 0; }
-  }
-
   /* ---------------------------------------------------------- the route */
 
   .hero__steps {
@@ -286,15 +271,9 @@
     background: rgb(255 255 255 / 0.07);
   }
 
+  /* Size, stroke and join come from .i in icons.css. What belongs to this
+     one place is the colour and the half turn it makes when the row opens. */
   .hero__chevron {
-    flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
     color: var(--color-ink-mid);
     transition: rotate 0.22s var(--ease-out), color 0.2s var(--ease-out);
   }
