@@ -322,6 +322,12 @@ function start(
   const resize = new ResizeObserver(() => {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
+      /* The hero is measured again here, not only on a scroll. Its height is
+         not final at the first frame: a font arrives, a reveal finishes, an
+         image lands. A reader who opens a wide page and reads the hero
+         without scrolling would otherwise keep the held-back field that the
+         first measurement happened to see. */
+      markHero();
       const next = view();
       const key = `${next.width}x${next.height}@${next.dpr}`;
       if (key === lastSize) return;
@@ -346,6 +352,8 @@ function start(
   document.addEventListener("visibilitychange", onVisibility);
   reduce.addEventListener("change", onMotion);
   resize.observe(canvas);
+  /* So a hero that grows after the first frame is noticed. */
+  if (hero) resize.observe(hero);
 
   function teardown() {
     window.removeEventListener("scroll", onScroll);

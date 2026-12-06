@@ -306,31 +306,44 @@ test("behind the text, the field stays below the type's contrast floor", async (
 /* answers can be read without reading pixels.                          */
 /* ------------------------------------------------------------------ */
 
-/** Share of the field-only frame lit at least like a link: brighter than the
-    soft pools of light, so what is counted is the network's lines and dots. */
+/**
+ * Share of the field-only frame the figure has lifted off the ground.
+ *
+ * The cut sits above the page's own graphite, which measures about 0.0125,
+ * and below where a marker stroke lands, so what is counted is the drawing
+ * and not the paper. It used to be 0.06, which was right for the old field
+ * of lit nodes and links: that one was made of bright points on near-black,
+ * and this one is made of strokes that carry their weight along a line
+ * rather than in any one spot, so the old cut counts almost none of it.
+ */
+const ENGRAVED = 0.022;
+
 async function linePixels(page: Page) {
   const png = await page.screenshot();
-  return page.evaluate(async (b64) => {
-    const bitmap = await createImageBitmap(
-      await (await fetch(`data:image/png;base64,${b64}`)).blob(),
-    );
-    const surface = document.createElement("canvas");
-    surface.width = bitmap.width;
-    surface.height = bitmap.height;
-    const g = surface.getContext("2d") as CanvasRenderingContext2D;
-    g.drawImage(bitmap, 0, 0);
-    const { data } = g.getImageData(0, 0, bitmap.width, bitmap.height);
-    const linear = (v: number) => {
-      const c = v / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    };
-    let lit = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      const l = 0.2126 * linear(data[i]) + 0.7152 * linear(data[i + 1]) + 0.0722 * linear(data[i + 2]);
-      if (l > 0.06) lit++;
-    }
-    return lit / (data.length / 4);
-  }, png.toString("base64"));
+  return page.evaluate(
+    async ([b64, cut]) => {
+      const bitmap = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${b64}`)).blob(),
+      );
+      const surface = document.createElement("canvas");
+      surface.width = bitmap.width;
+      surface.height = bitmap.height;
+      const g = surface.getContext("2d") as CanvasRenderingContext2D;
+      g.drawImage(bitmap, 0, 0);
+      const { data } = g.getImageData(0, 0, bitmap.width, bitmap.height);
+      const linear = (v: number) => {
+        const c = v / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      };
+      let lit = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const l = 0.2126 * linear(data[i]) + 0.7152 * linear(data[i + 1]) + 0.0722 * linear(data[i + 2]);
+        if (l > cut) lit++;
+      }
+      return lit / (data.length / 4);
+    },
+    [png.toString("base64"), ENGRAVED] as const,
+  );
 }
 
 test("a fine pointer gathers the network, a click on the page sends a wave, and controls keep theirs", async ({
@@ -491,10 +504,11 @@ test("a still frame keeps its network through a change of shape", async ({ page 
   await onlyField(page);
   const before = await linePixels(page);
   console.log(`[field] still frame line pixels before: ${before.toFixed(5)}`);
-  // 1px lines cover a small, device-dependent share of the screen: from
-  // about 0.17% on a tablet to 0.4% on a desktop. What is asserted here is
-  // only that a network is drawn; the guard is the comparison after the turn.
-  expect(before, "the still frame has a network to keep").toBeGreaterThan(0.0012);
+  // The board lifts a small, device-dependent share of the screen above the
+  // ground: measured, from about 1.9% in a desktop window to 7.3% on a small
+  // iPhone. What is asserted here is only that a figure is drawn; the guard
+  // is the comparison after the turn.
+  expect(before, "the still frame has a figure to keep").toBeGreaterThan(0.004);
 
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(400);
