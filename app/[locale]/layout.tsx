@@ -4,7 +4,7 @@ import { Manrope } from "next/font/google";
 import { localeCodes, isLocale, localeMeta, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { alternateLanguages, localeUrl } from "@/lib/i18n/seo";
-import { buildSchema } from "@/lib/schema";
+import { buildSiteSchema } from "@/lib/schema";
 import { site, whatsappHref } from "@/lib/content";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -165,10 +165,12 @@ export default async function LocaleLayout({
 
         <ChannelDock whatsappHref={waHref} whatsappLabel={dict.whatsapp.label} a11y={dict.a11y} />
 
+        {/* Who we are and what site this is. The page the reader is on says
+            so itself, in its own file. */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(buildSchema(locale as Locale)),
+            __html: JSON.stringify(buildSiteSchema(locale as Locale)),
           }}
         />
       </body>

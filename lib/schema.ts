@@ -1,15 +1,19 @@
 import { site, whatsappHref } from "./content";
 import { getDictionary } from "./i18n/dictionaries";
 import { localeCodes, localeMeta, type Locale } from "./i18n/config";
-import { localeUrl } from "./i18n/seo";
+import { localeUrl, pageUrl } from "./i18n/seo";
+import type { PageKey } from "./routes";
 
 /**
- * Structured data, per locale. One graph, so the organization, the site and the
- * service catalog reference each other instead of being three disconnected
- * blobs — and so the description Google reads is in the language of the page
- * it read it on.
+ * Who we are and what site this is, per locale. One graph, so the
+ * organization, the site and the service catalog reference each other instead
+ * of being three disconnected blobs, and so the description Google reads is in
+ * the language of the page it read it on.
+ *
+ * This part is the same on every page, so the layout writes it. What differs
+ * page by page is below, in buildPageSchema.
  */
-export function buildSchema(locale: Locale) {
+export function buildSiteSchema(locale: Locale) {
   const dict = getDictionary(locale);
   const url = localeUrl(locale);
   const orgId = `${site.url}/#organization`;
@@ -89,22 +93,57 @@ export function buildSchema(locale: Locale) {
         inLanguage: localeCodes.map((code) => localeMeta(code).htmlLang),
         publisher: { "@id": orgId },
       },
-      {
-        "@type": "WebPage",
-        "@id": `${url}/#webpage`,
-        url,
-        name: dict.meta.title,
-        isPartOf: { "@id": siteId },
-        about: { "@id": orgId },
-        inLanguage: localeMeta(locale).htmlLang,
-        description: dict.meta.description,
-        primaryImageOfPage: {
-          "@type": "ImageObject",
-          url: `${url}/og.png`,
-          width: 1200,
-          height: 630,
-        },
-      },
     ],
   };
+}
+
+/**
+ * The page the reader is on, and the trail back to the front door.
+ *
+ * A WebPage node that said "this is the home page" was being written into
+ * every page of the locale, because the layout is what wrote it and the
+ * layout does not know which page it is wrapping. Each page writes its own
+ * now, with its own address, title and description, and the four inner pages
+ * add the breadcrumb that a result can show in place of a bare URL.
+ */
+export function buildPageSchema(locale: Locale, page: PageKey | "home") {
+  const dict = getDictionary(locale);
+  const url = pageUrl(page, locale);
+  const home = localeUrl(locale);
+  const meta = page === "home" ? dict.meta : dict.meta.pages[page];
+
+  const webPage = {
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: meta.title,
+    description: meta.description,
+    isPartOf: { "@id": `${site.url}/#website` },
+    about: { "@id": `${site.url}/#organization` },
+    inLanguage: localeMeta(locale).htmlLang,
+    primaryImageOfPage: {
+      "@type": "ImageObject",
+      url: `${home}/og.png`,
+      width: 1200,
+      height: 630,
+    },
+  };
+
+  /* Two steps is the whole site: the front door and the page. A trail with
+     one step in it is not a trail, so the home page has none. */
+  const breadcrumb =
+    page === "home"
+      ? []
+      : [
+          {
+            "@type": "BreadcrumbList",
+            "@id": `${url}#breadcrumb`,
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: site.name, item: home },
+              { "@type": "ListItem", position: 2, name: dict.nav[page], item: url },
+            ],
+          },
+        ];
+
+  return { "@context": "https://schema.org", "@graph": [webPage, ...breadcrumb] };
 }

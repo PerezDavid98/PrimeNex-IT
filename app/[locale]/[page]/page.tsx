@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { isLocale, localeCodes, localeMeta, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { alternateLanguages, pageUrl } from "@/lib/i18n/seo";
-import { PAGE_KEYS, pageOfSlug, pathFor, slugFor, type PageKey } from "@/lib/routes";
+import { PAGE_KEYS, pageOfSlug, pathFor, slugFor } from "@/lib/routes";
 import { site, whatsappHref } from "@/lib/content";
+import { buildPageSchema } from "@/lib/schema";
 import { Services } from "@/components/services";
 import { Outcomes } from "@/components/outcomes";
 import { Capabilities } from "@/components/capabilities";
@@ -28,21 +29,6 @@ export function generateStaticParams({ params }: { params: { locale: string } })
   return PAGE_KEYS.map((key) => ({ page: slugFor(key, locale) }));
 }
 
-/** The line each page uses to introduce itself is the line it is described
-    by, so there is no second copy of the pitch to keep in step. */
-function summary(key: PageKey, dict: ReturnType<typeof getDictionary>): string {
-  switch (key) {
-    case "services":
-      return dict.services.lede;
-    case "capabilities":
-      return dict.capabilities.lede;
-    case "about":
-      return dict.about.mission;
-    default:
-      return dict.contact.lede;
-  }
-}
-
 export async function generateMetadata({
   params,
 }: {
@@ -55,8 +41,11 @@ export async function generateMetadata({
   if (!key) return {};
 
   const dict = getDictionary(locale);
-  const title = `${dict.nav[key]} | ${site.name}`;
-  const description = summary(key, dict);
+  /* The heading on the page is one or two words, because the reader already
+     knows where they are. A search result is read cold: the title has to say
+     what the page is about and the description has to give a reason to open
+     it, so both are written for that, per page and per language. */
+  const { title, description } = dict.meta.pages[key];
   const url = pageUrl(key, locale);
   const card = {
     url: `/${locale}/og.png`,
@@ -148,6 +137,13 @@ export default async function SitePage({
           lead
         />
       )}
+
+      {/* This page, named and placed: the trail a result can show in place
+          of the address. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildPageSchema(locale, key)) }}
+      />
     </main>
   );
 }

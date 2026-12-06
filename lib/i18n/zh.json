@@ -1,9 +1,27 @@
 {
   "meta": {
     "title": "PrimeNex IT | Dynamics 365、Salesforce 与 ERP 咨询",
-    "description": "ERP 与 CRM 咨询：为财务和供应链提供 Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成。",
+    "description": "来自哥斯达黎加的 ERP 与 CRM 顾问：Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成，覆盖财务与供应链。",
     "ogDescription": "Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成，具备真正的财务与供应链流程深度。",
-    "tagline": "面向财务与供应链的 ERP 与 CRM 咨询"
+    "tagline": "面向财务与供应链的 ERP 与 CRM 咨询",
+    "pages": {
+      "services": {
+        "title": "ERP 与 CRM 服务：实施、支持与集成 | PrimeNex IT",
+        "description": "Dynamics 365、Salesforce 与 NetSuite 的实施、支持与集成。一个把修复真正落到生产环境的团队。"
+      },
+      "capabilities": {
+        "title": "能力：Dynamics 365、Salesforce 与数据 | PrimeNex IT",
+        "description": "分析与工程在同一个团队：覆盖财务、供应链、集成与数据，基于 Dynamics 365、Salesforce 与 NetSuite。"
+      },
+      "about": {
+        "title": "关于我们：来自哥斯达黎加的 ERP 与 CRM 顾问 | PrimeNex IT",
+        "description": "开发、支持与培训，覆盖 ERP、CRM、数据与软件。工程师具备真实的财务与供应链经验，团队位于卡塔戈。"
+      },
+      "contact": {
+        "title": "联系我们：与工程师直接沟通 | PrimeNex IT",
+        "description": "描述问题，由工程师亲自回复，而不是表单。通过 WhatsApp 联系 +506 6485-7076。"
+      }
+    }
   },
   "a11y": {
     "skipToContent": "跳到主要内容",

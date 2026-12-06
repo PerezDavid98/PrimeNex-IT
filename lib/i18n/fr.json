@@ -1,9 +1,27 @@
 {
   "meta": {
     "title": "PrimeNex IT | Conseil Dynamics 365, Salesforce et ERP",
-    "description": "Conseil ERP et CRM : mise en œuvre, support et intégration de Dynamics 365, Salesforce et NetSuite pour la finance et la supply chain.",
+    "description": "Conseil ERP et CRM depuis le Costa Rica : déploiement, support et intégration de Dynamics 365, Salesforce et NetSuite pour la finance et la logistique.",
     "ogDescription": "Mise en œuvre, support et intégration de Dynamics 365, Salesforce et NetSuite, avec une vraie profondeur sur les processus finance et chaîne d’approvisionnement.",
-    "tagline": "Conseil ERP et CRM pour la finance et la chaîne d’approvisionnement"
+    "tagline": "Conseil ERP et CRM pour la finance et la chaîne d’approvisionnement",
+    "pages": {
+      "services": {
+        "title": "Services ERP et CRM : déploiement, support | PrimeNex IT",
+        "description": "Déploiement, support et intégration de Dynamics 365, Salesforce et NetSuite. Une équipe qui mène la correction jusqu'en production."
+      },
+      "capabilities": {
+        "title": "Expertises : Dynamics 365, Salesforce et données | PrimeNex IT",
+        "description": "Analyse et ingénierie dans la même équipe : finance, chaîne d'approvisionnement, intégrations et données sur Dynamics 365, Salesforce et NetSuite."
+      },
+      "about": {
+        "title": "À propos : conseil ERP et CRM au Costa Rica | PrimeNex IT",
+        "description": "Développement, support et formation en ERP, CRM, données et logiciel. Des ingénieurs avec une vraie expérience en finance et logistique, à Cartago."
+      },
+      "contact": {
+        "title": "Contact : parlez à un ingénieur | PrimeNex IT",
+        "description": "Décrivez le problème : c'est un ingénieur qui répond, pas un formulaire. Écrivez-nous sur WhatsApp au +506 6485-7076."
+      }
+    }
   },
   "a11y": {
     "skipToContent": "Aller au contenu",

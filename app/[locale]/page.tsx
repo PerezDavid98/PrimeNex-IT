@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { pathFor } from "@/lib/routes";
+import { buildPageSchema } from "@/lib/schema";
 import { Hero } from "@/components/hero";
 import { Symptoms } from "@/components/symptoms";
 import { SectionIndex } from "@/components/section-index";
@@ -38,6 +39,11 @@ export default async function Home({
         services={dict.services}
         capabilities={dict.capabilities}
         about={dict.about}
+      />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildPageSchema(locale, "home")) }}
       />
     </main>
   );
