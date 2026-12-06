@@ -167,3 +167,45 @@ test("the share card is stamped, so a new card is a new address", async ({ page,
   // language's card quietly replacing another's in a cache.
   expect(stamps.size).toBe(localeCodes.length);
 });
+
+test("the city is in the data for search engines and nowhere a reader looks", async ({ page }) => {
+  // The client's instruction, and it is easy to undo by accident: a meta
+  // description reads like something only a crawler sees, and then it is
+  // the first thing in a Google result and in a WhatsApp card.
+  const place = /Cartago|Costa Rica|哥斯达黎加|卡塔戈/;
+
+  for (const locale of localeCodes) {
+    for (const key of ["home", ...PAGE_KEYS] as const) {
+      await page.goto(pathFor(key, locale));
+      const where = `${locale}/${key}`;
+
+      expect(await page.title(), `${where}: title`).not.toMatch(place);
+      for (const selector of [
+        'meta[name="description"]',
+        'meta[property="og:title"]',
+        'meta[property="og:description"]',
+        'meta[name="twitter:title"]',
+        'meta[name="twitter:description"]',
+      ]) {
+        const content = (await page.locator(selector).getAttribute("content")) ?? "";
+        expect(content, `${where}: ${selector}`).not.toMatch(place);
+      }
+
+      expect(await page.locator("body").innerText(), `${where}: the page itself`).not.toMatch(place);
+    }
+  }
+
+  // And it is still there for the search engine, which is the whole point.
+  await page.goto(pathFor("home", "es"));
+  const address = await page.evaluate(() =>
+    [...document.querySelectorAll('script[type="application/ld+json"]')]
+      .flatMap((el) => {
+        const parsed = JSON.parse(el.textContent ?? "{}");
+        return parsed["@graph"] ?? [parsed];
+      })
+      .map((node) => node.address)
+      .find(Boolean),
+  );
+  expect(address.addressLocality).toBe("Cartago");
+  expect(address.addressCountry).toBe("CR");
+});
