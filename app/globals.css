@@ -1523,8 +1523,10 @@ body {
   }
 
   .obj-rail span {
+    position: relative;
     height: 3px;
     border-radius: 3px;
+    overflow: hidden;
     background: rgb(255 255 255 / 0.12);
     transition: background-color 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
   }
@@ -1532,6 +1534,34 @@ body {
   .obj-rail span[data-on="true"] {
     background: var(--color-accent);
     box-shadow: 0 0 12px rgb(108 188 214 / 0.55);
+  }
+
+  /* While the list walks itself, the open segment is a clock rather than a
+     flag: the reader can see how long is left and is never surprised by the
+     change. The segment under it is dimmed so the fill is what reads. */
+  .obj-rail[data-walking="true"] span[data-on="true"] {
+    background: rgb(108 188 214 / 0.2);
+    box-shadow: none;
+  }
+
+  .obj-rail span > i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: block;
+    width: 0;
+    border-radius: 3px;
+    background: var(--color-accent);
+    box-shadow: 0 0 12px rgb(108 188 214 / 0.55);
+    animation: obj-dwell var(--dwell, 5400ms) linear forwards;
+  }
+
+  @keyframes obj-dwell {
+    from {
+      width: 0;
+    }
+    to {
+      width: 100%;
+    }
   }
 
   /* Depth: the panel leans toward the pointer and the numeral moves

@@ -16,6 +16,16 @@ import {
     resting on one feels immediate. */
 const INTENT_MS = 90;
 
+/**
+ * How long a row is left open before the list moves on by itself.
+ *
+ * A row is a short title and one line under it. Read aloud that is about two
+ * and a half seconds, and a reader who is scanning rather than reading needs
+ * the rest of it to decide whether to stop. Five and a bit leaves room for
+ * both without stranding anyone who is waiting for the next one.
+ */
+const DWELL_MS = 5400;
+
 export type HoverTabItem = { title: string; body: ReactNode };
 
 /**
@@ -39,6 +49,7 @@ export function HoverTabs({
   items,
   numeral = false,
   count = false,
+  autoplay = false,
   className = "",
 }: {
   id: string;
@@ -48,11 +59,19 @@ export function HoverTabs({
   numeral?: boolean;
   /** "3 / 5" above the panel's title. */
   count?: boolean;
+  /** Walk the list on its own, so a reader who never hovers still sees all of it. */
+  autoplay?: boolean;
   className?: string;
 }) {
   const total = items.length;
   const [active, setActive] = useState(0);
+  /* Bumped on every change of row, so the rail's fill starts again. */
+  const [cycle, setCycle] = useState(0);
+  const [onScreen, setOnScreen] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [mayMove, setMayMove] = useState(false);
 
+  const wrap = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const intent = useRef(0);
@@ -88,6 +107,59 @@ export function HoverTabs({
     },
     [],
   );
+
+  /* ----------------------------------------------------------------
+     WALKING ITSELF.
+
+     Most readers never put the pointer on this list, so most readers only
+     ever saw the first of five. It opens them in turn instead.
+
+     Three things stop it, and each is somebody saying they would rather it
+     did not move: a reader who asked the system for reduced motion, a reader
+     whose pointer or focus is in the list (they are reading a row, or on
+     their way to one), and a list nobody is looking at, which is every list
+     that is off the screen.
+     ---------------------------------------------------------------- */
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setMayMove(!query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, [autoplay]);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const root = wrap.current;
+    if (!root || typeof IntersectionObserver === "undefined") {
+      setOnScreen(true);
+      return;
+    }
+    /* Measured against the middle of the screen rather than as a fraction of
+       the list, because on a phone the list is taller than the screen and a
+       fraction it can never reach would stop it walking at all. */
+    const observer = new IntersectionObserver(
+      ([entry]) => setOnScreen(entry.isIntersecting),
+      { rootMargin: "-20% 0px -20% 0px" },
+    );
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [autoplay]);
+
+  const walking = autoplay && mayMove && onScreen && !held;
+
+  /* The timer hangs off the open row, so opening one by hand restarts the
+     wait rather than being overtaken a moment later by a tick already due. */
+  useEffect(() => {
+    if (!walking) return;
+    const timer = window.setTimeout(() => {
+      setActive((i) => (i + 1) % total);
+      setCycle((c) => c + 1);
+    }, DWELL_MS);
+    return () => window.clearTimeout(timer);
+  }, [walking, active, total]);
 
   const onEnter = (i: number) => (event: PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType !== "mouse") return;
@@ -140,7 +212,16 @@ export function HoverTabs({
   };
 
   return (
-    <div className={`htabs ${className}`}>
+    <div
+      ref={wrap}
+      className={`htabs ${className}`}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocusCapture={() => setHeld(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false);
+      }}
+    >
       <div
         ref={list}
         role="tablist"
@@ -207,9 +288,18 @@ export function HoverTabs({
           ))}
         </div>
 
-        <div aria-hidden className="obj-rail" style={{ "--n": total } as CSSProperties}>
+        <div
+          aria-hidden
+          className="obj-rail"
+          data-walking={walking}
+          style={{ "--n": total, "--dwell": `${DWELL_MS}ms` } as CSSProperties}
+        >
           {items.map((item, i) => (
-            <span key={item.title} data-on={i === active} />
+            <span key={item.title} data-on={i === active}>
+              {/* Remounted on every change of row: that is what starts the
+                  fill again, and it is cheaper than driving it from here. */}
+              {walking && i === active ? <i key={cycle} /> : null}
+            </span>
           ))}
         </div>
       </div>

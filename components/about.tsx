@@ -37,7 +37,11 @@ export function About({
           </div>
 
           {/* The objectives open under the pointer: the list is the control,
-              and the panel beside it shows the one being rested on. */}
+              and the panel beside it shows the one being rested on. It also
+              walks itself, because a reader on a phone has no pointer and a
+              reader on a laptop has no reason to guess that the list moves;
+              either way they would otherwise read the first of five and
+              scroll on. It stops the moment anyone takes hold of it. */}
           <HoverTabs
             id="objective"
             label={about.objectivesLabel}
@@ -47,6 +51,7 @@ export function About({
             }))}
             numeral
             count
+            autoplay
             className="mt-8 grid gap-5 lg:mt-10 lg:grid-cols-[minmax(0,25rem)_1fr] lg:gap-8"
           />
         </div>
