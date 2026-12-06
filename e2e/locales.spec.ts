@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
 
 const LOCALES = [
-  { code: "en", htmlLang: "en", headlineIncludes: "engineer" },
-  { code: "es", htmlLang: "es", headlineIncludes: "sistemas" },
-  { code: "de", htmlLang: "de", headlineIncludes: "Systeme" },
-  { code: "fr", htmlLang: "fr", headlineIncludes: "concevons" },
-  { code: "pt", htmlLang: "pt-BR", headlineIncludes: "sistemas" },
-  { code: "zh", htmlLang: "zh-Hans", headlineIncludes: "系统" },
+  { code: "en", htmlLang: "en", headlineIncludes: "cause" },
+  { code: "es", htmlLang: "es", headlineIncludes: "causa" },
+  { code: "de", htmlLang: "de", headlineIncludes: "Ursache" },
+  { code: "fr", htmlLang: "fr", headlineIncludes: "cause" },
+  { code: "pt", htmlLang: "pt-BR", headlineIncludes: "causa" },
+  { code: "zh", htmlLang: "zh-Hans", headlineIncludes: "原因" },
 ];
 
 const ENDONYMS = ["English", "Español", "Deutsch", "Français", "Português", "中文"];

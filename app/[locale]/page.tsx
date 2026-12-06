@@ -4,8 +4,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { site, whatsappHref } from "@/lib/content";
 import { SiteHeader } from "@/components/site-header";
 import { Hero } from "@/components/hero";
-import { Statement } from "@/components/statement";
-import { Partners } from "@/components/partners";
+import { Symptoms } from "@/components/symptoms";
 import { Outcomes } from "@/components/outcomes";
 import { TechStrip } from "@/components/tech-strip";
 import { Services } from "@/components/services";
@@ -44,9 +43,11 @@ export default async function Home({
       />
 
       <main id="main">
-        <Hero hero={dict.hero} cta={dict.cta} symptoms={dict.symptoms} />
-        <Partners partners={dict.partners} />
-        <Statement statement={dict.statement} />
+        <Hero hero={dict.hero} />
+        {/* The qualifying hook, out of the hero and standing on its own: the
+            first screen now ends on the five places a fault lives, and the
+            symptoms are the reader's own answer to it. */}
+        <Symptoms symptoms={dict.symptoms} />
         <Services services={dict.services} />
         <Outcomes
           outcomes={dict.outcomes}
@@ -54,11 +55,11 @@ export default async function Home({
             services: dict.services.groups.length,
             capabilities: dict.capabilities.items.length,
             companies: dict.partners.companies.length,
-            certifications: dict.partners.certName ? 1 : 0,
+            certifications: dict.partners.certs.length,
           }}
         />
         <Capabilities capabilities={dict.capabilities} />
-        <About about={dict.about} />
+        <About about={dict.about} partners={dict.partners} />
         {/* Every platform and tool, last: the close of the page before the
             one action, at the client's request. */}
         <TechStrip tech={dict.techStrip} />

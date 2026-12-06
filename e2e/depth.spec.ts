@@ -3,7 +3,11 @@ import en from "../lib/i18n/en.json";
 
 /**
  * Depth in the content sections: panes of glass, light that follows the
- * pointer, and a tilt. What is asserted is what each kind of reader gets,
+ * pointer, and a tilt. The card these tests work on is the contact card:
+ * it is glass, it tilts, and it holds links, which is what the keyboard
+ * test needs. It took that part over from the credential card, which was
+ * eleven cards of its own until the credentials were compacted into lines.
+ * What is asserted is what each kind of reader gets,
  * not how it looks:
  *   - a mouse turns a card to face it, lifts it, and lets it go;
  *   - the keyboard lifts and lights whichever card holds focus;
@@ -45,7 +49,7 @@ test("a fine pointer turns a card to face it, lifts it, and lets it go", async (
   await ready(page);
   test.skip(!(await hasFinePointer(page)), "the tilt is for a pointer that can hover");
 
-  const card = page.locator(".cred").first();
+  const card = page.locator(".ct-card").first();
   const body = card.locator(".d3__body");
   await expect(card).toHaveAttribute("data-tilt", "true");
   await centre(card);
@@ -84,9 +88,10 @@ test("keyboard focus lifts and lights the card that holds it", async ({ page, br
   await page.goto("/en");
   await ready(page);
 
-  const card = page.locator(".cred").first();
+  const card = page.locator(".ct-card").first();
   const body = card.locator(".d3__body");
-  const link = card.locator("a");
+  // The contact card holds three: the first one is the one walked to.
+  const link = card.locator("a").first();
   await centre(card);
 
   // Arrive by keyboard, which is what makes the focus visible.
@@ -109,7 +114,9 @@ test("a touchscreen gets light and a press that dips toward the finger, never a 
   await ready(page);
   test.skip(await hasFinePointer(page), "this device has a pointer that can hover");
 
-  expect(await page.locator(".d3").count()).toBeGreaterThanOrEqual(10);
+  // A sanity check on the selector, not a budget: the statement section
+  // took its own panes with it when it went.
+  expect(await page.locator(".d3").count()).toBeGreaterThanOrEqual(8);
   await expect(page.locator("[data-tilt]")).toHaveCount(0);
 
   // A tap near the top right corner: the card lights and goes in toward it,
@@ -163,7 +170,7 @@ test("under reduced motion the glass still lights, and nothing turns or runs", a
 
   if (!(await hasFinePointer(page))) return;
 
-  const card = page.locator(".cred").first();
+  const card = page.locator(".ct-card").first();
   const body = card.locator(".d3__body");
   await centre(card);
   await card.hover();
@@ -221,7 +228,7 @@ test("lifting the cards moves nothing else on the page", async ({ page, browserN
     }).observe({ type: "layout-shift" });
   });
 
-  for (const selector of [".pt", ".cred", ".oc", ".ct-card"]) {
+  for (const selector of [".pt", ".oc", ".ct-card"]) {
     const card = page.locator(selector).first();
     await centre(card);
     const box = (await card.boundingBox())!;
@@ -237,24 +244,56 @@ test("lifting the cards moves nothing else on the page", async ({ page, browserN
 test("every tool a capability covers is its own token, and none is lost", async ({ page }) => {
   await page.goto("/en");
 
-  // One page of the story per discipline, every one in the document.
-  const steps = page.locator("#capabilities article");
-  await expect(steps).toHaveCount(en.capabilities.items.length);
+  // One panel per area of experience, every one in the document, closed or
+  // open: the tools are in the HTML whether or not anybody clicks.
+  const panels = page.locator("#capabilities [role=tabpanel]");
+  await expect(panels).toHaveCount(en.capabilities.items.length);
 
   for (const [index, item] of en.capabilities.items.entries()) {
-    await expect(steps.nth(index).locator("h3")).toHaveText(item.title);
-    await expect(steps.nth(index).locator(".story__chip")).toHaveText(item.includes);
+    await expect(panels.nth(index).locator(".cap__area")).toContainText(item.title);
+    await expect(panels.nth(index).locator(".cap__chip")).toHaveText(
+      item.groups.flatMap((group) => group.items),
+    );
+    await expect(panels.nth(index).locator(".cap__group-label")).toHaveText(
+      item.groups.map((group) => group.label),
+    );
   }
+
+  // Only the open one is shown, and its tab says so.
+  await expect(page.locator("#capabilities [role=tabpanel]:not([hidden])")).toHaveCount(1);
+  await expect(page.locator('#capabilities [role=tab][aria-selected="true"]')).toHaveCount(1);
 });
 
-test("the collaborations are named in full, and the credential can be checked", async ({
+test("the collaborations are named in full, and every credential can be checked", async ({
   page,
 }) => {
   await page.goto("/en");
 
-  await expect(page.locator(".pt__name")).toHaveText(en.partners.companies);
+  // Inside "who we are" now, not in a band of its own between the symptoms
+  // and the services.
+  await expect(page.locator("#about .pt__name")).toHaveText(en.partners.companies);
 
-  const verify = page.locator(".cred a");
-  await expect(verify).toHaveAttribute("href", en.partners.certUrl);
-  await expect(verify).toHaveText(en.partners.verify);
+  const rows = page.locator("#about .certs__row");
+  await expect(rows).toHaveCount(en.partners.certs.length);
+
+  // Grouped by issuer, and every issuer that awards one is named once.
+  const issuers = [...new Set(en.partners.certs.map((cert) => cert.issuer))];
+  await expect(page.locator("#about .certs__issuer")).toHaveText(issuers);
+
+  for (const [i, cert] of en.partners.certs.entries()) {
+    const row = rows.nth(i);
+    await expect(row).toContainText(cert.name);
+
+    // A credential whose issuer has retired the page carries no link, so the
+    // reader is never sent to a notice saying the course no longer exists.
+    const link = row.locator("a");
+
+    if (cert.url === null) {
+      await expect(link).toHaveCount(0);
+      continue;
+    }
+
+    await expect(link).toHaveAttribute("href", cert.url);
+    await expect(link).toContainText(cert.name);
+  }
 });

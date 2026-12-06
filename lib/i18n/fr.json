@@ -33,9 +33,47 @@
     "services": "Services"
   },
   "hero": {
-    "kicker": "Cartago, Costa Rica",
-    "headline": "Nous concevons ce qui fait tourner votre activité.",
-    "lede": "Dynamics 365, Salesforce et NetSuite : déploiement, support et intégration. De la demande d'achat au stock."
+    "kicker": "Au-delà du logiciel",
+    "headline": "Nous trouvons la cause. Nous corrigeons le problème.",
+    "lede": "Configuration, processus, sécurité, données ou intégrations. Nous identifions ce qui freine votre ERP et menons la correction jusqu'en production.",
+    "cta": "Parlons de votre projet",
+    "steps": [
+      "Diagnostic",
+      "Correction",
+      "Production"
+    ],
+    "note": "Du diagnostic à la production, avec une cause clairement nommée.",
+    "panel": {
+      "title": "Où nous intervenons",
+      "chip": "Vision d'ensemble",
+      "items": [
+        {
+          "title": "Configuration",
+          "body": "Des paramètres alignés sur votre exploitation",
+          "detail": "Nous vérifions les paramètres de société, les dimensions financières et les règles de numérotation face à votre façon réelle de travailler, pas au manuel."
+        },
+        {
+          "title": "Processus métier",
+          "body": "Des flux clairs, sans étapes inutiles",
+          "detail": "Nous suivons une commande de bout en bout et marquons chaque étape inutile : approbations en double, reprises et saisies manuelles."
+        },
+        {
+          "title": "Rôles de sécurité",
+          "body": "Le bon accès pour chaque personne",
+          "detail": "Nous passons en revue les rôles, les tâches et les privilèges, et repérons où deux fonctions qui devraient être séparées se retrouvent ensemble."
+        },
+        {
+          "title": "Données de référence",
+          "body": "Une information cohérente et fiable",
+          "detail": "Nous passons en revue les clients, les fournisseurs et les articles : doublons, champs vides et codes que chaque service écrit autrement."
+        },
+        {
+          "title": "Intégrations",
+          "body": "Des systèmes qui travaillent connectés",
+          "detail": "Nous suivons chaque interface : ce qui est envoyé, ce que répond l'autre système et ce qui reste en attente quand elle tombe la nuit."
+        }
+      ]
+    }
   },
   "practiceIndex": [
     "Dynamics 365",
@@ -61,20 +99,36 @@
       "value": "Cartago, Costa Rica"
     }
   ],
-  "statement": {
-    "label": "Ce que nous faisons réellement",
-    "body": "La plupart des pannes d'ERP ne viennent pas du logiciel : c'est une [configuration], un [processus métier], un [rôle de sécurité], une [donnée de référence] ou une [intégration]. Nous trouvons laquelle, écrivons le correctif et l'accompagnons jusqu'en production.",
-    "causes": "Les cinq causes habituelles"
-  },
   "services": {
     "label": "Services",
-    "title": "Ce que nous construisons pour vous",
-    "lede": "Quatre pratiques, une seule équipe, de bout en bout.",
+    "kicker": "Nos services",
+    "title": "Quatre pratiques. Une seule équipe.",
+    "lede": "Déploiement, support et intégration, de bout en bout.",
+    "explore": "Explorer {name}",
+    "stepsLabel": "Un accompagnement de bout en bout",
+    "note": "Une technologie alignée sur votre façon de travailler.",
     "groups": [
       {
         "tab": "Dynamics 365",
         "headline": "Du déploiement à l'hypercare.",
         "blurb": "Quatre implémentations sur F&O, Business Central et Customer Engagement.",
+        "steps": [
+          "Déploiement",
+          "Stabilisation",
+          "Hypercare"
+        ],
+        "flow": {
+          "label": "Du processus à la plateforme",
+          "into": [
+            "Achats",
+            "Facturation"
+          ],
+          "hub": "Dynamics 365",
+          "out": [
+            "Stocks",
+            "Finance"
+          ]
+        },
         "items": [
           {
             "title": "Implémentation et déploiement",
@@ -94,6 +148,23 @@
         "tab": "Salesforce",
         "headline": "Service Cloud, de bout en bout.",
         "blurb": "Service Cloud complet, du besoin à la formation.",
+        "steps": [
+          "Conception",
+          "Configuration",
+          "Formation"
+        ],
+        "flow": {
+          "label": "Du cas à la résolution",
+          "into": [
+            "Cas",
+            "Clients"
+          ],
+          "hub": "Service Cloud",
+          "out": [
+            "Service",
+            "Indicateurs"
+          ]
+        },
         "items": [
           {
             "title": "Implémentation de Service Cloud",
@@ -113,6 +184,23 @@
         "tab": "ERP et approvisionnement",
         "headline": "Les processus sous le logiciel.",
         "blurb": "NetSuite de bout en bout, finance et supply chain.",
+        "steps": [
+          "Analyse",
+          "Bascule",
+          "Support"
+        ],
+        "flow": {
+          "label": "De la demande au paiement",
+          "into": [
+            "Demande d'achat",
+            "Commande"
+          ],
+          "hub": "NetSuite",
+          "out": [
+            "Stocks",
+            "Paiement"
+          ]
+        },
         "items": [
           {
             "title": "Implémentation de NetSuite",
@@ -132,6 +220,23 @@
         "tab": "Données et intégration",
         "headline": "Des systèmes séparés qui fonctionnent comme un seul.",
         "blurb": "Des intégrations entre plateformes et des données fiables.",
+        "steps": [
+          "Cartographie",
+          "Migration",
+          "Supervision"
+        ],
+        "flow": {
+          "label": "Des systèmes à l'exploitation",
+          "into": [
+            "ERP",
+            "CRM"
+          ],
+          "hub": "APIs et événements",
+          "out": [
+            "Reporting",
+            "Exploitation"
+          ]
+        },
         "items": [
           {
             "title": "API et intégrations",
@@ -151,88 +256,183 @@
   },
   "capabilities": {
     "label": "Compétences",
+    "kicker": "Nos capacités",
     "title": "Ce que nous apportons à un projet",
     "lede": "Analyse et ingénierie dans la même équipe : la cause racine est trouvée, pas escaladée.",
+    "sideLabel": "Domaines d'expérience",
+    "statement": "L'ingénierie qui relie votre exploitation.",
+    "statementBody": "Intégrations et automatisations, avec des mises en production maîtrisées et un code maintenable.",
+    "flow": [
+      "Systèmes métier",
+      "APIs et automatisation",
+      "Une exploitation connectée"
+    ],
+    "cta": "Parlons de votre projet",
     "items": [
       {
         "title": "Dynamics 365",
         "caption": "Finance & Operations, Business Central, Customer Engagement",
-        "includes": [
-          "Analyse d’écart",
-          "Architecture de sécurité",
-          "AL",
-          "X++",
-          "Recette"
+        "groups": [
+          {
+            "label": "Analyse et sécurité",
+            "items": [
+              "Analyse d’écart",
+              "Architecture de sécurité"
+            ]
+          },
+          {
+            "label": "Extensions",
+            "items": [
+              "AL",
+              "X++"
+            ]
+          },
+          {
+            "label": "Recette",
+            "items": [
+              "Recette"
+            ]
+          }
         ]
       },
       {
         "title": "Salesforce",
         "caption": "Service Cloud, construit et étendu",
-        "includes": [
-          "Apex",
-          "Lightning Web Components",
-          "Flow Builder",
-          "Omni-Channel",
-          "Einstein Bots"
+        "groups": [
+          {
+            "label": "Construction",
+            "items": [
+              "Apex",
+              "Lightning Web Components",
+              "Flow Builder"
+            ]
+          },
+          {
+            "label": "Service",
+            "items": [
+              "Omni-Channel",
+              "Einstein Bots"
+            ]
+          }
         ]
       },
       {
         "title": "Plateformes ERP et CRM",
         "caption": "NetSuite, HubSpot, Alegra et Power Platform",
-        "includes": [
-          "Oracle NetSuite",
-          "HubSpot",
-          "Alegra",
-          "Power Apps",
-          "Power Automate"
+        "groups": [
+          {
+            "label": "ERP",
+            "items": [
+              "Oracle NetSuite"
+            ]
+          },
+          {
+            "label": "CRM et facturation",
+            "items": [
+              "HubSpot",
+              "Alegra"
+            ]
+          },
+          {
+            "label": "Power Platform",
+            "items": [
+              "Power Apps",
+              "Power Automate"
+            ]
+          }
         ]
       },
       {
         "title": "Finance et approvisionnement",
         "caption": "Des processus, pas seulement des écrans",
-        "includes": [
-          "Grand livre",
-          "Fournisseurs et clients",
-          "Achat au paiement",
-          "Stocks",
-          "Données de référence"
+        "groups": [
+          {
+            "label": "Finance",
+            "items": [
+              "Grand livre",
+              "Fournisseurs et clients"
+            ]
+          },
+          {
+            "label": "Chaîne logistique",
+            "items": [
+              "Achat au paiement",
+              "Stocks",
+              "Données de référence"
+            ]
+          }
         ]
       },
       {
         "title": "Données et reporting",
         "caption": "Contrôler d’abord, visualiser ensuite",
-        "includes": [
-          "SQL Server",
-          "Azure SQL",
-          "Oracle",
-          "MySQL",
-          "ETL",
-          "Power BI"
+        "groups": [
+          {
+            "label": "Bases de données",
+            "items": [
+              "SQL Server",
+              "Azure SQL",
+              "Oracle",
+              "MySQL"
+            ]
+          },
+          {
+            "label": "Reporting",
+            "items": [
+              "ETL",
+              "Power BI"
+            ]
+          }
         ]
       },
       {
         "title": "Couche technique",
         "caption": "Là où l'intégration tourne vraiment",
-        "includes": [
-          "C# / .NET",
-          "TypeScript",
-          "Python",
-          "Azure Functions",
-          "Logic Apps",
-          "Azure DevOps",
-          "Git / GitHub",
-          "CI/CD",
-          "Docker"
+        "groups": [
+          {
+            "label": "Développement",
+            "items": [
+              "C# / .NET",
+              "TypeScript",
+              "Python"
+            ]
+          },
+          {
+            "label": "Intégration et automatisation",
+            "items": [
+              "Azure Functions",
+              "Logic Apps"
+            ]
+          },
+          {
+            "label": "Livraison et exploitation",
+            "items": [
+              "Azure DevOps",
+              "Git / GitHub",
+              "CI/CD",
+              "Docker"
+            ]
+          }
         ]
       },
       {
         "title": "E-commerce et intégration",
         "caption": "Des boutiques reliées à la comptabilité",
-        "includes": [
-          "WooCommerce",
-          "REST APIs",
-          "Alegra",
-          "Webhooks"
+        "groups": [
+          {
+            "label": "Boutique",
+            "items": [
+              "WooCommerce"
+            ]
+          },
+          {
+            "label": "Intégration",
+            "items": [
+              "REST APIs",
+              "Alegra",
+              "Webhooks"
+            ]
+          }
         ]
       }
     ]
@@ -406,27 +606,27 @@
     ],
     "stats": [
       {
-        "value": "4",
-        "label": "déploiements Dynamics 365"
+        "value": "100%",
+        "label": "projets menés jusqu'en production"
       },
       {
-        "value": "40+",
-        "label": "outils maîtrisés"
+        "value": "15+",
+        "label": "déploiements et audits ERP"
       },
       {
         "value": "3",
         "label": "écosystèmes ERP et CRM"
       },
       {
-        "value": "1",
-        "label": "responsable de bout en bout"
+        "value": "40+",
+        "label": "outils et plateformes"
       }
     ],
     "counted": {
       "services": "lignes de service",
       "capabilities": "compétences techniques",
       "companies": "entreprises avec qui nous travaillons",
-      "certifications": "certification Microsoft"
+      "certifications": "certifications professionnelles"
     }
   },
   "partners": {
@@ -437,9 +637,64 @@
       "GBM",
       "Altec Soluciones"
     ],
-    "certLabel": "Certification",
-    "certName": "Microsoft Certified: Power Platform Developer Associate",
-    "verify": "Vérifier la certification",
-    "certUrl": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/"
+    "certLabel": "Certifications",
+    "certs": [
+      {
+        "issuer": "Microsoft",
+        "name": "Dynamics 365 Finance Functional Consultant Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/d365-functional-consultant-financials/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Dynamics 365 Supply Chain Management Functional Consultant Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/d365-functional-consultant-supply-chain-management/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Dynamics 365 Business Central Functional Consultant Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/d365-business-central-functional-consultant-associate/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Power Platform Developer Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Power Platform Functional Consultant Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-functional-consultant-associate/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Power BI Data Analyst Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/power-bi-data-analyst-associate/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Azure Fundamentals",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/"
+      },
+      {
+        "issuer": "Salesforce",
+        "name": "Platform Administrator",
+        "url": "https://trailhead.salesforce.com/en/credentials/platformadministrator"
+      },
+      {
+        "issuer": "Salesforce",
+        "name": "Platform Developer",
+        "url": "https://trailhead.salesforce.com/en/credentials/platformdeveloperi"
+      },
+      {
+        "issuer": "NetSuite",
+        "name": "SuiteFoundation",
+        "url": "https://www.netsuite.com/portal/services/training/suite-training/netsuite-certification.shtml"
+      },
+      {
+        "issuer": "HubSpot",
+        "name": "CMS for Developers",
+        "url": "https://academy.hubspot.com/certification-overview"
+      }
+    ],
+    "verify": "Voir la certification"
   }
 }

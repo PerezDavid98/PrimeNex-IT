@@ -1,39 +1,40 @@
 import Image from "next/image";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { site } from "@/lib/content";
-import { Symptoms } from "./symptoms";
-import { PointerLight } from "./ui/pointer-light";
+import { HeroPanel } from "./hero-panel";
 
 /**
- * Glass over a photograph.
+ * The first screen, read as a diagnosis rather than a brochure.
  *
- * Glass needs something behind it or it is an expensive way to draw a flat
- * panel, and the faceted SVG that used to sit here was too quiet to refract.
- * This architecture frame does the job properly: near-black down the left
- * where the words go, so the type keeps full contrast, and lit geometry on the
- * right for the panel to catch. Its angular faces also rhyme with the logo's,
- * which is why this frame and not a landscape.
+ * The left column is the claim and the route: what we do, in one sentence,
+ * then the three steps that sentence turns into. The right column answers the
+ * question that claim provokes, "where, exactly?", with the five places an
+ * ERP fault actually lives, each one opening on what we go and look at there
+ * (see hero-panel.tsx). A link on each would only have sent the reader
+ * somewhere that repeats the same five words.
  *
- * The SVG facets are gone with it. The photograph already carries the
- * geometry, and two geometric layers fight rather than compound.
+ * Behind all of it, the architecture frame: near-black down the left where
+ * the words go, lit geometry on the right for the glass to catch, and angular
+ * faces that rhyme with the logo's. Contrast on the type never depends on
+ * which part of a photograph happens to fall behind it, because the scrim
+ * darkens the ground to a known value first and the image reads through it.
  *
- * The live field is drawn over the photograph, not under it: the ground, the
- * photograph and its scrim sit beneath the field's canvas (see field.css), so
- * the network moves across the whole first screen, building included. That is
- * why this section is deliberately not a stacking context: an isolated hero
- * would hold all of its layers above the canvas.
+ * The order of the layers is set in field.css, not here: the night, then the
+ * photograph, then the scrim, then the live field over all three, then this
+ * markup. They are negative z-indexes in the root stacking context, which is
+ * why the hero is deliberately not a stacking context itself.
  */
-export function Hero({
-  hero,
-  cta,
-  symptoms,
-}: {
-  hero: Dictionary["hero"];
-  cta: Dictionary["cta"];
-  symptoms: Dictionary["symptoms"];
-}) {
+
+export function Hero({ hero }: { hero: Dictionary["hero"] }) {
+  /* Two sentences, two lines. Left to the browser they balance into four
+     ragged ones at the column's width; a sentence per line is the shape the
+     headline was written in. Split on the server only, and a language that
+     does not space its sentences simply keeps one line. */
+  const lines = hero.headline
+    .split(". ")
+    .map((line, i, all) => (i < all.length - 1 ? `${line}.` : line));
+
   return (
-    <section id="top" className="relative overflow-hidden">
+    <section id="top" className="hero">
       <Image
         src="/img/hero-architecture.jpg"
         alt=""
@@ -43,37 +44,54 @@ export function Hero({
         sizes="100vw"
         className="object-cover object-right"
       />
-
-      {/* The scrim. Contrast on the type cannot depend on which part of a
-          photograph happens to be behind it, so the ground is darkened to a
-          known value first and the image reads through it. */}
       <div aria-hidden className="hero-scrim" />
+      <div aria-hidden className="hero__wash" />
 
-      <PointerLight className="lit absolute inset-0" />
+      <div className="shell hero__shell">
+        <div className="hero__copy settle">
+          <p className="hero__kicker">{hero.kicker}</p>
+          <h1 className="t-display hero__headline">
+            {lines.map((line) => (
+              <span key={line} className="hero__line">
+                {line}
+              </span>
+            ))}
+          </h1>
+          <p className="t-lede hero__lede">{hero.lede}</p>
 
-      <div className="shell relative z-10 pt-28 pb-8 md:pt-36 md:pb-20">
-        <div /* Lighter padding on a phone: the panel's own inset was taking 56px
-              off the headline's measure and pushing four of the six languages
-              to a fifth line. */
-          className="glass glass-edge settle max-w-[54rem] rounded-[1.5rem] border border-white/15 bg-white/[0.07] p-5 sm:rounded-[1.75rem] sm:p-8 md:p-11">
-          <p className="t-ref">{site.location}</p>
-          <h1 className="t-display mt-5 max-w-[20ch]">{hero.headline}</h1>
-          <p className="t-lede mt-6 max-w-[52ch]">{hero.lede}</p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#contact" className="btn btn-solid">
-              {cta.startProject}
-            </a>
-            <a href="#services" className="btn btn-onNight">
-              {cta.services}
+          <div className="hero__actions">
+            <a href="#contact" className="btn btn-solid hero__cta">
+              {hero.cta}
+              <Arrow />
             </a>
           </div>
+
+          {/* The route, as a sequence: three stops on one rule. Marked up as
+              an ordered list because that is what it is. */}
+          <ol className="hero__steps">
+            {hero.steps.map((step, i) => (
+              <li key={step} className="hero__step">
+                <span aria-hidden className="hero__step-num">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="hero__step-label">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <p className="hero__note">{hero.note}</p>
         </div>
 
-        <div className="mt-12 md:mt-16">
-          <Symptoms symptoms={symptoms} onNight />
-        </div>
+        <HeroPanel panel={hero.panel} />
       </div>
     </section>
+  );
+}
+
+function Arrow() {
+  return (
+    <svg aria-hidden focusable="false" viewBox="0 0 24 24" className="hero__cta-arrow">
+      <path d="M5 12h13M13 6l6 6-6 6" />
+    </svg>
   );
 }

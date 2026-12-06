@@ -1,0 +1,598 @@
+/* ============================================================
+   SERVICES
+
+   A tab bar over two columns: what the practice is and what it
+   covers on the left, what it looks like and how it is delivered
+   on the right. Four panels in the document, one of them shown.
+   ============================================================ */
+
+@layer components {
+  .sv {
+    position: relative;
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+  }
+
+  .sv__kicker {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .sv__title {
+    margin-top: 1rem;
+    font-size: clamp(1.875rem, 3.4vw, 3rem);
+    max-width: 24ch;
+  }
+
+  .sv__lede {
+    margin-top: 0.75rem;
+  }
+
+  /* ------------------------------------------------- the practices, open */
+
+  /* A phone gets a stack of accordions: heading, then its own panel under
+     it. A desktop gets the same elements as a tab bar with one panel under
+     all four, by taking the wrapper's box away so its two children become
+     items of this grid. One piece of markup, two shapes, no duplication. */
+  .sv__board {
+    position: relative;
+    min-width: 0;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  /* Nothing to track on a phone: there the bar is an accordion and the open
+     panel is already under its own heading. */
+  .sv__pill {
+    display: none;
+  }
+
+  .sv__tab {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 0.875rem;
+    background: rgb(255 255 255 / 0.03);
+    color: var(--color-ink-soft);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s var(--ease-out), color 0.2s var(--ease-out),
+      border-color 0.2s var(--ease-out);
+  }
+
+  /* Only where there is a pointer to hover with. On a touch screen a bare
+     :hover sticks to the last thing tapped, so a heading you left behind
+     keeps looking half-open. */
+  @media (hover: hover) and (pointer: fine) {
+    .sv__tab:hover {
+      color: var(--color-ink);
+      background: rgb(255 255 255 / 0.055);
+    }
+  }
+
+  /* What a finger gets instead. The global tap highlight is transparent, so
+     without this a tap on a phone shows nothing at all until the panel has
+     already opened. */
+  .sv__tab:active {
+    color: var(--color-ink);
+    background: rgb(255 255 255 / 0.08);
+    scale: 0.995;
+  }
+
+  .sv__tab[aria-expanded="true"] {
+    color: var(--color-ink);
+    border-color: rgb(108 188 214 / 0.45);
+    background: rgb(108 188 214 / 0.1);
+  }
+
+  .sv__tab-label {
+    min-width: 0;
+  }
+
+  .sv__chevron {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--color-ink-mid);
+    transition: rotate 0.22s var(--ease-out), color 0.2s var(--ease-out);
+  }
+
+  .sv__tab[aria-expanded="true"] .sv__chevron {
+    rotate: 180deg;
+    color: var(--color-accent);
+  }
+
+  .sv__mark {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  svg.sv__mark {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sv__mark--logo {
+    object-fit: contain;
+  }
+
+  /* From a tablet up it is a tab bar: four headings in one row, the open
+     panel across all of them. */
+  @media (min-width: 768px) {
+    /* One pane of glass holding the four headings and the open panel: the
+       blur and the lit top edge are what make it read as a surface the
+       practices sit on rather than a boxed-in table, and the shadow is what
+       lifts that surface off the page. Deep, soft and wide, so it reads as
+       height and never as a grey smudge under a rectangle. */
+    .sv__board {
+      position: relative;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border: 1px solid rgb(255 255 255 / 0.1);
+      border-radius: 1rem;
+      background:
+        linear-gradient(
+          162deg,
+          rgb(255 255 255 / 0.06),
+          rgb(255 255 255 / 0.012) 38%,
+          rgb(255 255 255 / 0) 64%,
+          rgb(108 188 214 / 0.045)
+        ),
+        rgb(46 50 56 / 0.4);
+      backdrop-filter: blur(16px) saturate(140%);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.13),
+        0 1.75rem 3.5rem -1.75rem rgb(0 0 0 / 0.78);
+    }
+
+    /* Glass with no light along the top edge reads as fog. */
+    .sv__board::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 1;
+      height: 1px;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgb(255 255 255 / 0.26) 22%,
+        rgb(255 255 255 / 0.26) 78%,
+        transparent
+      );
+    }
+
+    @supports not (backdrop-filter: blur(1px)) {
+      .sv__board { background-color: rgb(40 44 50 / 0.94); }
+    }
+
+    .sv__unit {
+      display: contents;
+    }
+
+    /* Inset and rounded, and no rules between them. Four hard-cornered
+       cells divided by hairlines made a table; the headings are a row of
+       things you press. The radius is also what the focus ring follows, so
+       a keyboard reader gets a rounded outline and not a box. */
+    /* Tight enough that the longest name in any of the six languages sits
+       on one line at the widths this bar is wide. Four headings of one line
+       each read as four of the same thing; one of them broken in two reads
+       as the big one, even though every cell is the same size to the
+       pixel. */
+    .sv__tab {
+      grid-row: 1;
+      z-index: 1;
+      margin: 0.3125rem 0.25rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background: transparent;
+      min-height: 3.25rem;
+      gap: 0.75rem;
+      padding: 1rem 0.875rem;
+      font-size: 0.9375rem;
+    }
+
+    .sv__chevron { display: none; }
+
+    /* The open heading needs no colour of its own: the pane carries it. */
+    .sv__tab[aria-expanded="true"] {
+      background: transparent;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .sv__tab[aria-expanded="false"]:hover {
+        background: rgb(255 255 255 / 0.05);
+      }
+    }
+
+    /* The pane that marks the open practice. Position and size come from
+       the heading itself (see services.tsx), so it is exact at any width
+       and in any language. */
+    .sv__pill {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      width: var(--sv-w, 0);
+      height: var(--sv-h, 0);
+      translate: var(--sv-x, 0) var(--sv-y, 0);
+      border-radius: 0.75rem;
+      background: rgb(108 188 214 / 0.13);
+      box-shadow: inset 0 0 0 1px rgb(108 188 214 / 0.32);
+      pointer-events: none;
+    }
+
+    /* Only once the first measurement has landed, so it does not fly in
+       from the corner on load.
+
+       It slides and nothing else. The spring it used to travel on
+       overshot its mark and came back, which on a box with a hard edge
+       reads as the box growing; and since every cell is the same size,
+       animating width and height only ever showed rounding noise. */
+    .sv__board[data-ready="true"] .sv__pill {
+      transition: translate 0.34s var(--ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sv__board[data-ready="true"] .sv__pill { transition: none; }
+    }
+
+    .sv__panel {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------------------------------------------------------- the panel */
+
+  .sv__panel {
+    min-width: 0;
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding: 1.25rem 0 0.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .sv__panel {
+      padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 2.5vw, 2rem) clamp(1.5rem, 3vw, 2.25rem);
+    }
+  }
+
+  /* [hidden] loses to the class above on specificity, so it is restated. */
+  .sv__panel[hidden] {
+    display: none;
+  }
+
+  /* On the tab bar the panel keeps the height of the longest of the four,
+     so the page below never moves when the reader changes practice.
+     Switching to the longest one used to push everything down by a hundred
+     pixels, which was the one moment on this page that felt like the page
+     was being rebuilt under the reader.
+
+     The height is measured from the panels themselves and written here as
+     --sv-min (see services.tsx), because the four cannot simply be stacked
+     in one cell: a closed one must keep its hidden attribute to stay out of
+     the accessibility tree, and that attribute is display:none !important
+     in the framework's own base layer, which a later layer cannot take
+     back. On a phone nothing is reserved: there the bar is an accordion and
+     a closed panel must take no room at all. */
+  @media (min-width: 48rem) {
+    .sv__panel {
+      min-height: var(--sv-min, 0px);
+    }
+  }
+
+  /* The panel arrives rather than appears: a short rise that says where the
+     new content came from. Only the panel moves, so the heading stays under
+     the finger that just tapped it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sv__panel:not([hidden]) {
+      animation: sv-open 0.28s var(--ease-out) both;
+    }
+  }
+
+  @keyframes sv-open {
+    from { opacity: 0; translate: 0 0.5rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @media (min-width: 1024px) {
+    .sv__panel {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .sv__headline {
+    font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+
+  /* The practice in one line: what it is for, under what it is called. */
+  .sv__tagline {
+    margin-top: 0.75rem;
+    font-size: clamp(1.1875rem, 1.5vw, 1.4375rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+
+  .sv__blurb {
+    margin-top: 0.75rem;
+    font-size: clamp(1.0625rem, 1.2vw, 1.1875rem);
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    max-width: 32rem;
+    text-wrap: pretty;
+  }
+
+  .sv__items {
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .sv__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .sv__check {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: 0.0625rem;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sv__item-text {
+    display: grid;
+    gap: 0.1875rem;
+  }
+
+  .sv__item-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .sv__item-body {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--color-ink-mid);
+  }
+
+  .sv__actions {
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+  }
+
+  .sv__cta {
+    gap: 0.625rem;
+  }
+
+  .sv__cta-arrow {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate 0.25s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sv__cta:hover .sv__cta-arrow { translate: 0.2rem 0; }
+  }
+
+  /* ---------------------------------------------------------- the stage */
+
+  .sv__stage {
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 1.25rem;
+    background: rgb(255 255 255 / 0.03);
+    padding: clamp(0.875rem, 1.6vw, 1.125rem);
+  }
+
+  /* ------------------------------------------------- the flow, not a photo */
+
+  .sv__flow-title {
+    padding: 0.25rem 0.375rem 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .sv__flow {
+    margin-top: 1.125rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sv__flow-col {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .sv__node,
+  .sv__hub {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.625rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    background: rgb(255 255 255 / 0.03);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* The platform the flow runs through: the one lit box in the diagram. */
+  .sv__hub {
+    min-height: 3.5rem;
+    border-color: rgb(108 188 214 / 0.5);
+    background: rgb(108 188 214 / 0.12);
+    font-size: 0.9375rem;
+    box-shadow: 0 0 0 4px rgb(108 188 214 / 0.07);
+  }
+
+  .sv__hub .sv__mark {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .sv__flow-arrow {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.75;
+  }
+
+  .sv__steps-label {
+    margin-top: 1.375rem;
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-ink-mid);
+  }
+
+  .sv__steps {
+    margin-top: 1.125rem;
+    padding-inline: 0.375rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sv__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    text-align: center;
+  }
+
+  .sv__step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1.1875rem;
+    left: calc(50% + 1.75rem);
+    right: calc(-50% + 1.75rem);
+    height: 1px;
+    background: var(--color-rule-strong);
+  }
+
+  .sv__step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid rgb(108 188 214 / 0.45);
+    background: rgb(108 188 214 / 0.07);
+    color: var(--color-accent);
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .sv__step-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+  }
+
+  .sv__note {
+    margin-top: 1.5rem;
+    padding: 1.125rem 0.375rem 0.375rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    font-size: 0.875rem;
+    color: var(--color-ink-mid);
+  }
+
+  /* ------------------------------------------------------------- phones */
+
+  @media (max-width: 767px) {
+    /* The accordion's own heading already names the practice, in the same
+       size, two lines above: printing it twice is a stutter. */
+    .sv__headline { display: none; }
+
+    .sv__tagline {
+      margin-top: 0;
+      font-size: 1.25rem;
+      max-width: none;
+    }
+
+    .sv__steps { gap: 0.25rem; }
+
+    /* Stacked: in, down, through, down, out. */
+    .sv__flow {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: stretch;
+      gap: 0.625rem;
+    }
+
+    .sv__flow-arrow {
+      justify-self: center;
+      rotate: 90deg;
+    }
+
+    .sv__step:not(:last-child)::after {
+      left: calc(50% + 1.5rem);
+      right: calc(-50% + 1.5rem);
+    }
+  }
+}

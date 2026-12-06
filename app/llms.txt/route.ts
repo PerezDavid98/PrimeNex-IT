@@ -26,7 +26,7 @@ export function GET() {
     ...en.services.groups.map((group) => `- ${group.tab}: ${group.items.map((item) => item.title).join("; ")}`),
     "",
     "## Capabilities",
-    ...en.capabilities.items.map((item) => `- ${item.title}: ${item.includes.join(", ")}`),
+    ...en.capabilities.items.map((item) => `- ${item.title}: ${item.groups.flatMap((group) => group.items).join(", ")}`),
     "",
     "## Technologies",
     ...en.techStrip.groups.map((group) => `- ${group.label}: ${group.items.join(", ")}`),

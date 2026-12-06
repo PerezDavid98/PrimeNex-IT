@@ -33,9 +33,47 @@
     "services": "服务"
   },
   "hero": {
-    "kicker": "哥斯达黎加 Cartago",
-    "headline": "我们构建支撑业务运转的系统。",
-    "lede": "Dynamics 365、Salesforce 与 NetSuite：实施、支持与集成。从采购申请到入库。"
+    "kicker": "不止于软件",
+    "headline": "找到原因，修好问题。",
+    "lede": "配置、业务流程、安全、数据或集成。我们找出拖慢 ERP 的那一环，并把修正带到生产环境。",
+    "cta": "聊聊您的项目",
+    "steps": [
+      "诊断",
+      "修复",
+      "上线"
+    ],
+    "note": "从诊断到上线，原因讲得清楚。",
+    "panel": {
+      "title": "我们介入的环节",
+      "chip": "全局视角",
+      "items": [
+        {
+          "title": "配置",
+          "body": "与您的运营相匹配的参数",
+          "detail": "我们对照您实际的运营方式核对公司参数、财务维度和编号规则，而不是对照手册。"
+        },
+        {
+          "title": "业务流程",
+          "body": "流程清晰，没有多余步骤",
+          "detail": "我们完整跟踪一张订单，标出每一个没有价值的环节：重复审批、返工和手工录入。"
+        },
+        {
+          "title": "安全角色",
+          "body": "每个人都有正确的权限",
+          "detail": "我们逐项检查角色、职责和权限，找出本应分开却被放在一起的职能。"
+        },
+        {
+          "title": "主数据",
+          "body": "一致且可靠的信息",
+          "detail": "我们逐项检查客户、供应商和物料：重复记录、空白字段，以及各部门写法不一的编码。"
+        },
+        {
+          "title": "集成",
+          "body": "各系统连通协作",
+          "detail": "我们跟踪每一个接口：发送了什么、对方系统如何回应，以及夜间故障时有哪些数据没有处理。"
+        }
+      ]
+    }
   },
   "practiceIndex": [
     "Dynamics 365",
@@ -61,20 +99,36 @@
       "value": "哥斯达黎加卡塔戈"
     }
   ],
-  "statement": {
-    "label": "我们真正做的事",
-    "body": "大多数 ERP 故障并不是软件故障，而是一项[配置]、一个[业务流程]、一个[安全角色]、一条[主数据]或一个[集成]。我们找出是哪一个，写好修复方案，并一直跟进到上线。",
-    "causes": "五个常见原因"
-  },
   "services": {
     "label": "服务",
-    "title": "我们为您构建的",
-    "lede": "四项实践，一个团队，端到端。",
+    "kicker": "我们的服务",
+    "title": "四大专长，一个团队。",
+    "lede": "实施、支持与集成，全程打通。",
+    "explore": "了解 {name}",
+    "stepsLabel": "从头到尾全程陪跑",
+    "note": "与您的工作方式相契合的技术。",
     "groups": [
       {
         "tab": "Dynamics 365",
         "headline": "从部署到上线支持。",
         "blurb": "在 F&O、Business Central 与 Customer Engagement 上完成四次实施。",
+        "steps": [
+          "上线",
+          "稳定期",
+          "深度支持"
+        ],
+        "flow": {
+          "label": "从流程到平台",
+          "into": [
+            "采购",
+            "开票"
+          ],
+          "hub": "Dynamics 365",
+          "out": [
+            "库存",
+            "财务"
+          ]
+        },
         "items": [
           {
             "title": "实施与部署",
@@ -94,6 +148,23 @@
         "tab": "Salesforce",
         "headline": "Service Cloud，端到端。",
         "blurb": "完整交付 Service Cloud，从需求到培训。",
+        "steps": [
+          "设计",
+          "配置",
+          "培训"
+        ],
+        "flow": {
+          "label": "从工单到结案",
+          "into": [
+            "工单",
+            "客户"
+          ],
+          "hub": "Service Cloud",
+          "out": [
+            "服务",
+            "指标"
+          ]
+        },
         "items": [
           {
             "title": "Service Cloud 实施",
@@ -113,6 +184,23 @@
         "tab": "ERP 与供应链",
         "headline": "软件之下的流程。",
         "blurb": "NetSuite 端到端，覆盖财务与供应链。",
+        "steps": [
+          "分析",
+          "切换",
+          "支持"
+        ],
+        "flow": {
+          "label": "从申请到付款",
+          "into": [
+            "申请",
+            "采购订单"
+          ],
+          "hub": "NetSuite",
+          "out": [
+            "库存",
+            "付款"
+          ]
+        },
         "items": [
           {
             "title": "NetSuite 实施",
@@ -132,6 +220,23 @@
         "tab": "数据与集成",
         "headline": "让分散的系统像一个系统一样运转。",
         "blurb": "跨平台集成，以及值得信赖的数据。",
+        "steps": [
+          "梳理",
+          "迁移",
+          "监控"
+        ],
+        "flow": {
+          "label": "从系统到运营",
+          "into": [
+            "ERP",
+            "CRM"
+          ],
+          "hub": "API 与事件",
+          "out": [
+            "报表",
+            "运营"
+          ]
+        },
         "items": [
           {
             "title": "API 与集成",
@@ -151,88 +256,183 @@
   },
   "capabilities": {
     "label": "能力",
+    "kicker": "我们的能力",
     "title": "我们在每个项目中投入的能力",
     "lede": "分析与工程在同一个团队：根因被找到，而不是被升级。",
+    "sideLabel": "专长领域",
+    "statement": "把运营连起来的工程能力。",
+    "statementBody": "集成与自动化，发布可控，代码可维护。",
+    "flow": [
+      "业务系统",
+      "API 与自动化",
+      "连通的运营"
+    ],
+    "cta": "聊聊您的项目",
     "items": [
       {
         "title": "Dynamics 365",
         "caption": "Finance & Operations、Business Central、Customer Engagement",
-        "includes": [
-          "差距分析",
-          "安全架构",
-          "AL",
-          "X++",
-          "UAT"
+        "groups": [
+          {
+            "label": "分析与安全",
+            "items": [
+              "差距分析",
+              "安全架构"
+            ]
+          },
+          {
+            "label": "扩展开发",
+            "items": [
+              "AL",
+              "X++"
+            ]
+          },
+          {
+            "label": "测试",
+            "items": [
+              "UAT"
+            ]
+          }
         ]
       },
       {
         "title": "Salesforce",
         "caption": "Service Cloud 的搭建与扩展",
-        "includes": [
-          "Apex",
-          "Lightning Web Components",
-          "Flow Builder",
-          "Omni-Channel",
-          "Einstein Bots"
+        "groups": [
+          {
+            "label": "构建",
+            "items": [
+              "Apex",
+              "Lightning Web Components",
+              "Flow Builder"
+            ]
+          },
+          {
+            "label": "客服",
+            "items": [
+              "Omni-Channel",
+              "Einstein Bots"
+            ]
+          }
         ]
       },
       {
         "title": "ERP 与 CRM 平台",
         "caption": "NetSuite、HubSpot、Alegra 与 Power Platform",
-        "includes": [
-          "Oracle NetSuite",
-          "HubSpot",
-          "Alegra",
-          "Power Apps",
-          "Power Automate"
+        "groups": [
+          {
+            "label": "ERP",
+            "items": [
+              "Oracle NetSuite"
+            ]
+          },
+          {
+            "label": "CRM 与开票",
+            "items": [
+              "HubSpot",
+              "Alegra"
+            ]
+          },
+          {
+            "label": "Power Platform",
+            "items": [
+              "Power Apps",
+              "Power Automate"
+            ]
+          }
         ]
       },
       {
         "title": "财务与供应链",
         "caption": "是流程，不只是界面",
-        "includes": [
-          "总账",
-          "应付与应收",
-          "采购到付款",
-          "库存",
-          "主数据"
+        "groups": [
+          {
+            "label": "财务",
+            "items": [
+              "总账",
+              "应付与应收"
+            ]
+          },
+          {
+            "label": "供应链",
+            "items": [
+              "采购到付款",
+              "库存",
+              "主数据"
+            ]
+          }
         ]
       },
       {
         "title": "数据与报表",
         "caption": "先校验，再呈现",
-        "includes": [
-          "SQL Server",
-          "Azure SQL",
-          "Oracle",
-          "MySQL",
-          "ETL",
-          "Power BI"
+        "groups": [
+          {
+            "label": "数据库",
+            "items": [
+              "SQL Server",
+              "Azure SQL",
+              "Oracle",
+              "MySQL"
+            ]
+          },
+          {
+            "label": "报表",
+            "items": [
+              "ETL",
+              "Power BI"
+            ]
+          }
         ]
       },
       {
         "title": "技术层",
         "caption": "集成真正运行的地方",
-        "includes": [
-          "C# / .NET",
-          "TypeScript",
-          "Python",
-          "Azure Functions",
-          "Logic Apps",
-          "Azure DevOps",
-          "Git / GitHub",
-          "CI/CD",
-          "Docker"
+        "groups": [
+          {
+            "label": "开发",
+            "items": [
+              "C# / .NET",
+              "TypeScript",
+              "Python"
+            ]
+          },
+          {
+            "label": "集成与自动化",
+            "items": [
+              "Azure Functions",
+              "Logic Apps"
+            ]
+          },
+          {
+            "label": "交付与运维",
+            "items": [
+              "Azure DevOps",
+              "Git / GitHub",
+              "CI/CD",
+              "Docker"
+            ]
+          }
         ]
       },
       {
         "title": "电商与集成",
         "caption": "与账务相连的网店",
-        "includes": [
-          "WooCommerce",
-          "REST APIs",
-          "Alegra",
-          "Webhooks"
+        "groups": [
+          {
+            "label": "商城",
+            "items": [
+              "WooCommerce"
+            ]
+          },
+          {
+            "label": "集成",
+            "items": [
+              "REST APIs",
+              "Alegra",
+              "Webhooks"
+            ]
+          }
         ]
       }
     ]
@@ -406,27 +606,27 @@
     ],
     "stats": [
       {
-        "value": "4",
-        "label": "个 Dynamics 365 实施项目"
+        "value": "100%",
+        "label": "项目顺利上线"
       },
       {
-        "value": "40+",
-        "label": "项熟练掌握的工具"
+        "value": "15+",
+        "label": "ERP 实施与审计项目"
       },
       {
         "value": "3",
-        "label": "大 ERP 与 CRM 生态"
+        "label": "ERP 与 CRM 生态"
       },
       {
-        "value": "1",
-        "label": "位负责人，端到端"
+        "value": "40+",
+        "label": "掌握的工具与平台"
       }
     ],
     "counted": {
       "services": "项核心服务",
       "capabilities": "项技术能力",
       "companies": "家合作企业",
-      "certifications": "项微软认证"
+      "certifications": "专业认证"
     }
   },
   "partners": {
@@ -438,8 +638,63 @@
       "Altec Soluciones"
     ],
     "certLabel": "认证",
-    "certName": "Microsoft Certified: Power Platform Developer Associate",
-    "verify": "查看认证说明",
-    "certUrl": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/"
+    "certs": [
+      {
+        "issuer": "Microsoft",
+        "name": "Dynamics 365 Finance Functional Consultant Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/d365-functional-consultant-financials/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Dynamics 365 Supply Chain Management Functional Consultant Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/d365-functional-consultant-supply-chain-management/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Dynamics 365 Business Central Functional Consultant Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/d365-business-central-functional-consultant-associate/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Power Platform Developer Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-developer-associate/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Power Platform Functional Consultant Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/power-platform-functional-consultant-associate/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Power BI Data Analyst Associate",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/power-bi-data-analyst-associate/"
+      },
+      {
+        "issuer": "Microsoft",
+        "name": "Azure Fundamentals",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/"
+      },
+      {
+        "issuer": "Salesforce",
+        "name": "Platform Administrator",
+        "url": "https://trailhead.salesforce.com/en/credentials/platformadministrator"
+      },
+      {
+        "issuer": "Salesforce",
+        "name": "Platform Developer",
+        "url": "https://trailhead.salesforce.com/en/credentials/platformdeveloperi"
+      },
+      {
+        "issuer": "NetSuite",
+        "name": "SuiteFoundation",
+        "url": "https://www.netsuite.com/portal/services/training/suite-training/netsuite-certification.shtml"
+      },
+      {
+        "issuer": "HubSpot",
+        "name": "CMS for Developers",
+        "url": "https://academy.hubspot.com/certification-overview"
+      }
+    ],
+    "verify": "查看认证"
   }
 }

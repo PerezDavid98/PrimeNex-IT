@@ -2,40 +2,51 @@ import { test, expect } from "@playwright/test";
 import en from "../lib/i18n/en.json";
 
 /**
- * The practices are a story now: the section pins and the scroll turns one
- * practice at a time. Every practice is still in the document at once, so
- * nothing is hidden behind a control: the assertions are that all four and
- * their twelve services are there, and that the scroll really turns them.
+ * The practices are four tabs. One is open at a time, but all four panels are
+ * in the document, so every one of the twelve services reaches a crawler and
+ * nothing depends on script to be written down.
  */
-test("all four practices are on the page, not hidden behind a control", async ({ page }) => {
+test("all four practices are in the document, and their twelve services with them", async ({
+  page,
+}) => {
   await page.goto("/en");
-
-  await expect(page.locator('#services [role="tab"]')).toHaveCount(0);
 
   const practices = page.locator("#services article");
   await expect(practices).toHaveCount(4);
 
   // Three items under each, twelve services stated outright.
-  await expect(page.locator("#services article li")).toHaveCount(12);
+  await expect(page.locator("#services .sv__item")).toHaveCount(12);
 
-  for (const tab of ["Dynamics 365", "Salesforce", "ERP & supply chain", "Data & integrations"]) {
-    await expect(page.locator(`#services h3:has-text("${tab}")`)).toHaveCount(1);
+  // One real heading per practice, named, that says whether it is open.
+  const tabs = page.locator("#services .sv__tab");
+  await expect(tabs).toHaveCount(4);
+  for (const name of ["Dynamics 365", "Salesforce", "ERP & supply chain", "Data & integrations"]) {
+    await expect(page.locator(`#services .sv__tab:has-text("${name}")`)).toHaveCount(1);
   }
 
-  // The rail is one real link per practice.
-  await expect(page.locator("#services .story__rail a")).toHaveCount(4);
+  // The first is open, and it is the only panel shown.
+  await expect(tabs.first()).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#services .sv__panel:not([hidden])")).toHaveCount(1);
 });
 
-test("the scroll turns the practices one at a time", async ({ page }) => {
+test("opening a practice closes the last one, and the arrow keys walk them", async ({ page }) => {
   await page.goto("/en");
-  await page.waitForLoadState("networkidle");
-  await page.evaluate(() => (document.documentElement.style.scrollBehavior = "auto"));
+  const tabs = page.locator("#services .sv__tab");
 
-  for (const [step, title] of [[1, "Dynamics 365"], [3, "ERP & supply chain"]] as const) {
-    await page.evaluate((n) => document.getElementById(`services-${n}`)!.scrollIntoView(), step);
-    await expect(page.locator('#services article[data-on="true"] h3')).toHaveText(title);
-    await expect(page.locator('#services .story__rail a[aria-current="step"]')).toHaveCount(1);
-  }
+  // Retried until the page has hydrated: a click before React is not a bug.
+  await expect(async () => {
+    await tabs.nth(2).click();
+    await expect(tabs.nth(2)).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass();
+  await expect(tabs.first()).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#services .sv__panel:not([hidden]) h3")).toHaveText(
+    en.services.groups[2].tab,
+  );
+
+  await tabs.nth(2).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(3)).toHaveAttribute("aria-expanded", "true");
+  await expect(tabs.nth(3)).toBeFocused();
 });
 
 test("the technology section names every tool, and says the team is senior in them", async ({
@@ -131,18 +142,44 @@ test("the outcomes section states results, not modules", async ({ page }) => {
   await expect(rows.first()).toContainText("Real-time control");
 });
 
+/**
+ * The page used to forbid upper case outright. The hero and the practices now
+ * carry small all-caps labels on purpose, so the rule is narrower rather than
+ * gone: upper case is a reference mark, never a heading or a sentence, and it
+ * appears only where this list says.
+ */
+const CAPS = [
+  ".hero__kicker",
+  ".sv__kicker",
+  ".sv__steps-label",
+  ".cap__kicker",
+  ".cap__side-label",
+  ".cap__group-label",
+  ".certs__issuer",
+];
+
 test("none of the generated-page tells are present", async ({ page }) => {
   await page.goto("/en");
   await page.evaluate(() => document.fonts.ready);
 
-  // All-caps labels, and an arrow glued to link or button text.
-  const upper = await page.evaluate(
-    () =>
-      [...document.querySelectorAll("body *")].filter(
-        (el) => getComputedStyle(el).textTransform === "uppercase",
-      ).length,
+  const stray = await page.evaluate(
+    (allowed) =>
+      [...document.querySelectorAll("body *")]
+        .filter((el) => getComputedStyle(el).textTransform === "uppercase")
+        .filter((el) => !allowed.some((sel) => el.closest(sel)))
+        .map((el) => el.className || el.tagName),
+    CAPS,
   );
-  expect(upper).toBe(0);
+  expect(stray).toEqual([]);
+
+  // Every upper-case label is a short reference, not a line of prose.
+  for (const selector of CAPS) {
+    for (const text of await page.locator(selector).allInnerTexts()) {
+      expect(text.length).toBeLessThanOrEqual(40);
+    }
+  }
+
+  // The arrow on a control is drawn, never typed into its label.
   expect(await page.locator("body").innerText()).not.toContain("→");
 
   // One orchestrated entrance, in the hero, and nowhere else.
@@ -293,16 +330,18 @@ test("the figures count up from zero every time they come into view", async ({ p
     figures.first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200));
 
   await arrive();
-  await expect(figures.nth(1)).toHaveText("40+");
+  await expect(figures.nth(3)).toHaveText("40+");
   // Gone from the screen, it waits at zero; back on it, it counts again.
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(figures.nth(1)).toHaveText("0+");
+  await expect(figures.nth(3)).toHaveText("0+");
   await arrive();
-  await expect(figures.nth(1)).toHaveText("40+");
+  await expect(figures.nth(3)).toHaveText("40+");
   // On a small phone the last row is still below the fold: it counts when
   // it gets there, not before.
   await figures.last().scrollIntoViewIfNeeded();
-  await expect(figures.last()).toHaveText("1");
+  // Read from the dictionary, never typed in here: the figure is however
+  // many credentials are held, and that list grows.
+  await expect(figures.last()).toHaveText(String(en.partners.certs.length));
 });
 
 test("the real figures are in the page itself, for crawlers and without script", async ({ request }) => {

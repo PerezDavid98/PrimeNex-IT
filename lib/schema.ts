@@ -61,7 +61,7 @@ export function buildSchema(locale: Locale) {
           ...new Set([
             ...dict.services.groups.map((group) => group.tab),
             ...dict.techStrip.groups.flatMap((group) => group.items),
-            ...dict.capabilities.items.flatMap((item) => item.includes),
+            ...dict.capabilities.items.flatMap((item) => item.groups.flatMap((group) => group.items)),
           ]),
         ],
         hasOfferCatalog: {

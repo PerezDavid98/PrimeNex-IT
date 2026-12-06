@@ -1,8 +1,15 @@
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { SectionHeading } from "./ui/section-heading";
 import { HoverTabs } from "./ui/hover-tabs";
+import { Partners } from "./partners";
 
-export function About({ about }: { about: Dictionary["about"] }) {
+export function About({
+  about,
+  partners,
+}: {
+  about: Dictionary["about"];
+  partners: Dictionary["partners"];
+}) {
   return (
     <section id="about" className="scroll-mt-20 py-16 md:py-24">
       <div className="shell">
@@ -40,6 +47,13 @@ export function About({ about }: { about: Dictionary["about"] }) {
             count
             className="mt-8 grid gap-5 lg:mt-10 lg:grid-cols-[minmax(0,25rem)_1fr] lg:gap-8"
           />
+        </div>
+
+        {/* Who we work with and what we hold: the evidence under everything
+            above it, which is why it sits here and not between the symptoms
+            and the services. */}
+        <div className="mt-16 md:mt-24">
+          <Partners partners={partners} />
         </div>
 
         {/* The commitment, set as a printed pull quote. */}

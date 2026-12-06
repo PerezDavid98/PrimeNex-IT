@@ -1,57 +1,297 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useRef, useState, type KeyboardEvent } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { STACK_LOGOS } from "@/lib/stack-logos";
-import { ScrollStory, type StoryStep } from "./ui/scroll-story";
 
 /**
- * Capabilities, read like the statement: one discipline per turn of the
- * scroll, its tools as tokens beside a frame that opens the discipline's
- * photograph with the same tools' marks floating over it.
+ * Capabilities, as a catalogue you can open.
  *
- * The tokens carry the names; the marks in the frame are decoration.
+ * Seven areas of experience down the left, the tools of the open one in the
+ * middle, grouped the way an engineer would group them, and what that adds up
+ * to on the right. No photograph: a picture of a server rack says nothing
+ * about whether anyone here can write an Azure Function, and the list of
+ * named tools says it outright.
+ *
+ * All seven panels are in the document; the closed ones are `hidden`, which
+ * keeps every tool in the HTML for a crawler and out of the accessibility
+ * tree for a screen reader. It is a real vertical tab list: the arrow keys
+ * walk it, Home and End jump, and the open tab is the only one in the tab
+ * order.
  */
-const PHOTOS = [
-  { src: "/img/reporting.jpg", position: "50% 50%" },
-  { src: "/img/advisory.jpg", position: "50% 50%" },
-  { src: "/img/records.jpg", position: "50% 44%" },
-  { src: "/img/supply-chain.jpg", position: "47% 50%" },
-  { src: "/img/analysis.jpg", position: "50% 50%" },
-  { src: "/img/integration.jpg", position: "74% 80%" },
-  { src: "/img/inventory.jpg", position: "50% 50%" },
-];
 
-const MAX_MARKS = 9;
+/** The areas with a mark of their own. The rest are drawn, by position,
+    because their names are translated and an index is not. */
+const LOGOS: (string | null)[] = [
+  "/logos/dynamics-365.svg",
+  "/logos/salesforce.svg",
+  null,
+  null,
+  null,
+  null,
+  null,
+];
 
 export function Capabilities({
   capabilities,
 }: {
   capabilities: Dictionary["capabilities"];
 }) {
-  const steps: StoryStep[] = capabilities.items.map((item, i) => {
-    const marks = [
-      ...new Set(
-        [item.title, ...item.includes]
-          .map((name) => STACK_LOGOS[name]?.src)
-          .filter((src): src is string => Boolean(src)),
-      ),
-    ].slice(0, MAX_MARKS);
+  const items = capabilities.items;
+  const total = items.length;
+  const [active, setActive] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
-    return {
-      label: item.title,
-      title: item.title,
-      kicker: item.caption,
-      chips: item.includes.map((name) => ({ name, logo: STACK_LOGOS[name]?.src })),
-      photo: PHOTOS[i % PHOTOS.length],
-      marks,
+  const open = useCallback((i: number) => {
+    setActive(i);
+    tabs.current[i]?.focus();
+  }, []);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const keys: Record<string, number> = {
+      ArrowDown: active + 1,
+      ArrowRight: active + 1,
+      ArrowUp: active - 1,
+      ArrowLeft: active - 1,
+      Home: 0,
+      End: total - 1,
     };
-  });
+    const next = keys[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    open((next + total) % total);
+  };
 
   return (
-    <ScrollStory
-      id="capabilities"
-      title={capabilities.title}
-      lede={capabilities.lede}
-      railLabel={capabilities.label}
-      steps={steps}
-    />
+    <section id="capabilities" data-nav="capabilities" className="cap">
+      <div className="shell">
+        <p className="cap__kicker">{capabilities.kicker}</p>
+
+        <div className="cap__grid">
+          <div className="cap__side">
+            <p className="cap__side-label">{capabilities.sideLabel}</p>
+            <div
+              role="tablist"
+              aria-orientation="vertical"
+              aria-label={capabilities.label}
+              className="cap__list"
+              onKeyDown={onKeyDown}
+            >
+              {items.map((item, i) => (
+                <button
+                  key={item.title}
+                  type="button"
+                  role="tab"
+                  id={`capabilities-tab-${i}`}
+                  aria-selected={i === active}
+                  aria-controls={`capabilities-panel-${i}`}
+                  tabIndex={i === active ? 0 : -1}
+                  ref={(node) => {
+                    tabs.current[i] = node;
+                  }}
+                  onClick={() => setActive(i)}
+                  className="cap__tab"
+                >
+                  <AreaMark index={i} />
+                  <span className="cap__tab-label">{item.title}</span>
+                  <Chevron />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="cap__main">
+            <h2 className="t-h2 cap__title">{capabilities.title}</h2>
+            <p className="cap__lede">{capabilities.lede}</p>
+
+            {items.map((item, i) => (
+              <div
+                key={item.title}
+                role="tabpanel"
+                id={`capabilities-panel-${i}`}
+                aria-labelledby={`capabilities-tab-${i}`}
+                hidden={i !== active}
+                className="cap__panel"
+              >
+                <h3 className="cap__area">
+                  {item.title}
+                  <span className="cap__area-caption">{item.caption}</span>
+                </h3>
+
+                {item.groups.map((group) => (
+                  <div key={group.label} className="cap__group">
+                    <p className="cap__group-label">{group.label}</p>
+                    <ul className="cap__chips">
+                      {group.items.map((name) => (
+                        <li key={name} className="cap__chip">
+                          {STACK_LOGOS[name] ? (
+                            <Image
+                              src={STACK_LOGOS[name].src}
+                              alt=""
+                              width={20}
+                              height={20}
+                              className="cap__chip-mark"
+                            />
+                          ) : (
+                            <span aria-hidden className="cap__chip-dot" />
+                          )}
+                          {name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <aside className="cap__aside">
+            <p className="cap__statement">{capabilities.statement}</p>
+            <p className="cap__statement-body">{capabilities.statementBody}</p>
+
+            {/* How the pieces sit together, in three stops. */}
+            <ol className="cap__flow">
+              {capabilities.flow.map((stop, i) => (
+                <li key={stop} className="cap__flow-node">
+                  <FlowMark index={i} />
+                  {stop}
+                </li>
+              ))}
+            </ol>
+
+            <a href="#contact" className="btn btn-solid cap__cta">
+              {capabilities.cta}
+              <OpenArrow />
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   The marks. Two areas have a vendor's own; the other five are drawn on the
+   same 24px grid with the same stroke, so the column reads as one set.
+   ------------------------------------------------------------------------- */
+
+function AreaMark({ index }: { index: number }) {
+  const src = LOGOS[index % LOGOS.length];
+  if (src) {
+    return <Image src={src} alt="" width={22} height={22} className="cap__mark cap__mark--logo" />;
+  }
+
+  const common = {
+    "aria-hidden": true,
+    focusable: "false" as const,
+    viewBox: "0 0 24 24",
+    className: "cap__mark",
+  };
+
+  switch (index % LOGOS.length) {
+    /* ERP and CRM platforms: the store they all write to. */
+    case 2:
+      return (
+        <svg {...common}>
+          <ellipse cx="12" cy="6.1" rx="7.1" ry="3.2" />
+          <path d="M4.9 6.1v11.8c0 1.77 3.18 3.2 7.1 3.2s7.1-1.43 7.1-3.2V6.1" />
+          <path d="M4.9 12c0 1.77 3.18 3.2 7.1 3.2s7.1-1.43 7.1-3.2" />
+        </svg>
+      );
+
+    /* Finance and supply chain: the document the process runs on. */
+    case 3:
+      return (
+        <svg {...common}>
+          <path d="M6 3.2h8.2L19 8v12.8H6Z" />
+          <path d="M14 3.4V8h4.6M9 12.4h6M9 16h4" />
+        </svg>
+      );
+
+    /* Data and reporting: the figures, read as a chart. */
+    case 4:
+      return (
+        <svg {...common}>
+          <path d="M4 20.2h16" />
+          <rect x="5.4" y="12" width="3.6" height="6" rx="1" />
+          <rect x="10.8" y="7.6" width="3.6" height="10.4" rx="1" />
+          <rect x="16.2" y="10" width="3.6" height="8" rx="1" />
+        </svg>
+      );
+
+    /* The technical layer: code. */
+    case 5:
+      return (
+        <svg {...common}>
+          <path d="m8.4 8.6-4.2 3.6 4.2 3.6M15.6 8.6l4.2 3.6-4.2 3.6M13.4 5.4l-2.8 13.2" />
+        </svg>
+      );
+
+    /* Ecommerce: the basket at the front of the ledger. */
+    default:
+      return (
+        <svg {...common}>
+          <path d="M3.4 4.2h2.4l2.1 10.1h9.3l1.8-7.1H7" />
+          <circle cx="9.6" cy="18.6" r="1.5" />
+          <circle cx="16.6" cy="18.6" r="1.5" />
+        </svg>
+      );
+  }
+}
+
+function FlowMark({ index }: { index: number }) {
+  const common = {
+    "aria-hidden": true,
+    focusable: "false" as const,
+    viewBox: "0 0 24 24",
+    className: "cap__flow-mark",
+  };
+
+  /* The systems of record, what moves between them, the operation that runs
+     on top. */
+  if (index === 0) {
+    return (
+      <svg {...common}>
+        <ellipse cx="12" cy="6.1" rx="7.1" ry="3.2" />
+        <path d="M4.9 6.1v11.8c0 1.77 3.18 3.2 7.1 3.2s7.1-1.43 7.1-3.2V6.1" />
+      </svg>
+    );
+  }
+
+  if (index === 1) {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="4.9" r="2.4" />
+        <circle cx="5.1" cy="18.3" r="2.4" />
+        <circle cx="18.9" cy="18.3" r="2.4" />
+        <path d="M12 7.3v4.4M12 11.7 6.4 16.4M12 11.7l5.6 4.7" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...common}>
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="m8.4 12.2 2.5 2.5 4.7-5" />
+    </svg>
+  );
+}
+
+/** Only drawn on a phone, where the areas are a list you open rather than a
+    column standing beside the panel. */
+function Chevron() {
+  return (
+    <svg aria-hidden focusable="false" viewBox="0 0 24 24" className="cap__chevron">
+      <path d="m10 7 5 5-5 5" />
+    </svg>
+  );
+}
+
+function OpenArrow() {
+  return (
+    <svg aria-hidden focusable="false" viewBox="0 0 24 24" className="cap__cta-arrow">
+      <path d="M8 16 16 8M9.5 8H16v6.5" />
+    </svg>
   );
 }

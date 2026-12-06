@@ -1,0 +1,405 @@
+/* ============================================================
+   HERO
+
+   Two columns: the claim and its route on the left, the five
+   places a fault lives on the right. No photograph behind the
+   type any more — the live field is the ground, and the one
+   picture sits inside the panel where it can be cropped and
+   framed instead of fought with a scrim.
+   ============================================================ */
+
+@layer components {
+  .hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* A wash, not a scrim: .hero-scrim does the darkening, and doing it twice
+     buries the building. All this adds is the cool lift on the side the
+     panel lands on, and just enough depth at the very top for the header's
+     glass to have something to sit on. */
+  .hero__wash {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        48rem 36rem at 78% 34%,
+        rgb(108 188 214 / 0.09),
+        transparent 70%
+      ),
+      linear-gradient(180deg, rgb(10 11 13 / 0.45), transparent 22%);
+  }
+
+  .hero__shell {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    padding-block: clamp(6.5rem, 12vw, 9rem) clamp(3rem, 7vw, 5.5rem);
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .hero__shell {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      gap: clamp(2.5rem, 4.5vw, 4.5rem);
+    }
+  }
+
+  /* ---------------------------------------------------------- the claim */
+
+  .hero__kicker {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  /* A step down from .t-display. The headline is two sentences, and two
+     sentences only read as two when each one gets its own line: the size is
+     set by the column, not by the page. */
+  .hero__headline {
+    margin-top: 1.5rem;
+    font-size: clamp(1.875rem, 3.4vw, 3.125rem);
+    max-width: 22ch;
+    text-wrap: pretty;
+  }
+
+  .hero__line {
+    display: block;
+  }
+
+  .hero__lede {
+    margin-top: 1.375rem;
+    max-width: 34rem;
+  }
+
+  .hero__actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero__cta {
+    gap: 0.625rem;
+  }
+
+  .hero__cta-arrow {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate 0.25s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero__cta:hover .hero__cta-arrow { translate: 0.2rem 0; }
+  }
+
+  /* ---------------------------------------------------------- the route */
+
+  .hero__steps {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 30rem;
+    counter-reset: none;
+  }
+
+  .hero__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding-right: 0.5rem;
+  }
+
+  /* The rule between one stop and the next, drawn from the circle's edge
+     to the next circle's edge rather than across the whole cell. */
+  .hero__step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1.375rem;
+    left: 3.25rem;
+    right: 1rem;
+    height: 1px;
+    background: var(--color-rule-strong);
+  }
+
+  .hero__step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid rgb(108 188 214 / 0.45);
+    background: rgb(108 188 214 / 0.07);
+    color: var(--color-accent);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .hero__step-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+  }
+
+  .hero__note {
+    margin-top: 2rem;
+    font-size: 0.875rem;
+    color: var(--color-ink-mid);
+    max-width: 34rem;
+  }
+
+  /* ---------------------------------------------------------- the panel */
+
+  .hero__panel {
+    position: relative;
+    z-index: 2;
+    border-radius: 1.5rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    background: rgb(255 255 255 / 0.04);
+    padding: clamp(1rem, 2vw, 1.375rem);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
+  }
+
+  @media (min-width: 1024px) {
+    .hero__panel {
+      max-width: 36rem;
+      margin-left: auto;
+    }
+  }
+
+  /* Everything inside sits above the pointer light's own layer. */
+  .hero__panel > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero__panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.375rem 0.5rem 1rem;
+  }
+
+  .hero__chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    height: 2rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgb(108 188 214 / 0.4);
+    color: var(--color-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .hero__list {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  /* One column at every width, even on a big phone.
+     These were two across while they were five short labels. They are not
+     that any more: each one opens a sentence of about twenty words, and in
+     half of a 430px screen that sentence gets some ninety pixels of column
+     and breaks into a ladder. Letting only the open card span the full width
+     fixes the reading and leaves a hole beside the card above it whenever
+     the open one sits at an odd position. So: one column, full measure, and
+     the five causes stay in the order they are read and tabbed in. */
+
+  /* The card. It holds the heading you press and the detail that opens
+     under it, so the border and the radius belong here and the padding to
+     the button inside. */
+  .hero__row {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    border: 1px solid rgb(255 255 255 / 0.09);
+    background: rgb(255 255 255 / 0.025);
+    transition: border-color 0.2s var(--ease-out), background 0.2s var(--ease-out);
+  }
+
+  /* The open cause carries the accent, so the column reads as a list with
+     something chosen in it rather than five equal slabs. */
+  .hero__row[data-on="true"] {
+    border-color: rgb(108 188 214 / 0.42);
+    background: rgb(108 188 214 / 0.1);
+  }
+
+  .hero__row[data-on="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0.6rem auto 0.6rem 0;
+    z-index: 1;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--color-accent);
+  }
+
+  /* The heading: the whole card is the target, not the words in it. */
+  .hero__row-btn {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.8125rem 0.9375rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero__row:not([data-on="true"]) .hero__row-btn:hover {
+      background: rgb(255 255 255 / 0.045);
+    }
+  }
+
+  .hero__row-btn:active {
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  .hero__chevron {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--color-ink-mid);
+    transition: rotate 0.22s var(--ease-out), color 0.2s var(--ease-out);
+  }
+
+  .hero__row-btn[aria-expanded="true"] .hero__chevron {
+    rotate: 180deg;
+    color: var(--color-accent);
+  }
+
+  /* What we actually go and look at there. Hidden on the closed ones, which
+     keeps the sentence in the HTML and out of the accessibility tree. */
+  .hero__detail[hidden] {
+    display: none;
+  }
+
+  .hero__detail {
+    padding: 0 0.9375rem 0.9375rem calc(0.9375rem + 2.25rem + 0.875rem);
+  }
+
+  .hero__detail-text {
+    padding-top: 0.75rem;
+    border-top: 1px solid rgb(108 188 214 / 0.25);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__detail:not([hidden]) {
+      animation: hero-open 0.26s var(--ease-out) both;
+    }
+  }
+
+  @keyframes hero-open {
+    from { opacity: 0; translate: 0 -0.375rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  .hero__icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--color-accent);
+  }
+
+  .hero__icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .hero__row-text {
+    display: grid;
+    gap: 0.1875rem;
+  }
+
+  .hero__row-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+
+  .hero__row-body {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--color-ink-mid);
+  }
+
+  /* ------------------------------------------------------------- phones */
+
+  @media (max-width: 1023px) {
+    .hero__headline { max-width: 22ch; }
+    .hero__steps { max-width: 26rem; }
+    .hero__step:not(:last-child)::after { left: 3rem; }
+  }
+
+  @media (max-width: 480px) {
+    .hero__steps {
+      gap: 0.25rem;
+    }
+
+    .hero__step-num {
+      width: 2.375rem;
+      height: 2.375rem;
+      font-size: 0.875rem;
+    }
+
+    .hero__step:not(:last-child)::after {
+      top: 1.1875rem;
+      left: 2.75rem;
+      right: 0.5rem;
+    }
+
+    .hero__step-label { font-size: 0.875rem; }
+
+    .hero__row-btn {
+      gap: 0.6875rem;
+      padding: 0.75rem 0.8125rem;
+    }
+
+    .hero__detail {
+      padding: 0 0.8125rem 0.8125rem calc(0.8125rem + 1.875rem + 0.6875rem);
+    }
+
+    .hero__icon { width: 1.875rem; height: 1.875rem; }
+    .hero__icon svg { width: 1.375rem; height: 1.375rem; }
+    .hero__row-title { font-size: 1rem; }
+    .hero__row-body { font-size: 0.875rem; }
+  }
+}

@@ -343,8 +343,8 @@ test("a fine pointer gathers the network, a click on the page sends a wave, and 
   const canvas = page.locator(FIELD);
   const { width } = page.viewportSize()!;
 
-  // Over the hero's empty side, nowhere near a control. Nodes drift, so the
-  // pointer tries a few places until some are within its reach.
+  // Down the right-hand edge, outside the shell. Nodes drift, so the pointer
+  // tries a few places until some are within its reach.
   let attempt = 0;
   await expect(async () => {
     const y = 220 + (attempt++ % 5) * 60;
@@ -353,7 +353,10 @@ test("a fine pointer gathers the network, a click on the page sends a wave, and 
     await expect(canvas).toHaveAttribute("data-near", "true", { timeout: 1500 });
   }).toPass({ timeout: 20_000 });
 
-  await page.mouse.click(width - 120, 320);
+  // The headline: text, not a control. The hero's right-hand side is the
+  // panel now, and every row in it is a link.
+  const box = (await page.locator("#top h1").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(canvas).toHaveAttribute("data-ripples", "1");
 
   // A control's click is the page's: the link goes where it says, and no
