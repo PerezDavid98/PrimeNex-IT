@@ -1,7 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+import { PAGE_KEYS, pathFor } from "../lib/routes";
+import { localeCodes } from "../lib/i18n/config";
 
 const LOCALES = ["en", "es", "de", "fr", "pt", "zh"];
+
+const scan = (page: Page) =>
+  new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
 
 /**
  * axe-core over every locale. Contrast is the reason this runs per language
@@ -63,3 +68,32 @@ test("reduced motion is honoured, not merely declared", async ({ page }) => {
   );
   expect(moving).toBe(0);
 });
+
+/**
+ * The other four pages, in every language. The home page scan above says
+ * nothing about them: each one carries components the front door does not,
+ * and the longest German label is the one that breaks a contrast pair or a
+ * target size. Two projects are enough for that: axe reads the same tree in
+ * every engine, but the phone layout is a different tree.
+ */
+for (const key of PAGE_KEYS) {
+  for (const locale of localeCodes) {
+    test(`${locale}/${key}: no WCAG 2 A/AA violations`, async ({ page }, testInfo) => {
+      test.skip(
+        !["desktop-chromium", "iphone-15"].includes(testInfo.project.name),
+        "one desktop layout and one phone layout cover the tree axe reads",
+      );
+
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(pathFor(key, locale));
+      await page.waitForLoadState("networkidle");
+      await page.evaluate(() => document.fonts.ready);
+
+      const results = await scan(page);
+      const summary = results.violations.map(
+        (v) => `${v.id} (${v.impact}) × ${v.nodes.length}: ${v.help}`,
+      );
+      expect(summary, summary.join("\n")).toEqual([]);
+    });
+  }
+}

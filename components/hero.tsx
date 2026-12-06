@@ -25,7 +25,7 @@ import { Cta } from "./ui/cta";
  * why the hero is deliberately not a stacking context itself.
  */
 
-export function Hero({ hero }: { hero: Dictionary["hero"] }) {
+export function Hero({ hero, ctaHref }: { hero: Dictionary["hero"]; ctaHref: string }) {
   /* Two sentences, two lines. Left to the browser they balance into four
      ragged ones at the column's width; a sentence per line is the shape the
      headline was written in. Split on the server only, and a language that
@@ -61,7 +61,7 @@ export function Hero({ hero }: { hero: Dictionary["hero"] }) {
           <p className="t-lede hero__lede">{hero.lede}</p>
 
           <div className="hero__actions">
-            <Cta label={hero.cta} className="hero__cta" />
+            <Cta label={hero.cta} href={ctaHref} className="hero__cta" />
           </div>
 
           {/* The route, as a sequence: three stops on one rule. Marked up as

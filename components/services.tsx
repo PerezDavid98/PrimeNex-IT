@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { ArrowRight, ChevronDown } from "./ui/icons";
+import { Cta } from "./ui/cta";
 
 /**
  * The four practices, as four tabs.
@@ -40,7 +41,17 @@ const LOGOS: (string | null)[] = [
   null,
 ];
 
-export function Services({ services }: { services: Dictionary["services"] }) {
+export function Services({
+  services,
+  moreHref,
+  lead = false,
+}: {
+  services: Dictionary["services"];
+  moreHref: string;
+  /** True on the services page, where this title is the page's heading. */
+  lead?: boolean;
+}) {
+  const Title = lead ? "h1" : "h2";
   const groups = services.groups;
   const total = groups.length;
   const [active, setActive] = useState(0);
@@ -230,7 +241,7 @@ export function Services({ services }: { services: Dictionary["services"] }) {
     <section id="services" data-nav="services" className="sv">
       <div className="shell">
         <p className="sv__kicker">{services.kicker}</p>
-        <h2 className="t-h2 sv__title">{services.title}</h2>
+        <Title className="t-h2 sv__title">{services.title}</Title>
         <p className="t-lede sv__lede">{services.lede}</p>
 
         <div ref={board} data-ready={ready} className="sv__board" onKeyDown={onKeyDown}>
@@ -282,10 +293,11 @@ export function Services({ services }: { services: Dictionary["services"] }) {
               </ul>
 
               <div className="sv__actions">
-                <a href="#capabilities" className="btn btn-solid sv__cta">
-                  {services.explore.replace("{name}", group.tab)}
-                  <ArrowRight />
-                </a>
+                <Cta
+                  label={services.explore.replace("{name}", group.tab)}
+                  href={moreHref}
+                  className="sv__cta"
+                />
               </div>
             </article>
 

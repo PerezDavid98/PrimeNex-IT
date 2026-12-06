@@ -1,5 +1,14 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import en from "../lib/i18n/en.json";
+import { pathFor } from "../lib/routes";
+
+/* The glass is spread over the site now: the contact card is on the contact
+   page, the outcome cards with the services, the collaborations with who we
+   are. Each test goes where its card lives. */
+const SERVICES = pathFor("services", "en");
+const CAPABILITIES = pathFor("capabilities", "en");
+const ABOUT = pathFor("about", "en");
+const CONTACT = pathFor("contact", "en");
 
 /**
  * Depth in the content sections: panes of glass, light that follows the
@@ -45,7 +54,7 @@ const variable = (node: Locator, name: string) =>
   node.evaluate((el, prop) => (el as HTMLElement).style.getPropertyValue(prop), name);
 
 test("a fine pointer turns a card to face it, lifts it, and lets it go", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto(CONTACT);
   await ready(page);
   test.skip(!(await hasFinePointer(page)), "the tilt is for a pointer that can hover");
 
@@ -85,7 +94,7 @@ test("keyboard focus lifts and lights the card that holds it", async ({ page, br
   // a keyboard walk there says nothing about this page.
   test.skip(browserName !== "chromium", "Tab reaches links only in Chromium by default");
 
-  await page.goto("/en");
+  await page.goto(CONTACT);
   await ready(page);
 
   const card = page.locator(".ct-card").first();
@@ -110,13 +119,13 @@ test("keyboard focus lifts and lights the card that holds it", async ({ page, br
 test("a touchscreen gets light and a press that dips toward the finger, never a tilt that follows it", async ({
   page,
 }) => {
-  await page.goto("/en");
+  await page.goto(SERVICES);
   await ready(page);
   test.skip(await hasFinePointer(page), "this device has a pointer that can hover");
 
-  // A sanity check on the selector, not a budget: the statement section
-  // took its own panes with it when it went.
-  expect(await page.locator(".d3").count()).toBeGreaterThanOrEqual(8);
+  // A sanity check on the selector, not a budget: four outcome cards are
+  // what this page carries, and the card tapped below is one of them.
+  expect(await page.locator(".d3").count()).toBeGreaterThanOrEqual(4);
   await expect(page.locator("[data-tilt]")).toHaveCount(0);
 
   // A tap near the top right corner: the card lights and goes in toward it,
@@ -176,7 +185,7 @@ test("under reduced motion the glass still lights, and nothing turns or runs", a
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/en");
+  await page.goto(CONTACT);
   await ready(page);
 
   await expect(page.locator("[data-tilt]")).toHaveCount(0);
@@ -209,23 +218,29 @@ test("under reduced motion the glass still lights, and nothing turns or runs", a
 test("the panes are glass: what is behind them is softened, not painted over", async ({
   page,
 }) => {
-  await page.goto("/en");
-  await ready(page);
+  const panes: { radius: number; background: string }[] = [];
 
-  // Read through the CSSOM names rather than the property strings: the
-  // stylesheet scanner turns any bare utility name it finds in a source
-  // file into a rule, test files included.
-  const panes = await page.evaluate(() =>
-    [...document.querySelectorAll(".d3-glass")].map((el) => {
-      const before = getComputedStyle(el, "::before") as CSSStyleDeclaration & {
-        webkitBackdropFilter?: string;
-      };
-      const filter = before.backdropFilter || before.webkitBackdropFilter || "";
-      // The radius is the filter's first length.
-      const radius = Number(/\(([\d.]+)px\)/.exec(filter)?.[1] ?? 0);
-      return { radius, background: before.backgroundColor };
-    }),
-  );
+  for (const where of [SERVICES, ABOUT, CONTACT]) {
+    await page.goto(where);
+    await ready(page);
+
+    // Read through the CSSOM names rather than the property strings: the
+    // stylesheet scanner turns any bare utility name it finds in a source
+    // file into a rule, test files included.
+    panes.push(
+      ...(await page.evaluate(() =>
+        [...document.querySelectorAll(".d3-glass")].map((el) => {
+          const before = getComputedStyle(el, "::before") as CSSStyleDeclaration & {
+            webkitBackdropFilter?: string;
+          };
+          const filter = before.backdropFilter || before.webkitBackdropFilter || "";
+          // The radius is the filter's first length.
+          const radius = Number(/\(([\d.]+)px\)/.exec(filter)?.[1] ?? 0);
+          return { radius, background: before.backgroundColor };
+        }),
+      )),
+    );
+  }
 
   expect(panes.length).toBeGreaterThanOrEqual(8);
   for (const pane of panes) {
@@ -238,35 +253,42 @@ test("the panes are glass: what is behind them is softened, not painted over", a
 test("lifting the cards moves nothing else on the page", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "layout-shift entries are a Chromium API");
 
-  await page.goto("/en");
+  await page.goto(CONTACT);
   await ready(page);
   test.skip(!(await hasFinePointer(page)), "hover is for a pointer that can hover");
 
-  await page.evaluate(() => {
-    const record = window as unknown as { shifted: number };
-    record.shifted = 0;
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        record.shifted += (entry as unknown as { value: number }).value;
-      }
-    }).observe({ type: "layout-shift" });
-  });
+  for (const [where, selector] of [
+    [ABOUT, ".pt"],
+    [SERVICES, ".oc"],
+    [CONTACT, ".ct-card"],
+  ] as const) {
+    await page.goto(where);
+    await ready(page);
 
-  for (const selector of [".pt", ".oc", ".ct-card"]) {
+    await page.evaluate(() => {
+      const record = window as unknown as { shifted: number };
+      record.shifted = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          record.shifted += (entry as unknown as { value: number }).value;
+        }
+      }).observe({ type: "layout-shift" });
+    });
+
     const card = page.locator(selector).first();
     await centre(card);
     const box = (await card.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.3, { steps: 6 });
     await page.waitForTimeout(700);
     await page.mouse.move(box.x - 40, box.y - 40, { steps: 3 });
-  }
 
-  const shifted = await page.evaluate(() => (window as unknown as { shifted: number }).shifted);
-  expect(shifted).toBe(0);
+    const shifted = await page.evaluate(() => (window as unknown as { shifted: number }).shifted);
+    expect(shifted, `${selector} moved the page`).toBe(0);
+  }
 });
 
 test("every tool a capability covers is its own token, and none is lost", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto(CAPABILITIES);
 
   // One panel per area of experience, every one in the document, closed or
   // open: the tools are in the HTML whether or not anybody clicks.
@@ -293,7 +315,7 @@ test("every tool a capability covers is its own token, and none is lost", async 
 test("the collaborations are named in full, and every credential can be checked", async ({
   page,
 }) => {
-  await page.goto("/en");
+  await page.goto(ABOUT);
 
   // Inside "who we are" now, not in a band of its own between the symptoms
   // and the services.

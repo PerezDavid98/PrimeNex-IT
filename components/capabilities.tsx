@@ -44,9 +44,15 @@ const LOGOS: (string | null)[] = [
 
 export function Capabilities({
   capabilities,
+  ctaHref,
+  lead = false,
 }: {
   capabilities: Dictionary["capabilities"];
+  ctaHref: string;
+  /** True on the capabilities page, where this title is the page's heading. */
+  lead?: boolean;
 }) {
+  const Title = lead ? "h1" : "h2";
   const items = capabilities.items;
   const total = items.length;
   const [active, setActive] = useState(0);
@@ -179,7 +185,7 @@ export function Capabilities({
           </div>
 
           <div className="cap__main">
-            <h2 className="t-h2 cap__title">{capabilities.title}</h2>
+            <Title className="t-h2 cap__title">{capabilities.title}</Title>
             <p className="cap__lede">{capabilities.lede}</p>
 
             <div
@@ -246,7 +252,7 @@ export function Capabilities({
               ))}
             </ol>
 
-            <Cta label={capabilities.cta} className="cap__cta" />
+            <Cta label={capabilities.cta} href={ctaHref} className="cap__cta" />
           </aside>
         </div>
       </div>

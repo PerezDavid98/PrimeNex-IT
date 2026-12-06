@@ -359,10 +359,12 @@ test("a fine pointer gathers the network, a click on the page sends a wave, and 
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(canvas).toHaveAttribute("data-ripples", "1");
 
-  // A control's click is the page's: the link goes where it says, and no
-  // wave goes out with it.
-  await page.locator('header a[href="#services"]').first().click();
-  await expect(page).toHaveURL(/#services$/);
+  // A control's click is the control's: it does what it says and no wave
+  // goes out with it. The menu leads to other pages now, so the control
+  // used here is one that stays on this one.
+  const row = page.locator("button.hero__row-btn").nth(1);
+  await row.click();
+  await expect(row).toHaveAttribute("aria-expanded", "true");
   await page.waitForTimeout(300);
   await expect(canvas).toHaveAttribute("data-ripples", "1");
 });

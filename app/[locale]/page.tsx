@@ -1,20 +1,18 @@
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { site, whatsappHref } from "@/lib/content";
-import { SiteHeader } from "@/components/site-header";
+import { pathFor } from "@/lib/routes";
 import { Hero } from "@/components/hero";
 import { Symptoms } from "@/components/symptoms";
-import { Outcomes } from "@/components/outcomes";
-import { TechStrip } from "@/components/tech-strip";
-import { Services } from "@/components/services";
-import { Capabilities } from "@/components/capabilities";
-import { About } from "@/components/about";
-import { Contact } from "@/components/contact";
-import { SiteFooter } from "@/components/site-footer";
-import { ChannelDock } from "@/components/ui/channels";
-import { TechField } from "@/components/ui/tech-field";
+import { SectionIndex } from "@/components/section-index";
 
+/**
+ * The front door.
+ *
+ * What it says and nothing else: here is what we do, here is how you know
+ * you need it, here is where to go. Everything that used to be stacked under
+ * this on one endless scroll now has a page of its own, named in the menu.
+ */
 export default async function Home({
   params,
 }: {
@@ -25,60 +23,22 @@ export default async function Home({
   const locale = raw as Locale;
 
   const dict = getDictionary(locale);
-  const waHref = whatsappHref(dict.whatsapp.prefill);
 
   return (
-    <>
-      {/* The live field behind everything. First in the document so it is
-          painted first; fixed, so it takes no space. */}
-      <TechField />
+    <main id="main">
+      <Hero hero={dict.hero} ctaHref={pathFor("contact", locale)} />
 
-      <SiteHeader
+      {/* The qualifying hook: six things a reader recognises in their own
+          company, and their yes is what earns the next click. */}
+      <Symptoms symptoms={dict.symptoms} />
+
+      <SectionIndex
         locale={locale}
         nav={dict.nav}
-        cta={dict.cta}
-        a11y={dict.a11y}
-        phone={site.phone}
+        services={dict.services}
+        capabilities={dict.capabilities}
+        about={dict.about}
       />
-
-      <main id="main">
-        <Hero hero={dict.hero} />
-        {/* The qualifying hook, out of the hero and standing on its own: the
-            first screen now ends on the five places a fault lives, and the
-            symptoms are the reader's own answer to it. */}
-        <Symptoms symptoms={dict.symptoms} />
-        <Services services={dict.services} />
-        <Outcomes
-          outcomes={dict.outcomes}
-          counts={{
-            services: dict.services.groups.length,
-            capabilities: dict.capabilities.items.length,
-            companies: dict.partners.companies.length,
-            certifications: dict.partners.certs.length,
-          }}
-        />
-        <Capabilities capabilities={dict.capabilities} />
-        <About about={dict.about} partners={dict.partners} />
-        {/* Every platform and tool, last: the close of the page before the
-            one action, at the client's request. */}
-        <TechStrip tech={dict.techStrip} />
-        <Contact
-          contact={dict.contact}
-          whatsappHref={waHref}
-          whatsappLabel={dict.whatsapp.label}
-        />
-      </main>
-
-      <SiteFooter
-        locale={locale}
-        footer={dict.footer}
-        nav={dict.nav}
-        serviceTabs={dict.services.groups.map((g) => g.tab)}
-        whatsappHref={waHref}
-        whatsappLabel={dict.whatsapp.label}
-      />
-
-      <ChannelDock whatsappHref={waHref} whatsappLabel={dict.whatsapp.label} a11y={dict.a11y} />
-    </>
+    </main>
   );
 }

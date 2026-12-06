@@ -6,14 +6,16 @@ import { Partners } from "./partners";
 export function About({
   about,
   partners,
+  lead = false,
 }: {
+  lead?: boolean;
   about: Dictionary["about"];
   partners: Dictionary["partners"];
 }) {
   return (
     <section id="about" className="scroll-mt-20 section-y">
       <div className="shell">
-        <SectionHeading title={about.title} />
+        <SectionHeading title={about.title} lead={lead} />
 
         {/* Mission and vision: two panes of the same glass. */}
         <div className="mt-12 grid gap-5 md:mt-16 lg:grid-cols-2 lg:gap-6">

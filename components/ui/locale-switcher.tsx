@@ -1,8 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { locales, type Locale } from "@/lib/i18n/config";
 import { LOCALE_COOKIE } from "@/lib/i18n/negotiate";
+import { pageOfSlug, pathFor, type PageKey } from "@/lib/routes";
 
 /**
  * Language switcher.
@@ -31,6 +33,17 @@ export function LocaleSwitcher({
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const current = locales.find((l) => l.code === active) ?? locales[0];
+
+  /* Changing language keeps the reader where they are. The addresses are
+     translated, so /es/capacidades and /de/kompetenzen are the same page;
+     without this, every language change dropped them back at the front
+     door, which on the old single page was invisible and is not any more. */
+  const here = usePathname();
+  const page: PageKey | "home" = (() => {
+    const slug = here.split("/").filter(Boolean)[1];
+    if (!slug) return "home";
+    return pageOfSlug(active, slug) ?? "home";
+  })();
 
   useEffect(() => {
     // 1 year, Lax: a language preference is not sensitive and must survive
@@ -96,7 +109,7 @@ export function LocaleSwitcher({
                is generated. */
             <li key={locale.code} style={{ "--i": i } as CSSProperties}>
               <a
-                href={`/${locale.code}`}
+                href={pathFor(page, locale.code)}
                 hrefLang={locale.hreflang}
                 lang={locale.htmlLang}
                 aria-current={isActive ? "true" : undefined}

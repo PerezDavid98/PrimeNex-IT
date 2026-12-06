@@ -1,6 +1,7 @@
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
-import { SECTION_IDS, site } from "@/lib/content";
+import { site } from "@/lib/content";
+import { PAGE_KEYS, pathFor } from "@/lib/routes";
 import { Wordmark } from "./ui/wordmark";
 import { Cta } from "./ui/cta";
 
@@ -26,7 +27,7 @@ export function SiteFooter({
         <div className="max-w-[40rem] section-y">
           <p className="t-h2">{footer.readyLine}</p>
           <p className="t-body mt-5">{footer.blurb}</p>
-          <Cta label={footer.readyLabel} className="mt-7" />
+          <Cta label={footer.readyLabel} href={pathFor("contact", locale)} className="mt-7" />
         </div>
 
         <div className="grid gap-x-10 gap-y-9 border-t border-white/15 py-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -44,7 +45,7 @@ export function SiteFooter({
             <ul className="mt-3 space-y-1">
               {serviceTabs.map((tab) => (
                 <li key={tab}>
-                  <a href="#services" className="link-night inline-flex min-h-11 min-w-11 items-center text-[0.9375rem]">
+                  <a href={pathFor("services", locale)} className="link-night inline-flex min-h-11 min-w-11 items-center text-[0.9375rem]">
                     {tab}
                   </a>
                 </li>
@@ -55,9 +56,9 @@ export function SiteFooter({
           <nav aria-label={footer.companyLabel}>
             <h2 className="t-h4">{footer.companyLabel}</h2>
             <ul className="mt-3 space-y-1">
-              {SECTION_IDS.map((id) => (
+              {PAGE_KEYS.map((id) => (
                 <li key={id}>
-                  <a href={`#${id}`} className="link-night inline-flex min-h-11 min-w-11 items-center text-[0.9375rem]">
+                  <a href={pathFor(id, locale)} className="link-night inline-flex min-h-11 min-w-11 items-center text-[0.9375rem]">
                     {nav[id]}
                   </a>
                 </li>

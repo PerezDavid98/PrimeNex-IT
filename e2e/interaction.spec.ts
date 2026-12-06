@@ -1,5 +1,14 @@
 import { test, expect } from "@playwright/test";
 import en from "../lib/i18n/en.json";
+import { PAGE_KEYS, pathFor } from "../lib/routes";
+
+/* The menu leads to five places now, so a test goes to the one that holds
+   what it is about. The address comes from the same table the menu and the
+   sitemap read, so a slug can be renamed in one file. */
+const SERVICES = pathFor("services", "en");
+const CAPABILITIES = pathFor("capabilities", "en");
+const ABOUT = pathFor("about", "en");
+const CONTACT = pathFor("contact", "en");
 
 /**
  * The practices are four tabs. One is open at a time, but all four panels are
@@ -9,7 +18,7 @@ import en from "../lib/i18n/en.json";
 test("all four practices are in the document, and their twelve services with them", async ({
   page,
 }) => {
-  await page.goto("/en");
+  await page.goto(SERVICES);
 
   const practices = page.locator("#services article");
   await expect(practices).toHaveCount(4);
@@ -30,7 +39,7 @@ test("all four practices are in the document, and their twelve services with the
 });
 
 test("opening a practice closes the last one, and the arrow keys walk them", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto(SERVICES);
   const tabs = page.locator("#services .sv__tab");
 
   // Retried until the page has hydrated: a click before React is not a bug.
@@ -50,7 +59,7 @@ test("opening a practice closes the last one, and the arrow keys walk them", asy
 });
 
 test("the technology section names every tool", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto(CAPABILITIES);
 
   await expect(page.locator(".stack")).toContainText(en.techStrip.title);
 
@@ -64,7 +73,7 @@ test("the technology section names every tool", async ({ page }) => {
 });
 
 test("every technology carries its real mark, and the orbit can be heard", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto(CAPABILITIES);
 
   const nodes = page.locator(".orbit__nodes li");
   expect(await nodes.count()).toBeGreaterThanOrEqual(40);
@@ -122,7 +131,7 @@ test("under reduced motion the symptoms are unchanged", async ({ page }) => {
 });
 
 test("the outcomes section states results, not modules", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto(SERVICES);
 
   const rows = page.locator("section:has-text('What changes') dl > div");
   await expect(rows).toHaveCount(4);
@@ -143,41 +152,46 @@ const CAPS = [
   ".cap__side-label",
   ".cap__group-label",
   ".certs__issuer",
+  ".wf__label",
 ];
 
 test("none of the generated-page tells are present", async ({ page }) => {
-  await page.goto("/en");
-  await page.evaluate(() => document.fonts.ready);
+  // Every page, not only the front door: the rule is about the site, and
+  // four fifths of it now lives somewhere the old single-page scan never
+  // reached.
+  for (const key of ["home", ...PAGE_KEYS] as const) {
+    await page.goto(pathFor(key, "en"));
+    await page.evaluate(() => document.fonts.ready);
 
-  const stray = await page.evaluate(
-    (allowed) =>
-      [...document.querySelectorAll("body *")]
-        .filter((el) => getComputedStyle(el).textTransform === "uppercase")
-        .filter((el) => !allowed.some((sel) => el.closest(sel)))
-        .map((el) => el.className || el.tagName),
-    CAPS,
-  );
-  expect(stray).toEqual([]);
+    const stray = await page.evaluate(
+      (allowed) =>
+        [...document.querySelectorAll("body *")]
+          .filter((el) => getComputedStyle(el).textTransform === "uppercase")
+          .filter((el) => !allowed.some((sel) => el.closest(sel)))
+          .map((el) => el.className || el.tagName),
+      CAPS,
+    );
+    expect(stray, `upper case outside the list on ${key}`).toEqual([]);
 
-  // Every upper-case label is a short reference, not a line of prose.
-  for (const selector of CAPS) {
-    for (const text of await page.locator(selector).allInnerTexts()) {
-      expect(text.length).toBeLessThanOrEqual(40);
+    // Every upper-case label is a short reference, not a line of prose.
+    for (const selector of CAPS) {
+      for (const text of await page.locator(selector).allInnerTexts()) {
+        expect(text.length).toBeLessThanOrEqual(40);
+      }
     }
+
+    // The arrow on a control is drawn, never typed into its label.
+    expect(await page.locator("body").innerText()).not.toContain("→");
+
+    // One orchestrated entrance, in the hero, and nowhere else: a page
+    // without a hero stages nothing at all.
+    const animated = await page.evaluate(() => document.querySelectorAll(".settle").length);
+    expect(animated, `staged entrances on ${key}`).toBe(key === "home" ? 1 : 0);
   }
-
-  // The arrow on a control is drawn, never typed into its label.
-  expect(await page.locator("body").innerText()).not.toContain("→");
-
-  // One orchestrated entrance, in the hero, and nowhere else.
-  const animated = await page.evaluate(
-    () => document.querySelectorAll(".settle").length,
-  );
-  expect(animated).toBe(1);
 });
 
 test("the objectives open in place and report their state", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto(ABOUT);
 
   const tabs = page.locator("#about [role=tab]");
   await expect(tabs).toHaveCount(5);
@@ -209,10 +223,16 @@ test("resting the pointer on an objective opens it, and the panel never moves", 
   isMobile,
 }) => {
   test.skip(isMobile, "hover is a pointer affordance; touch opens by tap");
-  await page.goto("/en");
+  await page.goto(ABOUT);
 
+  /* The page scrolls smoothly, so the box has to be read once the scroll
+     has finished: asking for it mid-glide reports the stage a pixel from
+     where it comes to rest, and the hover below then looks like a shift. */
   const stage = page.locator("#about .obj-stage");
-  await stage.scrollIntoViewIfNeeded();
+  await stage.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
   const before = await stage.boundingBox();
 
   const tabs = page.locator("#about [role=tab]");
@@ -231,7 +251,7 @@ test("resting the pointer on an objective opens it, and the panel never moves", 
  * where it claims.
  */
 test("contact is one WhatsApp action, with no form left behind", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto(CONTACT);
 
   await expect(page.locator("form")).toHaveCount(0);
   await expect(page.locator('select[name="country"]')).toHaveCount(0);
@@ -310,7 +330,7 @@ test("the floating channel is WhatsApp alone, and points somewhere real", async 
 });
 
 test("the figures count up from zero every time they come into view", async ({ page }) => {
-  await page.goto("/es");
+  await page.goto(pathFor("services", "es"));
   await page.evaluate(() => (document.documentElement.style.scrollBehavior = "auto"));
   const figures = page.locator(".oc-stat__value");
   await expect(figures).toHaveCount(8);
@@ -334,12 +354,12 @@ test("the figures count up from zero every time they come into view", async ({ p
 });
 
 test("the real figures are in the page itself, for crawlers and without script", async ({ request }) => {
-  const html = await (await request.get("/es")).text();
+  const html = await (await request.get(pathFor("services", "es"))).text();
   for (const figure of [">4<", ">40+<", ">7<"]) expect(html).toContain(figure);
 });
 
 test("under the orbit, the lit area's tools are named in text a phone can read", async ({ page }) => {
-  await page.goto("/es");
+  await page.goto(pathFor("capabilities", "es"));
   await page.locator(".orbit").scrollIntoViewIfNeeded();
   const lit = page.locator('.stack__names-group[data-on="true"]');
   await expect(lit).toHaveCount(1);
@@ -359,6 +379,7 @@ test("search engines and AI crawlers find what they read", async ({ request }) =
   expect(llms.headers()["content-type"]).toContain("text/plain");
   expect(await llms.text()).toContain("# PrimeNex IT");
 
+  // Five pages in six languages, every one of them listed.
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap.match(/<loc>/g)).toHaveLength(6);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(6 * (PAGE_KEYS.length + 1));
 });

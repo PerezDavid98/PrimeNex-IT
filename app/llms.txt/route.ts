@@ -1,7 +1,8 @@
 import { site, whatsappHref } from "@/lib/content";
 import { localeCodes, localeMeta } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { localeUrl } from "@/lib/i18n/seo";
+import { localeUrl, pageUrl } from "@/lib/i18n/seo";
+import { PAGE_KEYS } from "@/lib/routes";
 
 /* Written once at build time: the site is a static export. */
 export const dynamic = "force-static";
@@ -38,6 +39,10 @@ export function GET() {
     `- Location: ${site.location}`,
     "",
     "## Pages",
+    `- [Home](${localeUrl("en")})`,
+    ...PAGE_KEYS.map((key) => `- [${en.nav[key]}](${pageUrl(key, "en")})`),
+    "",
+    "## Languages",
     ...localeCodes.map((code) => `- [${localeMeta(code).label}](${localeUrl(code)})`),
     "",
   ];

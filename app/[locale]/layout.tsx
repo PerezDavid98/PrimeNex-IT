@@ -5,7 +5,11 @@ import { localeCodes, isLocale, localeMeta, type Locale } from "@/lib/i18n/confi
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { alternateLanguages, localeUrl } from "@/lib/i18n/seo";
 import { buildSchema } from "@/lib/schema";
-import { site } from "@/lib/content";
+import { site, whatsappHref } from "@/lib/content";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { ChannelDock } from "@/components/ui/channels";
+import { TechField } from "@/components/ui/tech-field";
 import "../globals.css";
 
 /**
@@ -116,6 +120,7 @@ export default async function LocaleLayout({
 
   const meta = localeMeta(locale as Locale);
   const dict = getDictionary(locale as Locale);
+  const waHref = whatsappHref(dict.whatsapp.prefill);
 
   return (
     <html
@@ -130,7 +135,36 @@ export default async function LocaleLayout({
         >
           {dict.a11y.skipToContent}
         </a>
+
+        {/* The live field behind everything. First in the document so it is
+            painted first; fixed, so it takes no space. */}
+        <TechField />
+
+        {/* The chrome belongs to the whole locale, not to any one page: the
+            header, the footer and the dock are the same on all five, and a
+            page that had to assemble its own would be a page that could get
+            one of them wrong. */}
+        <SiteHeader
+          locale={locale as Locale}
+          nav={dict.nav}
+          cta={dict.cta}
+          a11y={dict.a11y}
+          phone={site.phone}
+        />
+
         {children}
+
+        <SiteFooter
+          locale={locale as Locale}
+          footer={dict.footer}
+          nav={dict.nav}
+          serviceTabs={dict.services.groups.map((g) => g.tab)}
+          whatsappHref={waHref}
+          whatsappLabel={dict.whatsapp.label}
+        />
+
+        <ChannelDock whatsappHref={waHref} whatsappLabel={dict.whatsapp.label} a11y={dict.a11y} />
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -23,10 +23,12 @@ export function Contact({
   contact,
   whatsappHref,
   whatsappLabel,
+  lead = false,
 }: {
   contact: Dictionary["contact"];
   whatsappHref: string;
   whatsappLabel: string;
+  lead?: boolean;
 }) {
   /* Two rows, and both of them reach a person.
 
@@ -44,7 +46,9 @@ export function Contact({
   return (
     <section id="contact" className="scroll-mt-20 section-y">
       <div className="shell">
-        <SectionHeading title={contact.title}>{contact.lede}</SectionHeading>
+        <SectionHeading title={contact.title} lead={lead}>
+          {contact.lede}
+        </SectionHeading>
 
         <div className="mt-12 grid gap-x-12 gap-y-12 md:mt-16 lg:grid-cols-[1fr_24rem] lg:items-start">
           {/* The one action, at the size of an action. min-w-0 because a grid

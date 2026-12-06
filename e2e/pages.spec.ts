@@ -1,0 +1,109 @@
+import { test, expect } from "@playwright/test";
+import { PAGE_KEYS, pathFor, slugFor } from "../lib/routes";
+import { localeCodes } from "../lib/i18n/config";
+import en from "../lib/i18n/en.json";
+
+/**
+ * The site is five pages now, not one scroll with four anchors in it. What
+ * these tests hold to is the part a reader can feel: every address the menu
+ * offers exists, it says where you are, changing language keeps you there,
+ * and the front door leads on rather than holding everything itself.
+ */
+
+test("every page exists in every language, with one heading and its own title", async ({
+  request,
+}) => {
+  for (const locale of localeCodes) {
+    for (const key of ["home", ...PAGE_KEYS] as const) {
+      const path = pathFor(key, locale);
+      const response = await request.get(path);
+      expect(response.status(), `${path} did not answer`).toBe(200);
+
+      const html = await response.text();
+      expect(html.match(/<h1[\s>]/g) ?? [], `${path} headings`).toHaveLength(1);
+      // A page of its own is a page with a title of its own.
+      const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+      expect(title, `${path} title`).toContain("PrimeNex IT");
+      if (key !== "home") expect(title.length, `${path} title`).toBeGreaterThan("PrimeNex IT".length);
+    }
+  }
+});
+
+test("the address is translated with the page", async ({ request }) => {
+  // The Spanish reader is handed /es/capacidades, and the English slug is
+  // not quietly served under it as well.
+  expect((await request.get("/es/capacidades")).status()).toBe(200);
+  expect((await request.get("/es/capabilities")).status()).toBe(404);
+  expect((await request.get("/en/capacidades")).status()).toBe(404);
+});
+
+test("the menu says which page you are on", async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith("desktop"), "the bar menu is the wide one");
+
+  for (const key of PAGE_KEYS) {
+    await page.goto(pathFor(key, "en"));
+    const current = page.locator('header nav a[aria-current="page"]');
+    await expect(current).toHaveCount(1);
+    await expect(current).toHaveText(en.nav[key]);
+    await expect(current).toHaveAttribute("href", pathFor(key, "en"));
+  }
+});
+
+test("the front door leads on, and carries none of the four pages itself", async ({ page }) => {
+  await page.goto("/en");
+
+  // Hero, symptoms, and the three ways on. The sections that moved are not
+  // hiding on this page under another name.
+  const cards = page.locator(".wf__card");
+  await expect(cards).toHaveCount(3);
+  for (const [index, key] of (["services", "capabilities", "about"] as const).entries()) {
+    await expect(cards.nth(index)).toHaveAttribute("href", pathFor(key, "en"));
+  }
+  for (const id of ["#services", "#capabilities", "#about", "#contact"]) {
+    await expect(page.locator(id)).toHaveCount(0);
+  }
+
+  // And the way on actually goes there.
+  await cards.first().click();
+  await expect(page).toHaveURL(new RegExp(`${pathFor("services", "en")}/?$`));
+  await expect(page.locator("#services")).toHaveCount(1);
+});
+
+test("changing language keeps the page you are reading", async ({ page }) => {
+  await page.goto(pathFor("capabilities", "en"));
+  await page.locator(".lang__trigger").click();
+
+  const option = page.locator(`.lang__option[href="${pathFor("capabilities", "de")}"]`);
+  await expect(option).toHaveCount(1);
+  await option.click();
+
+  await expect(page).toHaveURL(new RegExp(`/de/${slugFor("capabilities", "de")}/?$`));
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await expect(page.locator("#capabilities")).toHaveCount(1);
+});
+
+test("each page points at itself, and at its twin in every other language", async ({ page }) => {
+  await page.goto(pathFor("about", "es"));
+
+  const canonical = page.locator('link[rel="canonical"]');
+  await expect(canonical).toHaveAttribute("href", `https://www.primenexit.net${pathFor("about", "es")}`);
+
+  // Six languages and x-default, every one of them the same page.
+  await expect(page.locator('link[rel="alternate"]')).toHaveCount(7);
+  for (const locale of localeCodes) {
+    await expect(
+      page.locator(`link[rel="alternate"][href$="${pathFor("about", locale)}"]`),
+    ).not.toHaveCount(0);
+  }
+});
+
+test("the footer leads to the four pages, not to four anchors", async ({ page }) => {
+  await page.goto(pathFor("contact", "es"));
+
+  for (const key of PAGE_KEYS) {
+    await expect(
+      page.locator(`footer a[href="${pathFor(key, "es")}"]`).first(),
+    ).toHaveCount(1);
+  }
+  await expect(page.locator('footer a[href^="#"]')).toHaveCount(0);
+});

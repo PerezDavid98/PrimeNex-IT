@@ -1,7 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SECTION_IDS, site, type SectionId } from "@/lib/content";
+import { site } from "@/lib/content";
+import { PAGE_KEYS, pathFor, type PageKey } from "@/lib/routes";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { Wordmark } from "./ui/wordmark";
@@ -23,11 +25,19 @@ export function SiteHeader({
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [current, setCurrent] = useState<SectionId | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const hovering = useRef(false);
 
-  const items = SECTION_IDS.map((id) => ({ id, label: nav[id] }));
+  /* Which of the four the reader is on. It used to be worked out by watching
+     which section crossed a line 40% down the viewport, because the whole
+     site was one document and the menu scrolled you about inside it. The
+     four are four pages now, so the address answers the question. */
+  const here = usePathname();
+  const current: PageKey | null =
+    PAGE_KEYS.find((key) => here === pathFor(key, locale) || here === `${pathFor(key, locale)}/`) ??
+    null;
+
+  const items = PAGE_KEYS.map((key) => ({ id: key, label: nav[key], href: pathFor(key, locale) }));
 
   /* One pane of glass for the whole nav, not one per link. It is moved to
      whichever link the pointer or the focus is on, so travelling along the
@@ -67,7 +77,7 @@ export function SiteHeader({
     hovering.current = false;
     const el = navRef.current;
     if (!el) return;
-    const link = el.querySelector<HTMLElement>('a[aria-current="location"]');
+    const link = el.querySelector<HTMLElement>('a[aria-current="page"]');
     if (link) placePill(link, "rest");
     else el.dataset.pill = "off";
   }, [placePill]);
@@ -75,55 +85,6 @@ export function SiteHeader({
   useEffect(() => {
     if (!hovering.current) restPill();
   }, [current, restPill]);
-
-  /* Which section is being read: the one crossing a line 40% of the way
-     down the viewport. Every section answers to one of the four links,
-     through its id or a data-nav naming the link it belongs to, so the
-     header follows the reader through the whole page rather than only
-     the four anchors. Measured once per frame while scrolling. */
-  useEffect(() => {
-    const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
-    if (!sections.length) return;
-    const ids: readonly string[] = SECTION_IDS;
-    /* A section that names no link belongs to the one before it (the
-       Statement reads as part of Services); above the first link, none. */
-    let previous: SectionId | null = null;
-    const owners = sections.map((section) => {
-      const value = section.dataset.nav ?? section.id;
-      if (section.id === "top") previous = null;
-      else if (ids.includes(value)) previous = value as SectionId;
-      return previous;
-    });
-    const linkOf = (section: HTMLElement) => owners[sections.indexOf(section)] ?? null;
-    let raf = 0;
-    const measure = () => {
-      raf = 0;
-      const line = window.innerHeight * 0.4;
-      let found: SectionId | null = null;
-      for (const section of sections) {
-        const box = section.getBoundingClientRect();
-        if (box.top <= line && box.bottom > line) {
-          found = linkOf(section);
-          break;
-        }
-      }
-      // The last section may be too short to ever reach the line.
-      const doc = document.documentElement;
-      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.scrollHeight - 4) found = "contact";
-      setCurrent(found);
-    };
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(measure);
-    };
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -166,8 +127,8 @@ export function SiteHeader({
             {items.map((item) => (
               <a
                 key={item.id}
-                href={`#${item.id}`}
-                aria-current={current === item.id ? "location" : undefined}
+                href={item.href}
+                aria-current={current === item.id ? "page" : undefined}
                 onPointerEnter={(event) => movePill(event.currentTarget)}
                 onFocus={(event) => movePill(event.currentTarget)}
                 className="nav-link"
@@ -187,7 +148,7 @@ export function SiteHeader({
             {/* The one action, at full length. Below 1280 the bar has no room for
                 it on one line, and the same button is in the drawer, in the
                 hero, and at the foot of the page. */}
-            <Cta label={cta.startProject} className="hidden xl:inline-flex" />
+            <Cta label={cta.startProject} href={pathFor("contact", locale)} className="hidden xl:inline-flex" />
 
             <button
               type="button"
@@ -235,8 +196,9 @@ export function SiteHeader({
           {items.map((item, i) => (
             <a
               key={item.id}
-              href={`#${item.id}`}
+              href={item.href}
               onClick={() => setOpen(false)}
+              aria-current={current === item.id ? "page" : undefined}
               tabIndex={open ? undefined : -1}
               className={`flex min-h-11 items-center px-4 py-5 ${i % 2 === 0 ? "bg-band" : ""}`}
             >
@@ -245,6 +207,7 @@ export function SiteHeader({
           ))}
           <Cta
             label={cta.startProject}
+            href={pathFor("contact", locale)}
             onClick={() => setOpen(false)}
             tabIndex={open ? undefined : -1}
             className="mt-6"
