@@ -77,7 +77,6 @@ export function Hero({ hero }: { hero: Dictionary["hero"] }) {
             ))}
           </ol>
 
-          <p className="hero__note">{hero.note}</p>
         </div>
 
         <HeroPanel panel={hero.panel} />

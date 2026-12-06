@@ -114,7 +114,14 @@ export function HeroPanel({ panel }: { panel: Dictionary["hero"]["panel"] }) {
         <span className="hero__chip">{panel.chip}</span>
       </div>
 
-      <ul className="hero__list" ref={deck}>
+      <ul
+        className="hero__list"
+        ref={deck}
+        /* A region that scrolls has to be reachable without a finger, so
+           on a phone the deck itself takes focus and the arrow keys move
+           it. On a wide screen it does not scroll and is not a tab stop. */
+        tabIndex={phone ? 0 : undefined}
+      >
         {panel.items.map((item, i) => {
           const isOpen = i === open;
           const buttonId = `${uid}-cause-${i}`;

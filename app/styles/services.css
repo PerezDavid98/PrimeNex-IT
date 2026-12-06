@@ -9,7 +9,7 @@
 @layer components {
   .sv {
     position: relative;
-    padding-block: clamp(3.5rem, 8vw, 6rem);
+    padding-block: var(--section);
   }
 
   .sv__kicker {

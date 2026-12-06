@@ -11,7 +11,7 @@ export function About({
   partners: Dictionary["partners"];
 }) {
   return (
-    <section id="about" className="scroll-mt-20 py-16 md:py-24">
+    <section id="about" className="scroll-mt-20 section-y">
       <div className="shell">
         <SectionHeading title={about.title} />
 

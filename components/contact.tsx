@@ -42,7 +42,7 @@ export function Contact({
   ];
 
   return (
-    <section id="contact" className="scroll-mt-20 py-16 md:py-24">
+    <section id="contact" className="scroll-mt-20 section-y">
       <div className="shell">
         <SectionHeading title={contact.title}>{contact.lede}</SectionHeading>
 

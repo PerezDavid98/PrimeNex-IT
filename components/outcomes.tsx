@@ -37,7 +37,7 @@ export function Outcomes({
   const stats = [...outcomes.stats, ...counted];
 
   return (
-    <section data-nav="services" className="bg-band py-16 md:py-24">
+    <section data-nav="services" className="bg-band section-y">
       <div className="shell">
         <h2 className="t-h2 max-w-[24ch]">{outcomes.title}</h2>
 

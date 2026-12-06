@@ -35,14 +35,13 @@
   "hero": {
     "kicker": "Além do software",
     "headline": "Encontramos a causa. Corrigimos o problema.",
-    "lede": "Configuração, processos, segurança, dados ou integrações. Identificamos o que trava o seu ERP e levamos a correção à produção.",
+    "lede": "Identificamos o que trava o seu ERP e levamos a correção à produção.",
     "cta": "Vamos falar do seu projeto",
     "steps": [
       "Diagnóstico",
       "Correção",
       "Produção"
     ],
-    "note": "Do diagnóstico à produção, com uma causa clara.",
     "panel": {
       "title": "Onde atuamos",
       "chip": "Visão integral",
@@ -423,7 +422,7 @@
     "label": "Sobre nós",
     "title": "Um parceiro, não um fornecedor",
     "missionLabel": "Missão",
-    "mission": "Impulsionamos a transformação digital das empresas com desenvolvimento, suporte e treinamento em ERP, CRM, dados e software.",
+    "mission": "Desenvolvimento, suporte e treinamento em ERP, CRM, dados e software.",
     "visionLabel": "Visão",
     "vision": "Ser o parceiro de referência em tecnologia e transformação digital.",
     "objectivesLabel": "Objetivos",
@@ -550,8 +549,7 @@
           "Jenkins"
         ]
       }
-    ],
-    "lede": "Nossa equipe tem experiência sênior em cada uma destas ferramentas."
+    ]
   },
   "symptoms": {
     "label": "Alguma dessas soa familiar?",

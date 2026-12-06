@@ -100,6 +100,11 @@
   --gutter: clamp(1.25rem, 5vw, 4rem);
   --shell: 78rem;
   --measure: 34rem;
+  /* The air between one section and the next, in one place. Every section
+     on the page used to set its own, in four different ways, and all four
+     were too tight: the page read as one unbroken column of text with no
+     room to put anything down. One rhythm, and more of it. */
+  --section: clamp(5rem, 10vw, 8rem);
   color-scheme: dark;
 }
 
@@ -130,6 +135,11 @@ body {
 }
 
 @layer components {
+  /* The page's vertical rhythm. Sections use this and nothing else. */
+  .section-y {
+    padding-block: var(--section);
+  }
+
   .shell {
     width: 100%;
     max-width: var(--shell);

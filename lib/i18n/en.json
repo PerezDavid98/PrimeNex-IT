@@ -35,14 +35,13 @@
   "hero": {
     "kicker": "Beyond the software",
     "headline": "We find the cause. We fix the problem.",
-    "lede": "Configuration, processes, security, data or integrations. We identify what is holding your ERP back and take the correction into production.",
+    "lede": "We identify what is holding your ERP back and take the correction into production.",
     "cta": "Let's talk about your project",
     "steps": [
       "Diagnosis",
       "Correction",
       "Production"
     ],
-    "note": "From diagnosis to production, with a cause you can name.",
     "panel": {
       "title": "Where we step in",
       "chip": "End-to-end view",
@@ -423,7 +422,7 @@
     "label": "About us",
     "title": "A partner, not a vendor",
     "missionLabel": "Mission",
-    "mission": "We drive companies' digital transformation with development, support and training in ERP, CRM, data and software.",
+    "mission": "Development, support and training in ERP, CRM, data and software.",
     "visionLabel": "Vision",
     "vision": "To be the reference partner in technology and digital transformation.",
     "objectivesLabel": "Objectives",
@@ -550,8 +549,7 @@
           "Jenkins"
         ]
       }
-    ],
-    "lede": "Our team brings senior-level experience in every one of these tools."
+    ]
   },
   "symptoms": {
     "label": "Does any of this sound familiar?",

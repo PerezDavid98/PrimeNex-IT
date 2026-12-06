@@ -500,11 +500,10 @@ export function TechStrip({ tech }: { tech: Dictionary["techStrip"] }) {
   const group = focusGroup === null ? null : tech.groups[focusGroup];
 
   return (
-    <section data-nav="capabilities" className="stack py-16 md:py-24">
+    <section data-nav="capabilities" className="stack section-y">
       <div className="shell stack__layout">
         <div className="stack__copy">
           <h2 className="t-h2 max-w-[18ch]">{tech.title}</h2>
-          <p className="t-lede mt-5 max-w-[34ch]">{tech.lede}</p>
         </div>
 
         <div

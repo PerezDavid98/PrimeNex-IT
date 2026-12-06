@@ -8,7 +8,7 @@
 @layer components {
   .cap {
     position: relative;
-    padding-block: clamp(3.5rem, 8vw, 6rem);
+    padding-block: var(--section);
   }
 
   .cap__kicker {
@@ -370,16 +370,15 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.125rem;
     }
 
-    /* The dot is 8px and the button around it is 44, which is the part a
-       thumb has to find. */
+    /* The dot is 8px and the button around it is 44 square, which is the
+       part a thumb has to find and the smallest target that counts. */
     .cap__tab {
       display: grid;
       grid-template-columns: none;
       place-items: center;
-      width: 2.25rem;
+      width: 2.75rem;
       min-height: 2.75rem;
       padding: 0;
       border-radius: 0.5rem;

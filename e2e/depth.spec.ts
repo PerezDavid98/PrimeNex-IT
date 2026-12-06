@@ -124,14 +124,38 @@ test("a touchscreen gets light and a press that dips toward the finger, never a 
   const card = page.locator(".oc").first();
   await centre(card);
   const box = (await card.boundingBox())!;
-  await page.touchscreen.tap(box.x + box.width - 12, box.y + 12);
-  const pressed = await card.evaluate((el) => ({
-    press: (el as HTMLElement).dataset.press,
-    rx: parseFloat((el as HTMLElement).style.getPropertyValue("--rx")),
-    ry: parseFloat((el as HTMLElement).style.getPropertyValue("--ry")),
-    transform: getComputedStyle(el).transform,
-  }));
-  expect(pressed.press).toBe("true");
+  /* The press is written down as it happens, by the page itself.
+
+     It lasts 240ms by design, and asking the browser for it afterwards is a
+     round trip: on a machine running six device projects at once that trip
+     can outlast the press, and the test then reports that the card did not
+     answer a finger it plainly did answer. The observer catches the moment
+     the attribute lands, so what is asserted is the press itself and not
+     how quickly the harness got back. */
+  await card.evaluate((el) => {
+    const node = el as HTMLElement;
+    const seen = new MutationObserver(() => {
+      if (node.dataset.press !== "true") return;
+      seen.disconnect();
+      node.dataset.caught = JSON.stringify({
+        rx: parseFloat(node.style.getPropertyValue("--rx")),
+        ry: parseFloat(node.style.getPropertyValue("--ry")),
+        transform: getComputedStyle(node).transform,
+      });
+    });
+    seen.observe(node, { attributes: true, attributeFilter: ["data-press"] });
+  });
+
+  /* Tapped through the locator rather than at a remembered pair of page
+     coordinates. The band reveals as it comes into view and the card is
+     still settling a pixel or two when its box is read, so a tap aimed at
+     the old box can land just off the corner and press nothing. The locator
+     waits for the element to be still and works out the point itself. */
+  await card.tap({ position: { x: box.width - 12, y: 12 } });
+
+  const caught = await card.evaluate((el) => (el as HTMLElement).dataset.caught);
+  expect(caught, "the card never took the press").toBeTruthy();
+  const pressed = JSON.parse(caught!) as { rx: number; ry: number; transform: string };
   expect(pressed.rx).toBeGreaterThan(0);
   expect(pressed.ry).toBeGreaterThan(0);
   expect(pressed.transform).not.toBe("none");
@@ -259,8 +283,10 @@ test("every tool a capability covers is its own token, and none is lost", async 
     );
   }
 
-  // Only the open one is shown, and its tab says so.
-  await expect(page.locator("#capabilities [role=tabpanel]:not([hidden])")).toHaveCount(1);
+  // One area is the open one, and its tab says so. Below 1024px every
+  // panel is on the page, because they are a deck you swipe rather than
+  // one panel under a column of names; the open one is the card you are on.
+  await expect(page.locator('#capabilities [role=tabpanel][data-open="true"]')).toHaveCount(1);
   await expect(page.locator('#capabilities [role=tab][aria-selected="true"]')).toHaveCount(1);
 });
 

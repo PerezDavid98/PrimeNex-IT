@@ -49,12 +49,10 @@ test("opening a practice closes the last one, and the arrow keys walk them", asy
   await expect(tabs.nth(3)).toBeFocused();
 });
 
-test("the technology section names every tool, and says the team is senior in them", async ({
-  page,
-}) => {
+test("the technology section names every tool", async ({ page }) => {
   await page.goto("/en");
 
-  await expect(page.locator(".stack")).toContainText(en.techStrip.lede);
+  await expect(page.locator(".stack")).toContainText(en.techStrip.title);
 
   // The orbit is the list: every entry the CV declares is in it as text,
   // a language that shares its platform's mark included.

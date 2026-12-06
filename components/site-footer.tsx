@@ -23,7 +23,7 @@ export function SiteFooter({
     <footer className="night mt-12">
       <div className="shell">
         {/* The closing line is a sentence, not a display slab with an arrow. */}
-        <div className="max-w-[40rem] py-14 md:py-20">
+        <div className="max-w-[40rem] section-y">
           <p className="t-h2">{footer.readyLine}</p>
           <p className="t-body mt-5">{footer.blurb}</p>
           <Cta label={footer.readyLabel} className="mt-7" />

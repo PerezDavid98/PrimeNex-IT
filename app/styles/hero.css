@@ -147,13 +147,6 @@
     color: var(--color-ink-soft);
   }
 
-  .hero__note {
-    margin-top: 2rem;
-    font-size: 0.875rem;
-    color: var(--color-ink-mid);
-    max-width: 34rem;
-  }
-
   /* ---------------------------------------------------------- the panel */
 
   .hero__panel {
@@ -460,16 +453,15 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.125rem;
       margin-top: 0.5rem;
     }
 
-    /* 8px of dot inside 44px of button, which is the part a thumb has to
-       find. */
+    /* 8px of dot inside 44 square of button, which is the part a thumb has
+       to find and the smallest target that counts. */
     .hero__dot {
       display: grid;
       place-items: center;
-      width: 2.25rem;
+      width: 2.75rem;
       min-height: 2.75rem;
       padding: 0;
       border: 0;

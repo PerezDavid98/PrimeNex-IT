@@ -24,7 +24,7 @@
      ---------------------------------------------------------- */
 
   .sym {
-    padding-block: clamp(3.5rem, 7vw, 5rem);
+    padding-block: var(--section);
   }
 
   .sym__label {

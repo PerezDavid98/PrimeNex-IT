@@ -50,11 +50,22 @@ export function Capabilities({
   const items = capabilities.items;
   const total = items.length;
   const [active, setActive] = useState(0);
+  const [phone, setPhone] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const deck = useRef<HTMLDivElement | null>(null);
   /* Set while the deck is being scrolled by a press on a dot, so the scroll
      it produces does not read back as the reader having swiped. */
   const driving = useRef(0);
+
+  /* Read after mount, so the server and the first client render agree. It
+     decides one attribute; the layout is the stylesheet's. */
+  useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 1023px)");
+    const read = () => setPhone(narrow.matches);
+    read();
+    narrow.addEventListener("change", read);
+    return () => narrow.removeEventListener("change", read);
+  }, []);
 
   const open = useCallback((i: number) => {
     setActive(i);
@@ -171,7 +182,14 @@ export function Capabilities({
             <h2 className="t-h2 cap__title">{capabilities.title}</h2>
             <p className="cap__lede">{capabilities.lede}</p>
 
-            <div className="cap__deck" ref={deck}>
+            <div
+              className="cap__deck"
+              ref={deck}
+              /* A region that scrolls has to be reachable without a finger,
+                 so on a phone the deck itself takes focus and the arrow keys
+                 move it. On a wide screen it does not scroll. */
+              tabIndex={phone ? 0 : undefined}
+            >
               {items.map((item, i) => (
                 <div
                   key={item.title}
